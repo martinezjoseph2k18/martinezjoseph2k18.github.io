@@ -7,7 +7,7 @@ format:
 
 ## Group Project
 
-TBD
+- [Kalshi 2026 Senate prediction markets dashboard](kalshi_dashboard.qmd)
 
 ## Individual Assignments
 
