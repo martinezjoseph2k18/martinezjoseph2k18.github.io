@@ -1,0 +1,577 @@
+layer,ticker,title,reason
+series,KXSENATENHR,New Hampshire REpublican Senate nominee,not a general-election race or chamber-control series
+series,HOUSENY4,House New York 4th,not a general-election race or chamber-control series
+series,HOUSECA47,House CA 47,not a general-election race or chamber-control series
+series,KXGOPPLAINSSENSWEEP,Will Republicans sweep the Great Plains Senate races in 2026?,not a general-election race or chamber-control series
+series,KXSCRSENS1REXACT,South Carolina Senate special primary: exact place,not a general-election race or chamber-control series
+series,KXFULLLIDBEFORE630PM,Will the White House Press Office call a full lid before 6:30PM?,not a general-election race or chamber-control series
+series,KXFIVESTATESEN,Five-state senate combo,not a general-election race or chamber-control series
+series,KXVOTEPERCENTCOOPERNC,Roy Cooper vote percent in the North Carolina Dem Senate primary?,not a general-election race or chamber-control series
+series,KXHILLARYCONTEMPTVOTE,How many House votes finding Hillary Clinton in contempt of Congress?,not a general-election race or chamber-control series
+series,KXSENATEOHSR,Ohio Republican Senate nominee,not a general-election race or chamber-control series
+series,KXAKSENATEROUND,AK Senate rounds,not a general-election race or chamber-control series
+series,KXSENATERUN,Senate Run,not a general-election race or chamber-control series
+series,KXJAPANHOUSE,Japan House of Representatives,not a general-election race or chamber-control series
+series,KXVENEZUELADEPLOY,Congress votes to block Venezuela deployment?,not a general-election race or chamber-control series
+series,SENATEPARTY-WI,Wisconsin Senate race,not a general-election race or chamber-control series
+series,HOUSENJ5,House NJ's 5th,not a general-election race or chamber-control series
+series,KXGOPPOLICYCHAIR,Who will win the House Republican Policy Committee chair election?,not a general-election race or chamber-control series
+series,KXDEFAPPROP,Will the House pass additional defense funding?,not a general-election race or chamber-control series
+series,KXDEMMENVOTE,2026 U.S. House exit poll: Democratic share of men,not a general-election race or chamber-control series
+series,KXSBUDGETRES,Senate budget resolution,not a general-election race or chamber-control series
+series,HOUSENY18,House NY's 18th,not a general-election race or chamber-control series
+series,HOUSEAZ1,House Arizona 1st,not a general-election race or chamber-control series
+series,KXSENATE,US Senate Control,not a general-election race or chamber-control series
+series,KXSUPERBOWLWHITEHOUSE,WILL THE WINNERS OF THE PRO FOOTBALL CHAMPIONSHIP GO TO THE WHITE HOUSE? ,not a general-election race or chamber-control series
+series,KXBONDITESTIFY,Will Pam Bondi testify in front of Congress?,not a general-election race or chamber-control series
+series,KXCONGRESSPAYINCREASE,Will Congressional pay increase?,not a general-election race or chamber-control series
+series,KXSENATEWITHIN5,Which Senate races will be within 5 points?,not a general-election race or chamber-control series
+series,KXLEAVEHOUSE,Who will leave the House?,not a general-election race or chamber-control series
+series,KXHOUSENY21,HOUSE NEW YORK 21ST,not a general-election race or chamber-control series
+series,KXSENATERIR,KXSENATERIR,not a general-election race or chamber-control series
+series,KXSENATETXD,Texas Democratic Senate nominee,not a general-election race or chamber-control series
+series,KXCLOSERMNMSSEN,Closer Senate Race: Minnesota or Mississippi?,not a general-election race or chamber-control series
+series,KXADJOURNRECESS,Will the Senate hold a roll-call vote on its August recess?,not a general-election race or chamber-control series
+series,KXVOTEMILLSEXPEL,Will Congress vote on a resolution to expel Cory Mills?,not a general-election race or chamber-control series
+series,INFRA,Senate pass infrastructure bill,not a general-election race or chamber-control series
+series,KXELONVISIT,Elon Visit White House before 2027,not a general-election race or chamber-control series
+series,HOUSEAZ2,House AZ 2,not a general-election race or chamber-control series
+series,KXSENATEGAD,Georgia Democratic Senate nominee,not a general-election race or chamber-control series
+series,KXJAMAICANHOR,Jamaican House of Representatives,not a general-election race or chamber-control series
+series,KXNVHOMEPRICE,Nevada House Price Index,not a general-election race or chamber-control series
+series,KXSENMARGIN5,Which Senate races will be within 5 points?,not a general-election race or chamber-control series
+series,KXPASEN,Who will win the Pennsylvania State Senate?,not a general-election race or chamber-control series
+series,KXSENATENHD,New Hampshire Democratic Senate nominee,not a general-election race or chamber-control series
+series,RSENATESEATS,Republican senate seats,not a general-election race or chamber-control series
+series,KXCLOSERMTNJSEN,Closer Senate Race: Montana or New Jersey?,not a general-election race or chamber-control series
+series,KXKSSENGOVCOMBO,Kansas Senate-Governor Combo,not a general-election race or chamber-control series
+series,KXGARSENMATCHUP,Georgia Republican Senate matchup,not a general-election race or chamber-control series
+series,SENATEPARTYND,North Dakota Senate race,not a general-election race or chamber-control series
+series,KXLOSEPRIMARYSENATER,How many Senate Republicans will lose their primary?,not a general-election race or chamber-control series
+series,KXTXSENATEDEMTURNOUT,Voter turnout in the Texas Senate Democratic primary?,not a general-election race or chamber-control series
+series,KXMOVTXSENATEDEMVSGOP,Larger margin of victory: Texas Dem Senate primary vs Texas GOP Senate primary?,not a general-election race or chamber-control series
+series,KXMAINEHOUSE94SPECIAL,Margin of victory in the special election for Maine House of Representatives District 94?,not a general-election race or chamber-control series
+series,KXSENATERID,KXSENATERID,not a general-election race or chamber-control series
+series,KXEXITPOLLISSUE,2026 U.S. House exit poll: most important issue,not a general-election race or chamber-control series
+series,KXHOUSEPOPVSGB,2026 House popular vote vs. generic ballot,not a general-election race or chamber-control series
+series,KXCLOSERAKTXSEN,Closer Senate Race: Alaska or Texas?,not a general-election race or chamber-control series
+series,KXSCRSENSADVANCE,Who will advance in the South Carolina Republican Special Senate primary?,not a general-election race or chamber-control series
+series,KXNOTSEEKREELECTION,How many House incumbents will not seek re-election?,not a general-election race or chamber-control series
+series,HOUSECA9,House CA 9,not a general-election race or chamber-control series
+series,KXPCSAHOUSEVOTE,Will the House vote on the Protect College Sports Act?,not a general-election race or chamber-control series
+series,KXCLOSERNETXSEN,Closer Senate Race: Nebraska or Texas?,not a general-election race or chamber-control series
+series,HOUSEPA8,House Pennslyvania 8th,not a general-election race or chamber-control series
+series,KXISENATEWON,Independent Senate seats won (media calls),not a general-election race or chamber-control series
+series,HOUSECA41,House California 41st,not a general-election race or chamber-control series
+series,KXHOUSERUSSIASANCTION,Number of House votes for Russia Sanctions bill,not a general-election race or chamber-control series
+series,SENATEPARTYWA,Washington Senate race,not a general-election race or chamber-control series
+series,KXAKCOMBO,"Alaska House, Governor & Senate combo",not a general-election race or chamber-control series
+series,KXNIGERIASENATE,Nigeria Senate,not a general-election race or chamber-control series
+series,KXHOUSE,US House of Representatives Control,not a general-election race or chamber-control series
+series,HOUSEWI1,House WI 1,not a general-election race or chamber-control series
+series,KXRFKCOUNT,Kennedy Senate yeas,not a general-election race or chamber-control series
+series,KXTXSENATETURNOUTGOPMINUSDEM,Texas Senate primary turnout: GOP vs Dem?,not a general-election race or chamber-control series
+series,KXLASENMATCHUP,Louisiana Republican Senate matchup,not a general-election race or chamber-control series
+series,SENATEPARTYTN,Tennessee Senate race,not a general-election race or chamber-control series
+series,KXNEKSSENRMARGIN,Republican margin: Nebraska vs. Kansas Senate,not a general-election race or chamber-control series
+series,KXTXSENATEDEM,Voter turnout in the Texas Senate Democratic primary?,not a general-election race or chamber-control series
+series,KXLOSEPRIMARYHOUSER,How many House Republicans will lose their primaries?,not a general-election race or chamber-control series
+series,KXCAHOUSEDEM,How many House seats will Democrats win in California?,not a general-election race or chamber-control series
+series,KXLLASENATE,LLA % of the vote in Senate,not a general-election race or chamber-control series
+series,KXSENATENCD,North Carolina Democratic Senate nominee,not a general-election race or chamber-control series
+series,RECNCH,Reconciliation bill passes the House,not a general-election race or chamber-control series
+series,KXGOVTFUNDSVOTES,Government funding bill Senate votes,not a general-election race or chamber-control series
+series,KXZACHARIABRIEFING,Zacharia's first White House briefing,not a general-election race or chamber-control series
+series,KXCLOSERMETXSEN,Closer Senate Race: Maine or Texas?,not a general-election race or chamber-control series
+series,KXHILLARYCONTEMPT,Will the House find Hillary Clinton in contempt of Congress?,not a general-election race or chamber-control series
+series,KXHOWMANYSPEAKERHOUSE,How many people will be Speaker of the House?,not a general-election race or chamber-control series
+series,SENATEPARTY-NV,Nevada Senate race,not a general-election race or chamber-control series
+series,KXDCDELD,Who will win the Democratic primary for DC's House delegate?,not a general-election race or chamber-control series
+series,KXNIGERIAHOUSE,Nigeria House,not a general-election race or chamber-control series
+series,KXGUATEMALACONGRESS,Guatemala Congress,not a general-election race or chamber-control series
+series,SENATEPARTYDE,Deleware Senate race,not a general-election race or chamber-control series
+series,KXSUMMERHOUSEATTEND,Who will attend Kai Cenats summer house attend,not a general-election race or chamber-control series
+series,KXSENATEGAR,Georgia Republican Senate nominee,not a general-election race or chamber-control series
+series,HOUSECO8,House CO 8,not a general-election race or chamber-control series
+series,KXRHOUSEWON,Republican House seats won (media calls),not a general-election race or chamber-control series
+series,SENATEPARTYWY,Wyoming Senate race,not a general-election race or chamber-control series
+series,KXTRUMPEXITAPPROVE,2026 U.S. House exit poll: Trump job approval,not a general-election race or chamber-control series
+series,KXMINLEAD120,House Minority Leader (120th Congress),not a general-election race or chamber-control series
+series,KXSENPARL,Senate Parl,not a general-election race or chamber-control series
+series,KXLOSEREELECTIONDHOUSE,Democratic House members losing re-election,not a general-election race or chamber-control series
+series,KXFULLLID8PM,Will the White House Press Office call a full lid before 8pm EST?,not a general-election race or chamber-control series
+series,KXGOPLATINOVOTE,2026 U.S. House exit poll: Republican share of Latino voters,not a general-election race or chamber-control series
+series,KXFL1D,Florida's 1st House Democratic nomination,not a general-election race or chamber-control series
+series,KXCA11PERSON,CA-11 House winner? (Person),not a general-election race or chamber-control series
+series,KXFUNDINGBILLH,House passes funding bill,not a general-election race or chamber-control series
+series,HOUSECA45,House California 45th,not a general-election race or chamber-control series
+series,KXAOCSENATE,AOC Senate,not a general-election race or chamber-control series
+series,KXPASENRUN,Pennsylvania Senate 2028: who will run?,not a general-election race or chamber-control series
+series,KXBRISRAELSENCOMBO,"Brazil President, Israel PM & U.S. Senate combo",not a general-election race or chamber-control series
+series,KXWHPRESSBAN,Trump White House press ban,not a general-election race or chamber-control series
+series,KXNBAWHATTEND,Pro Basketball White House Attend,not a general-election race or chamber-control series
+series,SENATEPARTYCA,California Senate race,not a general-election race or chamber-control series
+series,KXGABBARDCOUNT,Gabbard Senate yeas,not a general-election race or chamber-control series
+series,KXNEPALHOUSE,Nepal House of Representatives winner,not a general-election race or chamber-control series
+series,KXSENATEBILLS,Bills passed in the Senate,not a general-election race or chamber-control series
+series,KXAPCALLHOUSE,AP calls the U.S. House majority,not a general-election race or chamber-control series
+series,HOUSEFL13,House FL 13,not a general-election race or chamber-control series
+series,KXJPHOCSECOND,Japan House of Councillors,not a general-election race or chamber-control series
+series,SENATEPARTYMN,Minnesota Senate race,not a general-election race or chamber-control series
+series,HOUSEME2,House Maine 2nd,not a general-election race or chamber-control series
+series,KXSENATESDR,South Dakora Republican Senate nominee?,not a general-election race or chamber-control series
+series,KXWHVISIT,White House visitors,not a general-election race or chamber-control series
+series,KXNEXTLEGAFFAIRS,Next White House Director of Legislative Affairs,not a general-election race or chamber-control series
+series,HOUSE,US House of Representatives Control,not a general-election race or chamber-control series
+series,KXGREERCOUNT,GREER Senate yeas,not a general-election race or chamber-control series
+series,KXRATEPAYERHOUSE,House passage of data center power-cost standards,not a general-election race or chamber-control series
+series,HOUSENY19,House NY 19,not a general-election race or chamber-control series
+series,HOUSECT5,House CT 5th,not a general-election race or chamber-control series
+series,KXMOSD30,Missouri State Senate District 30 winner,not a general-election race or chamber-control series
+series,KXLEAVEHOUSECOMBO,Leave House Combo,not a general-election race or chamber-control series
+series,KXTXHOUSEDEMSEATS,How many Texas House seats will Democrats win?,not a general-election race or chamber-control series
+series,KXVOTEFUNDING,when will congress vote on funding bill,not a general-election race or chamber-control series
+series,KXARGENTINASENATE,most seats argentina senate,not a general-election race or chamber-control series
+series,SENATEPARTYCT,Connecticut Senate race,not a general-election race or chamber-control series
+series,SENATEPARTY-MD,Maryland Senate race,not a general-election race or chamber-control series
+series,KXSENATEFLD,Florida Democratic Senate nominee,not a general-election race or chamber-control series
+series,KXSENATEDEMLEAD,Who will win the next Senate Democratic Leader election?,not a general-election race or chamber-control series
+series,HOUSECO3,House CO 3,not a general-election race or chamber-control series
+series,KXZACHARIAOUT,Katie Zacharia out as White House Press Secretary?,not a general-election race or chamber-control series
+series,KXSENATENCR,North Carolina Republican Senate nominee,not a general-election race or chamber-control series
+series,HOUSECA13,House CA 13,not a general-election race or chamber-control series
+series,HOUSECA40,House CA 40,not a general-election race or chamber-control series
+series,KXALASKAHOUSE,Alaska House seat winner?,not a general-election race or chamber-control series
+series,HOUSEOR5,House OR 5,not a general-election race or chamber-control series
+series,KXTXRSEN3RD,3rd place in first round of Texas Senate Republican primary?,not a general-election race or chamber-control series
+series,KXLARSENMOV,Louisiana Republican Senate primary: margin of victory,not a general-election race or chamber-control series
+series,KXINFRA,Senate pass infrastructure bill,not a general-election race or chamber-control series
+series,KXSTUDENTLOANCAP,House passes a cap on federal student loan interest rates,not a general-election race or chamber-control series
+series,KXPASTATESEN,Who will win the Pennsylvania State Senate?,not a general-election race or chamber-control series
+series,KXBRAZILSENATE,brazil senate election,not a general-election race or chamber-control series
+series,KXCLOSERMINHSEN,Closer Senate Race: Michigan or New Hampshire?,not a general-election race or chamber-control series
+series,KXSTATEMENTCOUNTEPSTEINMOSSAD,Congress Epstein Mossad,not a general-election race or chamber-control series
+series,KXSENATEBILL,Senate bill passing,not a general-election race or chamber-control series
+series,HOUSENV3,House NV 3,not a general-election race or chamber-control series
+series,KXHARRISSTATEGOP,Republican Senate and Governor wins in Harris 2024 states,not a general-election race or chamber-control series
+series,KXLOSEREELECTIONDHOUSEPRIMARY,How many Democratic House members will lose their primary election?,not a general-election race or chamber-control series
+series,KXPHILIPPINESSENATE,Philippines Senate,not a general-election race or chamber-control series
+series,SENATEPARTYUT,Utah Senate race,not a general-election race or chamber-control series
+series,KXVOTEBONDIIMPEACH,Will Congress vote on Pam Bondi's impeachment?,not a general-election race or chamber-control series
+series,KXACAHOUSEVOTE,How many House votes to extend ACA subsidies?,not a general-election race or chamber-control series
+series,KXSPEAKER,Speaker of the House,not a general-election race or chamber-control series
+series,SENATEPARTY-PA,Pennsylvania Senate race,not a general-election race or chamber-control series
+series,KXVOTETARIFFS,Senate vote on a motion disapproving tariffs ,not a general-election race or chamber-control series
+series,HOUSECA3,House CA3,not a general-election race or chamber-control series
+series,KXPCSAAMEND,House amendment of the Protect College Sports Act,not a general-election race or chamber-control series
+series,KXSENATEAKR,Alaska Democratic Senate nominee,not a general-election race or chamber-control series
+series,HOUSEMN2,House MN's 2nd,not a general-election race or chamber-control series
+series,KXLOSEPRIMARYSENATED,How many Senate Democrats will lose their primary?,not a general-election race or chamber-control series
+series,KXHOUSEIN7,House IN's 7th,not a general-election race or chamber-control series
+series,HOUSENM2,House NM 2,not a general-election race or chamber-control series
+series,KXWHCDATTEND,Who will attend the White House Correspondents' Dinner?,not a general-election race or chamber-control series
+series,KXLOSEREELECTIONRHOUSEPRIMARY,How many Republican House members will lose their primary election?,not a general-election race or chamber-control series
+series,KXDSENATESEATSH,Democratic Senate seats (higher strikes),not a general-election race or chamber-control series
+series,KXHOUSEPOPVOTEMARGIN,National House popular vote margin?,not a general-election race or chamber-control series
+series,KXSWALWELLOUT,Will Eric Swalwell leave the House?,not a general-election race or chamber-control series
+series,KXHARPANNOUNCEOUT,Natalie Harp announces she's leaving the White House?,not a general-election race or chamber-control series
+series,KXMDSD2,Who will win the 2026 Maryland State Senate District 2 general election?,not a general-election race or chamber-control series
+series,KXMAMDANIWHVISIT,When will Mamdani visit the White House?,not a general-election race or chamber-control series
+series,KXCLARITYVOTE,Will the Senate vote on the Clarity Act?,not a general-election race or chamber-control series
+series,KXHOUSEBILLS,Bills passed in the House,not a general-election race or chamber-control series
+series,KXCOLLINSSENATERUN,Will Susan Collins run for reelection to the senate,not a general-election race or chamber-control series
+series,KXWHCA2,Will another White House Correspondents' Dinner be held in 2026?,not a general-election race or chamber-control series
+series,KXCARRIEDINTEREST,Will Congress close the carried interest loophole?,not a general-election race or chamber-control series
+series,KXLASEN1R,Louisiana Senate primaries: which will be won outright?,not a general-election race or chamber-control series
+series,KXHBUDGETRES,House budget resolution,not a general-election race or chamber-control series
+series,SENATEPARTY-NE,Nebraska Senate race,not a general-election race or chamber-control series
+series,SENATEMOV,Senate margin of victory,not a general-election race or chamber-control series
+series,HOUSEVA1,House VA 1,not a general-election race or chamber-control series
+series,KXSUMMERHOUSECAST,who will be cast in summer house,not a general-election race or chamber-control series
+series,KXCPCSIZE,Congressional Progressive Caucus size,not a general-election race or chamber-control series
+series,KXNHHOMEPRICE,New Hampshire House Price Index,not a general-election race or chamber-control series
+series,KXPARAGUAYSENATE,Paraguay Senate,not a general-election race or chamber-control series
+series,KXPENNYCONGRESS,US CONGRESS ends penny,not a general-election race or chamber-control series
+series,KXDHOUSESEATS,Democratic House seats,not a general-election race or chamber-control series
+series,KXBOLIVIASENATE,Bolivia Senate,not a general-election race or chamber-control series
+series,KXWHPRESSBANCOURT,White House Press Ban Court Relief,not a general-election race or chamber-control series
+series,HOUSELENGTH,US house average sale length,not a general-election race or chamber-control series
+series,KXDCFUNDINGH,DC funding House,not a general-election race or chamber-control series
+series,KXNPRDEFUND,Congress defunds NPR,not a general-election race or chamber-control series
+series,KXTRDBAN,Congress banned from trading stocks,not a general-election race or chamber-control series
+series,KXDEMPROGRESSIVESENATESWEEP,Progressives sweep Dem Senate Primaries?,not a general-election race or chamber-control series
+series,KXJAPANHOC2ND,Japan House of Councilors 2nd,not a general-election race or chamber-control series
+series,KXINJS,Injunctions Senate,not a general-election race or chamber-control series
+series,KXJAPANLOWERHOUSEMAJORITY,Will any party win a majority in the Japan House of Representatives?,not a general-election race or chamber-control series
+series,KXSENATECHILE,Chile Senate,not a general-election race or chamber-control series
+series,SENATEPARTY-TX,Texas Senate race,not a general-election race or chamber-control series
+series,KXBIRTHTOURISMVOTE,Will the House vote on a birth tourism crackdown?,not a general-election race or chamber-control series
+series,KXGOPNOEMOUT,Will a GOP Member of Congress call for Noem's removal?,not a general-election race or chamber-control series
+series,HOUSENC1,House NC 1,not a general-election race or chamber-control series
+series,KXRUBIOCOUNT,Rubio Senate yeas,not a general-election race or chamber-control series
+series,KXJAPANHOUSEGAIN,Which parties will gain seats in the 2026 Japanese House of Representatives election?,not a general-election race or chamber-control series
+series,KXSENATEDEMVOTES,Senate Democratic votes,not a general-election race or chamber-control series
+series,KXHOUSEGOVTFUND,How many votes will the next government funding bill in the House receive?,not a general-election race or chamber-control series
+series,KXCOLOMBIASENATE,Colombia Senate,not a general-election race or chamber-control series
+series,KXGOPBLACKVOTE,2026 U.S. House exit poll: Republican share of Black voters,not a general-election race or chamber-control series
+series,KXHONDURASCONGRESS,Honduras Congress,not a general-election race or chamber-control series
+series,KXLOSEPRIMARYHOUSED,How many House Democrats will lose their primaries?,not a general-election race or chamber-control series
+series,KXAPCALLSENATE,AP calls the U.S. Senate majority,not a general-election race or chamber-control series
+series,KXGASENGOVCOMBO,Georgia Senate-Governor Combo,not a general-election race or chamber-control series
+series,KXHOUSETURNOUT,Voter turnout in the national House popular vote?,not a general-election race or chamber-control series
+series,KXNHSENGOVCOMBO,New Hampshire Senate-Governor Combo,not a general-election race or chamber-control series
+series,KXSENGOPLEADRUN,Senate Republican leader race: who will run?,not a general-election race or chamber-control series
+series,KXTXRAILROADCOMBO,Texas Railroad Commissioner & U.S. Senate combo,not a general-election race or chamber-control series
+series,KXCARDPRESENCEUFCWH,UFC White House event,not a general-election race or chamber-control series
+series,KXBILLCONTEMPT,Will the House find Bill Clinton in contempt of Congress?,not a general-election race or chamber-control series
+series,KXITALYSENATE,Italy Senate ,not a general-election race or chamber-control series
+series,KXRIHOMEPRICE,Rhode Island House Price Index,not a general-election race or chamber-control series
+series,KXCONGRESSTARIFFPASS,Cantwell-Grassley Trade Review Act of 2025 pass senate,not a general-election race or chamber-control series
+series,KXVOTERECNCH,House reconciliation big beautiful bill,not a general-election race or chamber-control series
+series,KXMOMAPCOURT,Federal court review of Missouri's 2025 House map,not a general-election race or chamber-control series
+series,KXIASENGOVCOMBO,Iowa Senate-Governor Combo,not a general-election race or chamber-control series
+series,KXRHOUSESEATS,Republican house seats,not a general-election race or chamber-control series
+series,HOUSEOH1,House Ohio's 1st,not a general-election race or chamber-control series
+series,KXMESENGOVCOMBO,Maine Senate-Governor Combo,not a general-election race or chamber-control series
+series,SENATEPARTYMS,Mississippi Senate race,not a general-election race or chamber-control series
+series,KXFULLLIDBEFORE8PM,Will the White House Press Office call a full lid before 8PM?,not a general-election race or chamber-control series
+series,KXAUSTRALIAHOUSE,Australia House elections,not a general-election race or chamber-control series
+series,KXMOCTRUMP25,Will any Republican member of Congress call for the 25th Amendment to be used on Trump?,not a general-election race or chamber-control series
+series,KXFREESCORESYRIA,Syria Freedom House scores,not a general-election race or chamber-control series
+series,KXSENATEACAEXT,Senate passes bill to extend ACA premium tax credits this year?,not a general-election race or chamber-control series
+series,KXILDSENMOV,Illinois Democratic Senate nomination: margin of victory,not a general-election race or chamber-control series
+series,HOUSEOH13,House OH 13,not a general-election race or chamber-control series
+series,KXTIKTOKSELL,Congress passes law to force TikTok sale,not a general-election race or chamber-control series
+series,KXPHILIPPINESHOUSE,Philippines House,not a general-election race or chamber-control series
+series,KXCONGRESSBASEBALL,Congressional Baseball Game,not a general-election race or chamber-control series
+series,KXCASEN26,California State Senate District 26 winner,not a general-election race or chamber-control series
+series,KXRECNCH,Reconciliation bill passes the House,not a general-election race or chamber-control series
+series,KXGRAHAMRUNOFFCOUNTIES,Which counties will Darline Graham win in the South Carolina Senate runoff?,not a general-election race or chamber-control series
+series,KXSENATEBUDGETRES,Will the Senate pass a budget resolution?,not a general-election race or chamber-control series
+series,KXSENATEEPSTEINH,How many Senate votes will the bill to unseal Epstein records receive? (Higher strikes),not a general-election race or chamber-control series
+series,SENATE,US Senate Control,not a general-election race or chamber-control series
+series,KXMNSENGOVCOMBO,Minnesota Senate-Governor Combo,not a general-election race or chamber-control series
+series,KXMAINE94,Maine 94th House District winner?,not a general-election race or chamber-control series
+series,KXUSINDEPENDENTCONGRESS,Will any independent or third party candidate win a House or Senate race?,not a general-election race or chamber-control series
+series,SENATEPARTYNM,New Mexico Senate race,not a general-election race or chamber-control series
+series,KXBRSENMOSTSEATS,Next Brazil Senate Election: Most Seats Held,not a general-election race or chamber-control series
+series,KXUNDOTARIFFCOUNT,Senate votes on rolling back tariff,not a general-election race or chamber-control series
+series,KXLEAVEGONZALES,Will Tony Gonzales leave Congress before the Midterms?,not a general-election race or chamber-control series
+series,KXCONGRESSMENTION,Congress Mention,not a general-election race or chamber-control series
+series,KXCLOSESTHOUSE,closest house race,not a general-election race or chamber-control series
+series,KXLOSEMAJORITY,Will Republicans lose control of the House?,not a general-election race or chamber-control series
+series,KXFREESYRIA,Syria Freedom House,not a general-election race or chamber-control series
+series,KXPERMITVOTES,Senate votes on the American Affordability and Jobs Act,not a general-election race or chamber-control series
+series,KXNESENGOVCOMBO,Nebraska Governor-Senate combo,not a general-election race or chamber-control series
+series,HOUSECA49,House CA 49,not a general-election race or chamber-control series
+series,KXSENATEDER,Republican nominee for Senate in Delaware?,not a general-election race or chamber-control series
+series,KXBURBANKBALLOT,Will Cindy Burbank be on Nebraska’s Senate ballot?,not a general-election race or chamber-control series
+series,KXEDWARDSCENSUREVOTES,Number of House votes to censure Chuck Edwards,not a general-election race or chamber-control series
+series,KXMESENATEPERSON,Maine Senate winner? (Person),not a general-election race or chamber-control series
+series,KXTHREESTATESEN,Three-state senate combo,not a general-election race or chamber-control series
+series,HOUSECA22,House California 22nd,not a general-election race or chamber-control series
+series,KXREPSWORNIN,Member of Congress sworn in,not a general-election race or chamber-control series
+series,KXSCRSENSRUN,South Carolina Republican Senate special primary: who will run?,not a general-election race or chamber-control series
+series,KXSCHUMEROUT,Will Schumer no longer be Senate Minority leader,not a general-election race or chamber-control series
+series,RTHOTDS2,House of the Dragon season 2 RT score,not a general-election race or chamber-control series
+series,KXWHPRESSBRIEFING,Who will attend a White House Press Briefing?,not a general-election race or chamber-control series
+series,KXTRUMPTHUNEOUT,Will Trump call on John Thune to resign as Senate Majority leader?,not a general-election race or chamber-control series
+series,KXVOTESHUTDOWNS,Shutdown vote Senate,not a general-election race or chamber-control series
+series,KXVAHOD1,Virginia House of Delegates,not a general-election race or chamber-control series
+series,HOUSETX34,House TX 34,not a general-election race or chamber-control series
+series,KXSAMEPARTYCONGRESS,Will the same party control the U.S. House and Senate?,not a general-election race or chamber-control series
+series,KXHOUSEEXPEL,How many House members will be expelled in 2026?,not a general-election race or chamber-control series
+series,HOUSENJ9,House NJ 9,not a general-election race or chamber-control series
+series,KXTXSENOUTCOME,Texas Senate outcome combo,not a general-election race or chamber-control series
+series,HOUSEAZ6,House AZ 6,not a general-election race or chamber-control series
+series,HOUSECA27,House California 27th,not a general-election race or chamber-control series
+series,HOUSEMI4,House MI 4,not a general-election race or chamber-control series
+series,KXSPEAKER120,120th Congress: Who will be Speaker of the House?,not a general-election race or chamber-control series
+series,KXBUDGETRESS,Budget Resolution Senate,not a general-election race or chamber-control series
+series,KXVAHOUSEDEM,How many Virginia House seats will Democrats win?,not a general-election race or chamber-control series
+series,KXBALANCEPOWERCOMBO,Congress balance of power combo,not a general-election race or chamber-control series
+series,KXVAHOUSE,Virginia House of Delegates election,not a general-election race or chamber-control series
+series,KXGARSENMATCH,Georgia Republican Senate matchup,not a general-election race or chamber-control series
+series,KXPRESADJOURN,Pres adjourn Senate,not a general-election race or chamber-control series
+series,KXAKSENGOVCOMBO,Alaska Senate-Governor Combo,not a general-election race or chamber-control series
+series,KXTRUMPNOMNUM,How many nominations will Trump send to the Senate?,not a general-election race or chamber-control series
+series,KXAKSENADVANCE,AK Senate advancers,not a general-election race or chamber-control series
+series,KXHEGSETHCOUNT,Hegseth Senate Yeas,not a general-election race or chamber-control series
+series,KXGOPYOUTHVOTE,2026 U.S. House exit poll: Republican share of voters 18-29,not a general-election race or chamber-control series
+series,KXVOTEBUDGETRESS,Who will vote for the next budget resolution in the Senate?,not a general-election race or chamber-control series
+series,KXHEGSETH,Hegseth Senate Yeas,not a general-election race or chamber-control series
+series,KXCONGRESSPERSONMEMECOIN,bill becomes law banning congresspersons from launching cryptocurrencies,not a general-election race or chamber-control series
+series,KXCONGRESSTRADES,Congress trades,not a general-election race or chamber-control series
+series,SENATEPARTYVT,Vermont Senate race,not a general-election race or chamber-control series
+series,KXDHOUSESEATSDIR,Democratic House seats (Directional),not a general-election race or chamber-control series
+series,KXGREENLANDMILITARYBILL,Will a bill pass to Congressional approval for military action in Greenland?,not a general-election race or chamber-control series
+series,KXNEXTJUDICIARYCHAIR,Next Senate Judiciary Chair,not a general-election race or chamber-control series
+series,KXINDCOUNT,How many independents will be elected to Congress in the midterms?,not a general-election race or chamber-control series
+series,KXDJTJOINTSESSION,Joint Session of Congress,not a general-election race or chamber-control series
+series,KXGOVSENSPLIT,Senate-Governor split results,not a general-election race or chamber-control series
+series,KXKLOBSEAT,"Who will hold Amy Klobuchar's Senate seat on February 1, 2027?",not a general-election race or chamber-control series
+series,HOUSEIN1,House IN's 1st,not a general-election race or chamber-control series
+series,KXHOUSENC11,House NC 11,not a general-election race or chamber-control series
+series,KXDSENATESEATS,Democratic Senate seats,not a general-election race or chamber-control series
+series,HOUSEVA7,House Virginia 7th,not a general-election race or chamber-control series
+series,KXTXSENRPRIMARYMOV,Margin of victory in the first round of the Texas Senate Republican primary?,not a general-election race or chamber-control series
+series,KXPARTYLEAVE,Congress party change,not a general-election race or chamber-control series
+series,KXHOUSEVA10,House Virginia's 10th,not a general-election race or chamber-control series
+series,SENATEPARTY-MI,Michigan Senate race,not a general-election race or chamber-control series
+series,KXNCSENTURNOUTDVSR,Democratic vs Republican turnout in the North Carolina Senate primary?,not a general-election race or chamber-control series
+series,KXRTTHEHOUSEMAID,THE HOUSEMAID ROTTEN TOMATOES SCORE,not a general-election race or chamber-control series
+series,KXVOTESHUTDOWNH,Shutdown vote House,not a general-election race or chamber-control series
+series,HOUSEFL6,House Florida 6th,not a general-election race or chamber-control series
+series,KXFISAEXTEND,Will Congress reauthorize FISA before it expires?,not a general-election race or chamber-control series
+series,KXSENMAJLEAVE,Senate Majority Leader leaving,not a general-election race or chamber-control series
+series,HOUSEMI7,House Michigan 7th,not a general-election race or chamber-control series
+series,KXFL6D,Florida's 6th House Democratic nomination,not a general-election race or chamber-control series
+series,KXSENATEIAD,Democratic nominee for Senate in Iowa?,not a general-election race or chamber-control series
+series,KXHOUSEADJOURN,When will the House leave for its pre-election recess?,not a general-election race or chamber-control series
+series,HOUSEPA17,House PA 17,not a general-election race or chamber-control series
+series,KXHOUSEEPSTEIN,How many House votes will the bill to unseal Epstein records receive?,not a general-election race or chamber-control series
+series,KXHOUSEGOPLEADRUN,House Republican leader race: who will run?,not a general-election race or chamber-control series
+series,KXUTHOMEPRICE,Utah House Price Index,not a general-election race or chamber-control series
+series,KXSENATEMND,Minnesota Democratic Senate nominee,not a general-election race or chamber-control series
+series,KXBLANCHECOUNT,Senate votes for Todd Blanche,not a general-election race or chamber-control series
+series,KXBILLCONTEMPTVOTE,How many House votes finding Bill Clinton in contempt of Congress?,not a general-election race or chamber-control series
+series,KXSENATENJR,Republican nominee for Senate in New Jersey?,not a general-election race or chamber-control series
+series,KXHOUSEMINORITY,House Minority Leader,not a general-election race or chamber-control series
+series,KXOHSENGOVCOMBO,Ohio Senate-Governor Combo,not a general-election race or chamber-control series
+series,KXCLOSESTSENATE,closest senate race,not a general-election race or chamber-control series
+series,KXSTATEMENTCOUNTRCONGRESSIS,Republican Congressmen Israel,not a general-election race or chamber-control series
+series,KXINJH,Injunctions House,not a general-election race or chamber-control series
+series,KXPAXTONPRIMARYCOUNTIES,Which counties will Ken Paxton win in the Texas GOP Senate primary?,not a general-election race or chamber-control series
+series,KXTXSENCOMBO,Texas Senate matchup,not a general-election race or chamber-control series
+series,KXKENYASENATE,Kenya Senate,not a general-election race or chamber-control series
+series,KXSENATEOHSD,Ohio Democratic Senate nominee,not a general-election race or chamber-control series
+series,KXDEALR,Republican nominee for Delaware at large Congressional district?,not a general-election race or chamber-control series
+series,HOUSETX28,House TX 28,not a general-election race or chamber-control series
+series,KXTHAILANDHOUSE,Thailand House of Representatives,not a general-election race or chamber-control series
+series,KXBUDGETRESH,House budget resolution,not a general-election race or chamber-control series
+series,SENATEPARTYNY,New York Senate race,not a general-election race or chamber-control series
+series,KXMOSD8,Missouri State Senate District 8 winner,not a general-election race or chamber-control series
+series,KXBALLROOMHALT,Will White House ballroom construction be halted?,not a general-election race or chamber-control series
+series,SENATEPARTY-MT,Montana Senate race,not a general-election race or chamber-control series
+series,KXRECNCSVOTE,Senate reconciliation,not a general-election race or chamber-control series
+series,KXHOUSEETHICS,Will the House pass Cammack-Leger Fernandez misconduct reform?,not a general-election race or chamber-control series
+series,KXBALLROOMSCOTUS,White House Ballroom SCOTUS Ruling,not a general-election race or chamber-control series
+series,KXSENATENYD,Democratic nominee for New York Senate,not a general-election race or chamber-control series
+series,SENATEPARTYME,Maine Senate race,not a general-election race or chamber-control series
+series,KXSENATECONFIRM,Who will the Senate confirm?,not a general-election race or chamber-control series
+series,KXFLSENGOVCOMBO,Florida Governor-Senate combo,not a general-election race or chamber-control series
+series,KXMISENGOVCOMBO,Michigan Senate-Governor Combo,not a general-election race or chamber-control series
+series,SENATEPARTYRI,Rhode Island Senate race,not a general-election race or chamber-control series
+series,KXTXRSEN2ND,2nd place in first round of Texas Senate Republican primary?,not a general-election race or chamber-control series
+series,KXHOUSEPOPVOTEMARGIND,2026 House popular vote Democratic minus Republican margin,not a general-election race or chamber-control series
+series,KXHOUSEMIN27,House Minority Leader (120th Congress),not a general-election race or chamber-control series
+series,KXLOSEREELECTIONRHOUSE,Republican House members losing re-election,not a general-election race or chamber-control series
+series,KXTXSENDPRIMARYMOV,Margin of victory in the first round of the Texas Senate Democratic primary?,not a general-election race or chamber-control series
+series,SENATEPARTY-AZ,Arizona Senate race,not a general-election race or chamber-control series
+series,KXDSENATEWON,Democratic Senate seats won (media calls),not a general-election race or chamber-control series
+series,KXGOPSENATEPRIMARYCOMBO,Will a subset of the following Republican Senate candidates win their primary?,not a general-election race or chamber-control series
+series,KXVOTESAVEAMERICA,When will the Senate vote on the SAVE America Act?,not a general-election race or chamber-control series
+series,KXSTOCKBANHOUSE,House passes bill to ban stock trading,not a general-election race or chamber-control series
+series,SENATEPARTYVA,Virginia Senate race,not a general-election race or chamber-control series
+series,KXVIRGINIAHOUSEDEMS,Virginia House of Delegates Dems seats,not a general-election race or chamber-control series
+series,KXCALLIMPEACHRCONGRESS,Republican Congressman impeachment,not a general-election race or chamber-control series
+series,KXSENATEVAR,Virginia republican senate winner,not a general-election race or chamber-control series
+series,KXRTHOTDS2,House of the Dragon season 2 RT score,not a general-election race or chamber-control series
+series,KXHOUSEBILL,House bill passing,not a general-election race or chamber-control series
+series,SENATEPARTYNJ,New Jersey Senate race,not a general-election race or chamber-control series
+series,KXLAHOUSE1R,Louisiana's 2026 U.S. House elections: which will be won outright?,not a general-election race or chamber-control series
+series,HOUSENV1,House Nevada's 1st,not a general-election race or chamber-control series
+series,KXRECNC,Reconciliation bill passes the Senate,not a general-election race or chamber-control series
+series,KXRSENATEWON,Republican Senate seats won (media calls),not a general-election race or chamber-control series
+series,KXCONGRESSTARIFF,Congressional tariffs,not a general-election race or chamber-control series
+series,KXTRUMPBALLROOM,When will the White House Ballroom be completed?,not a general-election race or chamber-control series
+series,KXSENMAJORITY,Senate Majority leader,not a general-election race or chamber-control series
+series,TIKTOKSELL,Congress passes law to force TikTok sale,not a general-election race or chamber-control series
+series,KXSPAIN3RD,Who will win the 3rd-most seats in Spain's Congress of Deputies?,not a general-election race or chamber-control series
+series,HOUSENY21,House New York 21st,not a general-election race or chamber-control series
+series,KXEXPELSWALWELLVOTES,How many House votes to expel Eric Swalwell?,not a general-election race or chamber-control series
+series,KXSENATENED,Democratic nominee for Senate in Nebraska?,not a general-election race or chamber-control series
+series,HOUSENY17,House NY 17,not a general-election race or chamber-control series
+series,KXIRANVISITUSA,will an iranian official visit the white house,not a general-election race or chamber-control series
+series,HOUSETX15,House TX 15,not a general-election race or chamber-control series
+series,KXWHPRESSSPEAKER,Next White House press briefing speakers,not a general-election race or chamber-control series
+series,KXGOVTFUNDHVOTES,Government funding bill House votes,not a general-election race or chamber-control series
+series,KXCONGRESSTESTIFY,Congress Testify this year?,not a general-election race or chamber-control series
+series,KXSENMARGIN1,Which Senate races will be within 1 point?,not a general-election race or chamber-control series
+series,KXSENATEOKR,Oklahoma Republican Senate nominee?,not a general-election race or chamber-control series
+series,KXTRUMPENDORSESC,Who will Trump endorse in South Carolina senate?,not a general-election race or chamber-control series
+series,KXTXHOUSEDEM,Will any texas house democrat be arrested?,not a general-election race or chamber-control series
+series,HOUSEOH9,House OH 9,not a general-election race or chamber-control series
+series,HOUSEMI8,House Michigan 8th,not a general-election race or chamber-control series
+series,KXSENATETARIFFCOUNT,Senate tariff count,not a general-election race or chamber-control series
+series,KXHOUSELENGTH,US house average sale length,not a general-election race or chamber-control series
+series,KXDHOUSEWON,Democratic House seats won (media calls),not a general-election race or chamber-control series
+series,KXVENZUELAMILITARY,Congress votes to block Venezuela deployment?,not a general-election race or chamber-control series
+series,HOUSEIL17,House IL's 17th,not a general-election race or chamber-control series
+series,KXMOREDISTREF,Missouri congressional redistricting referendum,not a general-election race or chamber-control series
+series,KXVOTERECNCS,Senate reconciliation,not a general-election race or chamber-control series
+series,KXHOUSEEPSTEIN2,How many House votes will the bill to unseal Epstein records receive? (Higher strikes),not a general-election race or chamber-control series
+series,KXOBJECTION,Objection in Congress,not a general-election race or chamber-control series
+series,KXDEMSENATEPRIMARYCOMBO,Will a subset of the following Democratic Senate candidates win their primary?,not a general-election race or chamber-control series
+series,HOUSENY3,House NY 3,not a general-election race or chamber-control series
+series,KXFL1R,Florida's 1st House Republican nomination,not a general-election race or chamber-control series
+series,KXSENATEWYD,Wyoming Democratic Senate nominee,not a general-election race or chamber-control series
+series,KXUSELECTIONVA11D,Congressional VA 11 Primary,not a general-election race or chamber-control series
+series,KXOHSENSWORNIN,Ohio Senate special election winner sworn in,not a general-election race or chamber-control series
+series,KXLEAVECONGRESS,Will a member of Congress resign or be expelled?,not a general-election race or chamber-control series
+series,HOUSEWA3,House Washington 3rd,not a general-election race or chamber-control series
+series,HOUSEPA7,House Pennsylvania 7th,not a general-election race or chamber-control series
+series,KXGRETCHENENDORSE,Will Gretchen Whitmer endorse in the MI Senate race?,not a general-election race or chamber-control series
+series,KXGREENLANDGREAT,Wil Make Greenland Great Again bill pass house,not a general-election race or chamber-control series
+series,KXPAXTONDROPOUT,Will Ken Paxton drop out of the Texas Senate race?,not a general-election race or chamber-control series
+series,KXJAPANLOWERHOUSEMOSTGAIN,Who will gain the most seats in the Japanese House of Representatives?,not a general-election race or chamber-control series
+series,KXWHITMERENDORSE,Will Gretchen Whitmer endorse in the MI Senate race?,not a general-election race or chamber-control series
+series,SENATEPARTYMA,Massachusetts Senate race,not a general-election race or chamber-control series
+series,HOUSEMOV,House margin of victory,not a general-election race or chamber-control series
+series,KXSAOPAULOSENATE,Who will be elected to the Senate in São Paulo?,not a general-election race or chamber-control series
+series,KXHOUSERACE,House Race Winner?,not a general-election race or chamber-control series
+series,HOUSENJ7,House NJ 7,not a general-election race or chamber-control series
+series,KXSENATEEPSTEIN,How many Senate votes will the bill to unseal Epstein records receive?,not a general-election race or chamber-control series
+series,NPRDEFUND,Congress defunds NPR,not a general-election race or chamber-control series
+series,KXNEXTSPEAKER,Next House speaker,not a general-election race or chamber-control series
+series,HOUSEPARTY-MI07,Michigan 7th District House race,not a general-election race or chamber-control series
+series,HOUSEFL1,House Florida 1st,not a general-election race or chamber-control series
+series,KXDEMTRUMPVOTERS,2026 U.S. House exit poll: Democratic share of 2024 Trump voters,not a general-election race or chamber-control series
+series,KXHOUSEUT01,Which party will win the House race for UT-01?,not a general-election race or chamber-control series
+series,KXMISENATE,Michigan Senate winner? (Person),not a general-election race or chamber-control series
+series,KXAKSENATE,Who will win the Alaska Senate race?,not a general-election race or chamber-control series
+series,KXDEMCOREFOURSENATESWEEP,Will Democrats sweep the Core Four senate races in 2026?,not a general-election race or chamber-control series
+series,KXSENMAJ,120th Congress: Who will be elected Senate Majority Leader?,not a general-election race or chamber-control series
+series,KXMOVGANCSEN,Larger margin of victory: GA or NC Senate?,not a general-election race or chamber-control series
+series,KXARGENTINAHOUSETHIRD,Argentina house of deputies third place,not a general-election race or chamber-control series
+series,KXPAHD12,Pennsylvania State House District 12 winner,not a general-election race or chamber-control series
+series,KXPATELCOUNT,Patel Senate yeas,not a general-election race or chamber-control series
+series,HOUSEWI3,House WI 3rd,not a general-election race or chamber-control series
+series,KXMESENOUTCOME,Maine Senate: Exact outcome,not a general-election race or chamber-control series
+series,KXTXSENATEGOPTURNOUT,Voter turnout in the Texas Senate Republican primary?,not a general-election race or chamber-control series
+series,KXMOVKSNESEN,Larger margin of victory: Kansas or Nebraska Senate?,not a general-election race or chamber-control series
+series,KXSENATELAD,Democratic nominee for Senate in Louisiana?,not a general-election race or chamber-control series
+series,KXSENATETXR,Texas Republican Senate nominee,not a general-election race or chamber-control series
+series,KXFOURSTATESEN,Four-state senate combo,not a general-election race or chamber-control series
+series,KXPROMISEACT,When will the PROMISE Act pass the Senate?,not a general-election race or chamber-control series
+series,KXCHILESENATE,Chilean Senate,not a general-election race or chamber-control series
+series,HOUSENE2,House Nebraska 2nd,not a general-election race or chamber-control series
+series,KXSPAIN2ND,Who will win the 2nd-most seats in Spain's Congress of Deputies?,not a general-election race or chamber-control series
+series,KXHOUSEWA8,House Washington's 8th,not a general-election race or chamber-control series
+series,KXMANCHINCOMBO,Manchin Senate combo,not a general-election race or chamber-control series
+series,KXWHCOS,White House COS,not a general-election race or chamber-control series
+series,KXSENATEWVD,West Virginia Democratic Senate nominee?,not a general-election race or chamber-control series
+series,KXTARIFFSENATE,Senate votes to disapprove tariffs,not a general-election race or chamber-control series
+series,KXTXRUNOFFENDORSE,Who will be endorsed in the Texas Senate Republican runoff?,not a general-election race or chamber-control series
+series,KXSENATEREC,When will the Senate pass a reconciliation bill?,not a general-election race or chamber-control series
+series,HOUSEIA1,House IA 1,not a general-election race or chamber-control series
+series,KXSENATEMTR,Montana Republican Senate nominee?,not a general-election race or chamber-control series
+series,HOUSEMI10,House MI 10,not a general-election race or chamber-control series
+series,KXAPCALLSCSEN,When will AP call the South Carolina U.S. Senate election?,not a general-election race or chamber-control series
+series,HOUSEAKAL,House Alaska at-large,not a general-election race or chamber-control series
+series,KXWHPRESSBANEND,End of White House press ban,not a general-election race or chamber-control series
+series,KXAKSEN1,Alaska Senate primary (1st place),not a general-election race or chamber-control series
+series,KXPCSAHOUSEVOTES,How many House votes for the Protect College Sports Act?,not a general-election race or chamber-control series
+series,SENATEPARTYIN,Indiana Senate race,not a general-election race or chamber-control series
+series,KXDISAPPROVETARIFF,Will the House vote to disapprove tariffs?,not a general-election race or chamber-control series
+series,KXPAHOUSE,Pennsylvania State House control?,not a general-election race or chamber-control series
+series,KXTEXASDEM1ROUND,Texas Dem Senate primary first round,not a general-election race or chamber-control series
+series,KXMOVILSENATED,Illinois Democratic Senate primary margin of victory?,not a general-election race or chamber-control series
+series,KXDHOUSESUPERMAJ,Democratic House supermajority (media calls),not a general-election race or chamber-control series
+series,KXCLOSERFLSCSEN,Closer Senate Race: Florida or South Carolina?,not a general-election race or chamber-control series
+series,KXMONOMINEEMETHOD,Missouri 2026 U.S. House nominee method,not a general-election race or chamber-control series
+series,HOUSENH2,House NH's 2nd,not a general-election race or chamber-control series
+series,SENATEPARTY-FL,Florida Senate race,not a general-election race or chamber-control series
+series,KXTPSENATEMAX,Highest third-party Senate vote share,not a general-election race or chamber-control series
+series,KXSENATEPAD,Democratic nominee for Senate in Pennsylvania?,not a general-election race or chamber-control series
+series,KXGAETZCOUNT,Gaetz Senate yeas,not a general-election race or chamber-control series
+series,KXSOTHLEAVE,Speaker of the House leaving,not a general-election race or chamber-control series
+series,KXHOUSEDEMLEADRUN,House Democratic leader race: who will run?,not a general-election race or chamber-control series
+series,KXCRYPTOSUMMIT,What will Trump say at the White House Crypto Summit?,not a general-election race or chamber-control series
+series,KXCZECHSENATE,Czech Senate Election: Most Seats Won,not a general-election race or chamber-control series
+series,TRDBAN,Congress banned from trading stocks,not a general-election race or chamber-control series
+series,KXLARSENR1,Louisiana Republican Senate primary: first round winner,not a general-election race or chamber-control series
+series,KXIHOUSEWON,Independent House seats won (media calls),not a general-election race or chamber-control series
+series,KXWHPRESSBANEXPAND,Trump White House press-ban additions,not a general-election race or chamber-control series
+series,KXTXHOUSE,Texas House of Representatives winner,not a general-election race or chamber-control series
+series,KXVOTEPERCENTWHATLEYNC,Michael Whatley vote percent in the North Carolina GOP Senate primary?,not a general-election race or chamber-control series
+series,KXCENSURE,When will the House next censure a member?,not a general-election race or chamber-control series
+series,KXWARSHNOM,When will the Senate receive Warsh's nomination?,not a general-election race or chamber-control series
+series,KXSENATEFLR,Florida Republican Senate nominee,not a general-election race or chamber-control series
+series,KXSENATEOKD,Democratic nominee for Senate in Oklahoma?,not a general-election race or chamber-control series
+series,KXMURKOWSKIENDORSE,Who will Murkowski endorse in Alaska senate?,not a general-election race or chamber-control series
+series,RHOUSESEATSSMALL,Republican House seats breakdown,not a general-election race or chamber-control series
+series,KXSENMINORITY,Senate Minority Leader,not a general-election race or chamber-control series
+series,KXSENDEMLEADRUN,Senate Democratic leader race: who will run?,not a general-election race or chamber-control series
+series,SENATEPARTYNES,Nebraska Senate special election,not a general-election race or chamber-control series
+series,KXPERUCONGRESS,Peru Congress,not a general-election race or chamber-control series
+series,KXSENMIN,Senate Minority Leader,not a general-election race or chamber-control series
+series,KXSENATEADJOURN,When will the Senate begin its August recess?,not a general-election race or chamber-control series
+series,KXAPCALLMID,AP Calls Michigan Senate ,not a general-election race or chamber-control series
+series,KXFL6R,Florida's 6th House Republican nomination,not a general-election race or chamber-control series
+series,KXDOMINICANREPUBLICSENATE,Dominican Republic Senate,not a general-election race or chamber-control series
+series,KXTRUMP250BILL,Will Congress authorize a $250 Trump bill?,not a general-election race or chamber-control series
+series,KXMIRANCOUNT,Miran Senate yeas,not a general-election race or chamber-control series
+series,SENATEPARTYMO,Missouri Senate race,not a general-election race or chamber-control series
+series,HOUSEPA1,House PA 1,not a general-election race or chamber-control series
+series,KXHFINSERVICECHAIR,House Financial Services chair,not a general-election race or chamber-control series
+series,KXTXRSENRUNOFFMOV,Texas Republican Senate Runoff: Margin of Victory,not a general-election race or chamber-control series
+series,KXAUSTRALIASENATE,Australia Senate,not a general-election race or chamber-control series
+series,SENATEPARTY-OH,Ohio Senate race,not a general-election race or chamber-control series
+series,KXPASTATEHOUSE,Which party will win the Pennsylvania State House of Representatives?,not a general-election race or chamber-control series
+series,KXDHSFUND,When will Congress fund DHS again?,not a general-election race or chamber-control series
+series,KXSCRSENSOUTRIGHT,Will the South Carolina Republican Senate special primary be won outright?,not a general-election race or chamber-control series
+series,HOUSENV4,House Nevada's 4th,not a general-election race or chamber-control series
+series,HOUSEIA3,House IA 3,not a general-election race or chamber-control series
+series,KXDEMORAESIMPEACHOPEN,Brazil's Senate opening impeachment proceedings against Alexandre de Moraes?,not a general-election race or chamber-control series
+series,RECNC,Reconciliation bill passes the Senate,not a general-election race or chamber-control series
+series,HOUSENH1,House NH's 1st,not a general-election race or chamber-control series
+series,KXTXSENGOVCOMBO,Texas Governor-Senate combo,not a general-election race or chamber-control series
+series,KXGASEN1R,Will a candidate win outright in the Georgia Senate election?,not a general-election race or chamber-control series
+series,HOUSEFL23,House FL 23,not a general-election race or chamber-control series
+series,KXIASENATE,Iowa Senate winner? (Person),not a general-election race or chamber-control series
+series,KXDEMWNCVOTE,2026 U.S. House exit poll: Democratic share of white non-college voters,not a general-election race or chamber-control series
+series,SENATEPARTYHI,Hawaii Senate race,not a general-election race or chamber-control series
+series,KXUFCWHITEHOUSE,UFC at White House,not a general-election race or chamber-control series
+series,HOUSEMT1,House MT 1,not a general-election race or chamber-control series
+series,HOUSEPA10,House Pennsylvania 10th,not a general-election race or chamber-control series
+series,KXRECNCHVOTE,House reconciliation,not a general-election race or chamber-control series
+series,KXMAMDANIVISIT,Will Mamdani visit the White House?,not a general-election race or chamber-control series
+series,HOUSENY22,House NY's 22nd,not a general-election race or chamber-control series
+series,RHOUSESEATS,Republican House seats,not a general-election race or chamber-control series
+series,KXSENATEWITHIN1,Which Senate races will be within 1 point?,not a general-election race or chamber-control series
+event,SENATELA-28,Will Democratics win the Senate race in Louisiana?,not the 2026 cycle
+event,SENATEIN-28,Will Republicans win the Senate race in Indiana?,not the 2026 cycle
+event,SENATEVT-28,Will Republicans win the Senate race in Vermont?,not the 2026 cycle
+event,SENATESD-28,Will Democratics win the Senate race in South Dakota?,not the 2026 cycle
+event,SENATENV-28,Will Republicans win the Senate race in Nevada?,not the 2026 cycle
+event,SENATEIL-28,Will Republicans win the Senate race in Illinois?,not the 2026 cycle
+event,SENATEKS-28,Will Republicans win the Senate race in Kansas?,not the 2026 cycle
+event,SENATEHI-28,Will Republicans win the Senate race in Hawaii?,not the 2026 cycle
+event,SENATECO-28,Will Republicans win the Senate race in Colorado?,not the 2026 cycle
+event,SENATENC-28,Will Republicans win the Senate race in North Carolina?,not the 2026 cycle
+event,SENATENY-28,Will Republicans win the Senate race in New York?,not the 2026 cycle
+event,SENATEWA-28,Will Republicans win the Senate race in Washington?,not the 2026 cycle
+event,SENATEUT-28,Will Republicans win the Senate race in Utah?,not the 2026 cycle
+event,SENATEOK-28,Will Republicans win the Senate race in Oklahoma?,not the 2026 cycle
+event,SENATEND-28,Will Democratics win the Senate race in North Dakota?,not the 2026 cycle
+event,SENATEOH-28,Will Republicans win the Senate race in Ohio?,not the 2026 cycle
+event,SENATEIA-28,Will Republicans win the Senate race in Iowa?,not the 2026 cycle
+event,SENATEAK-28,Will Republicans win the Senate race in Alaska?,not the 2026 cycle
+event,SENATENH-28,Will Republicans win the Senate race in New Hampshire?,not the 2026 cycle
+event,SENATESC-28,Will Democratics win the Senate race in South Carolina?,not the 2026 cycle
+event,SENATEOR-28,Will Republicans win the Senate race in Oregon?,not the 2026 cycle
+event,SENATEAZ-28,Will Republicans win the Senate race in Arizona?,not the 2026 cycle
+event,SENATEGA-28,Will Republicans win the Senate race in Georgia?,not the 2026 cycle
+event,SENATECT-28,Will Republicans win the Senate race in Connecticut?,not the 2026 cycle
+event,CONTROLS-2028,Will the Republican party win the Senate in 2028?,not the 2026 cycle
+event,SENATEAL-28-2,Will Republicans win the Senate race in Alabama?,not the 2026 cycle
+event,SENATEMD-28,Will Republicans win the Senate race in Maryland?,not the 2026 cycle
+event,SENATEPA-28,Will John Fetterman win the Senate race in Pennsylvania?,not the 2026 cycle
+event,SENATEFL-28,Will Republicans win the Senate race in Florida?,not the 2026 cycle
+event,SENATEWI-28,Will Republicans win the Senate race in Wisconsin?,not the 2026 cycle
+event,CONTROLH-2028,Will the Republican party win the House in 2028?,not the 2026 cycle
+event,SENATEID-28,Will Democratics win the Senate race in Idaho?,not the 2026 cycle
+event,SENATECA-28,Will Republicans win the Senate race in California?,not the 2026 cycle
+event,SENATEMO-28,Will Republicans win the Senate race in Missouri?,not the 2026 cycle
+event,SENATEAR-28,Will Democratics win the Senate race in Arkansas?,not the 2026 cycle

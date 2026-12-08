@@ -1,0 +1,27 @@
+---
+title: "Kalshi 2026: Texas vs. the Nation"
+toc: false
+page-layout: full
+---
+
+```{=html}
+<style>
+  /* A bigger frame for this page only; .big-iframe in styles.css stays as is for other pages. */
+  .kalshi-frame {
+    width: 100%;
+    height: max(1200px, calc(100vh - 80px));
+    margin: 0 auto;
+  }
+  .kalshi-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+</style>
+```
+
+::: kalshi-frame
+<iframe src="https://martinez2k18.shinyapps.io/kalshi-texas-vs-nation/" title="Kalshi 2026: Texas vs. the Nation (Shiny app)">
+
+</iframe>
+:::

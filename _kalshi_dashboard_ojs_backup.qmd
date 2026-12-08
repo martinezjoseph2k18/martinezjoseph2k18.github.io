@@ -1,0 +1,1006 @@
+---
+title: "Kalshi: 2026 Senate Midterms & Data Centers"
+subtitle: "Daily and weekly (Sun–Sat) prediction-market prices for Senate and House control, Senate races and data centers, Jan 1 – Nov 3, 2026"
+format:
+  dashboard:
+    theme: lux
+    orientation: rows
+    nav-buttons: []
+resources:
+  - kalshi_markets.csv
+  - kalshi_daily.csv
+  - kalshi_weekly.csv
+  - kalshi_senate_daily.csv
+  - kalshi_senate_weekly.csv
+  - kalshi_control_daily.csv
+  - kalshi_control_weekly.csv
+---
+
+```{r}
+#| include: false
+# The data comes from kalshi_pipeline.R (same folder). The window is closed
+# (Jan 1 - Nov 3, 2026), so rendering only calls Kalshi's API when a file is
+# missing or when you set refresh <- TRUE.
+refresh <- FALSE
+data_files <- c("kalshi_markets.csv", "kalshi_daily.csv", "kalshi_weekly.csv",
+                "kalshi_senate_daily.csv", "kalshi_senate_weekly.csv",
+                "kalshi_control_daily.csv", "kalshi_control_weekly.csv")
+if (refresh || !all(file.exists(data_files))) {
+  source("kalshi_pipeline.R", local = new.env())
+}
+stopifnot("Run kalshi_pipeline.R first" = all(file.exists(data_files)))
+```
+
+```{=html}
+<style>
+/* Phones: stacked cards have no height of their own, so give chart and table cards one. */
+@media (max-width: 767.98px) {
+  .card:has(svg[class^="plot"]), .card:has(table) { min-height: 440px !important; }
+}
+.kpi-sub { color: #52514e; font-size: .85rem; margin-top: .25rem; }
+</style>
+```
+
+```{ojs}
+//| output: false
+parseRows = (rows, {num = [], date = [], bool = []} = {}) => rows.map(r => {
+  const o = {...r};
+  for (const k of num) o[k] = (r[k] == null || r[k] === "" || r[k] === "NA") ? null : +r[k];
+  for (const k of date) o[k] = r[k] ? new Date(r[k].slice(0, 10) + "T00:00:00Z") : null;
+  for (const k of bool) o[k] = /^true$/i.test(r[k] ?? "");
+  return o;
+})
+```
+
+```{ojs}
+//| output: false
+markets = parseRows(await FileAttachment("kalshi_markets.csv").csv(),
+                    {num: ["total_volume"], bool: ["special"]})
+  .map(d => ({...d, settled: d.settlement_time ? new Date(d.settlement_time) : null}))
+```
+
+```{ojs}
+//| output: false
+marketBy = new Map(markets.map(d => [d.market_ticker, d]))
+```
+
+```{ojs}
+//| output: false
+senDaily = parseRows(await FileAttachment("kalshi_senate_daily.csv").csv(), {
+  num: ["p_R", "p_D", "p_I", "p_not_r", "sum_check", "volume"],
+  date: ["date", "week_start"], bool: ["special", "election_day"]})
+```
+
+```{ojs}
+//| output: false
+senWeekly = parseRows(await FileAttachment("kalshi_senate_weekly.csv").csv(), {
+  num: ["days_in_window", "p_R", "p_D", "p_I", "p_not_r", "logit_not_r", "sum_check",
+        "p_R_pre_eday", "p_D_pre_eday", "p_I_pre_eday", "p_not_r_pre_eday", "days_usable", "volume"],
+  date: ["week_start", "week_end"], bool: ["special", "partial_week"]})
+```
+
+```{ojs}
+//| output: false
+dcDaily = parseRows((await FileAttachment("kalshi_daily.csv").csv()).filter(r => r.group === "datacenter"), {
+  num: ["yes_bid", "yes_ask", "spread", "price_close", "volume", "open_interest", "p_yes"],
+  date: ["date", "week_start"], bool: ["election_day"]})
+  .map(d => {
+    const m = marketBy.get(d.market_ticker);
+    return {...d, label: m?.label, outcome: m?.yes_outcome, topic: m?.topic,
+            state: m?.state, event_title: m?.event_title};
+  })
+```
+
+```{ojs}
+//| output: false
+contractWeekly = parseRows(await FileAttachment("kalshi_weekly.csv").csv(), {
+  num: ["days_in_window", "days_observed", "days_priced", "days_usable", "p_close",
+        "p_close_pre_eday", "p_mean", "volume", "open_interest_end"],
+  date: ["week_start", "week_end"], bool: ["partial_week"]})
+  .map(d => ({...d, label: marketBy.get(d.market_ticker)?.label, topic: marketBy.get(d.market_ticker)?.topic}))
+```
+
+```{ojs}
+//| output: false
+windowStart = new Date("2026-01-01T00:00:00Z")
+```
+
+```{ojs}
+//| output: false
+electionDay = new Date("2026-11-03T00:00:00Z")
+```
+
+```{ojs}
+//| output: false
+// Last full day of trading before Election Day; used for "final" readings.
+preElection = new Date("2026-11-02T00:00:00Z")
+```
+
+```{ojs}
+//| output: false
+stateNames = ({AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",
+  CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",
+  IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",
+  MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",
+  NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",
+  NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",
+  RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",
+  VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"})
+```
+
+```{ojs}
+//| output: false
+fmtPct = d => d == null || isNaN(d) ? "–" : d3.format(".0%")(d)
+```
+
+```{ojs}
+//| output: false
+fmtPct1 = d => d == null || isNaN(d) ? "–" : d3.format(".1%")(d)
+```
+
+```{ojs}
+//| output: false
+fmtPts = d => d == null || isNaN(d) ? "–" : `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d * 100).toFixed(1)} pts`
+```
+
+```{ojs}
+//| output: false
+fmtDate = d => d == null ? "–" : d3.utcFormat("%b %-d, %Y")(d)
+```
+
+```{ojs}
+//| output: false
+fmtDay = d => d == null ? "–" : d3.utcFormat("%a %b %-d")(d)
+```
+
+```{ojs}
+//| output: false
+// Weeks run Sunday through Saturday (standard US calendar).
+fmtWeek = d => d == null ? "–" : `${fmtDay(d)} – ${fmtDay(d3.utcDay.offset(d, 6))}`
+```
+
+```{ojs}
+//| output: false
+fmtNum = d => d == null || isNaN(d) ? "" : d3.format(",.0f")(d)
+```
+
+```{ojs}
+//| output: false
+logit = p => p == null ? null : Math.log(Math.min(Math.max(p, 0.01), 0.99) / (1 - Math.min(Math.max(p, 0.01), 0.99)))
+```
+
+```{ojs}
+//| output: false
+BLUE = "#1c5cab"
+```
+
+```{ojs}
+//| output: false
+GOLD = "#b07d00"
+```
+
+```{ojs}
+//| output: false
+// Categorical slots, fixed order (validated for color-vision deficiency).
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
+```
+
+```{ojs}
+//| output: false
+topics = ["Moratoriums", "Power costs", "Ballot measures", "Buildout", "Federal & tech"]
+```
+
+```{ojs}
+//| output: false
+topicColor = ({domain: topics, range: SERIES.slice(0, topics.length)})
+```
+
+```{ojs}
+//| output: false
+// Diverging: red = Republican holds, gray = toss-up, blue = Republican loses.
+divergingProb = ({type: "linear", domain: [0, 0.5, 1], range: ["#c23b3a", "#f0efec", "#1c5cab"],
+                  interpolate: "lab", tickFormat: "%", label: "Chance the Republican loses"})
+```
+
+```{ojs}
+//| output: false
+divergingLogit = ({type: "linear", domain: [-3, 0, 3], range: ["#c23b3a", "#f0efec", "#1c5cab"],
+                   interpolate: "lab", clamp: true, label: "Implied margin (logit)"})
+```
+
+```{ojs}
+//| output: false
+sequentialProb = ({type: "linear", domain: [0, 1], range: ["#cde2fb", "#0d366b"],
+                   interpolate: "lab", tickFormat: "%", label: "Chance of Yes"})
+```
+
+```{ojs}
+//| output: false
+kpi = (value, sub) => html`<div style="display:flex;flex-direction:column;justify-content:center;height:100%">
+  <div style="font-size:2.1rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums">${value ?? "–"}</div>
+  <div class="kpi-sub">${sub ?? ""}</div></div>`
+```
+
+```{ojs}
+//| output: false
+ctrlDaily = parseRows(await FileAttachment("kalshi_control_daily.csv").csv(), {
+  num: ["p_D", "p_R", "sum_check", "volume"], date: ["date", "week_start"], bool: ["election_day"]})
+```
+
+```{ojs}
+//| output: false
+ctrlWeekly = parseRows(await FileAttachment("kalshi_control_weekly.csv").csv(), {
+  num: ["days_in_window", "p_D", "p_R", "sum_check", "p_D_pre_eday", "p_R_pre_eday", "logit_D", "days_usable", "volume"],
+  date: ["week_start", "week_end"], bool: ["partial_week"]})
+```
+
+```{ojs}
+//| output: false
+chambers = ["Senate", "House"]
+```
+
+```{ojs}
+//| output: false
+chamberColor = ({domain: chambers, range: SERIES.slice(0, 2)})
+```
+
+```{ojs}
+//| output: false
+// Chance Democrats win each chamber: price of Kalshi's "Will Democrats win the Senate / House?" contract.
+ctrlSeries = ctrlDaily.filter(d => d.p_D != null).sort((a, b) => a.date - b.date)
+```
+
+```{ojs}
+//| output: false
+ctrlFinal = new Map(chambers.map(c => [c, ctrlSeries.filter(d => d.chamber === c && d.date <= preElection).at(-1)]))
+```
+
+```{ojs}
+//| output: false
+ctrlStart = new Map(chambers.map(c => [c, ctrlSeries.find(d => d.chamber === c)]))
+```
+
+```{ojs}
+//| output: false
+ctrlKpi = c => {
+  const end = ctrlFinal.get(c), start = ctrlStart.get(c);
+  return kpi(fmtPct(end?.p_D), `${fmtDate(end?.date)} close · ${fmtPts(end && start ? end.p_D - start.p_D : null)} since Jan 1 (${fmtPct(start?.p_D)})`);
+}
+```
+
+```{ojs}
+//| output: false
+divergingDem = ({...divergingProb, label: "Chance Democrats win"})
+```
+
+```{ojs}
+//| output: false
+raceDaily = senDaily.filter(d => d.level === "race").sort((a, b) => a.date - b.date)
+```
+
+```{ojs}
+//| output: false
+raceNames = Array.from(new Set(raceDaily.map(d => d.race))).sort()
+```
+
+```{ojs}
+//| output: false
+// Final pre-election reading (Nov 2 close) for each race, and its value 4 weeks earlier.
+latestByRace = d3.groups(raceDaily.filter(d => d.p_not_r != null && d.date <= preElection), d => d.race)
+  .map(([race, rows]) => {
+    const last = rows.at(-1);
+    const back = rows.filter(d => d.date <= d3.utcDay.offset(last.date, -28)).at(-1);
+    return {race, state: last.state, p_not_r: last.p_not_r, date: last.date,
+            prev: back?.p_not_r ?? null, change: back ? last.p_not_r - back.p_not_r : null};
+  })
+  .sort((a, b) => b.p_not_r - a.p_not_r)
+```
+
+```{ojs}
+//| output: false
+competitive = latestByRace.filter(d => d.p_not_r >= 0.2 && d.p_not_r <= 0.8)
+```
+
+```{ojs}
+//| output: false
+dcMarkets = markets.filter(d => d.group === "datacenter")
+```
+
+```{ojs}
+//| output: false
+// Data-center policy milestones: moratorium and power-cost contracts that Kalshi
+// settled inside the window (dates are the ET day of settlement).
+milestones = {
+  const etDay = t => new Date(t.toLocaleDateString("en-CA", {timeZone: "America/New_York"}) + "T00:00:00Z");
+  return dcMarkets
+    .filter(d => ["Moratoriums", "Power costs"].includes(d.topic) && d.series_ticker !== "KXDCMORATORIUMSTATES"
+                 && d.settled && d.result)
+    .map(d => ({...d, date: etDay(d.settled)}))
+    .filter(d => d.date >= windowStart && d.date <= electionDay)
+    .sort((a, b) => a.date - b.date)
+    .map((d, i) => ({...d, n: i + 1,
+      text: `${d.event_title}${d.yes_outcome && d.yes_outcome !== "Yes" ? " (" + d.yes_outcome + ")" : ""}: ${d.result.toUpperCase()}`}));
+}
+```
+
+```{ojs}
+//| output: false
+milestoneMarks = (yTop = 1) => [
+  Plot.ruleX(milestones, {x: "date", stroke: GOLD, strokeDasharray: "2,3", strokeOpacity: 0.9}),
+  Plot.text(milestones, {x: "date", y: yTop, text: d => String(d.n), dy: -6, fill: GOLD,
+                         fontWeight: 600, fontSize: 11}),
+  Plot.ruleX([electionDay], {stroke: "#52514e"})
+]
+```
+
+```{ojs}
+//| output: false
+// One headline contract per policy event (its most-traded contract).
+policyHeadline = d3.groups(
+    dcMarkets.filter(d => ["Moratoriums", "Power costs"].includes(d.topic) && d.series_ticker !== "KXDCMORATORIUMSTATES"),
+    d => d.event_ticker)
+  .map(([, rows]) => d3.greatest(rows, d => d.total_volume))
+  .sort((a, b) => d3.ascending(a.open_time, b.open_time))
+  .map(d => ({...d, short: d.event_title + (d.yes_outcome && d.yes_outcome !== "Yes" ? ` (${d.yes_outcome})` : "")}))
+```
+
+```{ojs}
+//| output: false
+policyRows = {
+  const short = new Map(policyHeadline.map(d => [d.market_ticker, d.short]));
+  return dcDaily.filter(d => short.has(d.market_ticker) && d.p_yes != null)
+    .map(d => ({...d, short: short.get(d.market_ticker)}));
+}
+```
+
+```{ojs}
+//| output: false
+weekVal = d => {
+  const p = useEday ? d.p_not_r : d.p_not_r_pre_eday;
+  return measure === "logit" ? logit(p) : p;
+}
+```
+
+```{ojs}
+//| output: false
+raceWeeks = senWeekly
+  .filter(d => d.level === "race" && d.week_end >= dateFrom && d.week_start <= dateTo
+               && !(hideThin && (d.days_usable ?? 0) < 3))
+  .map(d => ({...d, value: weekVal(d), wk: d.week_start.toISOString().slice(0, 10)}))
+  .filter(d => d.value != null)
+```
+
+```{ojs}
+//| output: false
+raceOrder = latestByRace.map(d => d.race)
+```
+
+```{ojs}
+//| output: false
+monthTicks = Array.from(new Set(raceWeeks.map(d => d.wk))).sort()
+  .filter((d, i, arr) => i === 0 || d.slice(5, 7) !== arr[i - 1].slice(5, 7))
+```
+
+```{ojs}
+//| output: false
+pickedOrder = picked.slice().sort((a, b) => raceOrder.indexOf(a) - raceOrder.indexOf(b))
+```
+
+```{ojs}
+//| output: false
+pickedFacets = {
+  const cols = width < 700 ? 2 : 3;
+  return pickedOrder.map((race, i) => ({race, col: i % cols, row: Math.floor(i / cols)}));
+}
+```
+
+```{ojs}
+//| output: false
+pickedRows = {
+  const pos = new Map(pickedFacets.map(f => [f.race, f]));
+  return raceWeeks.filter(d => pos.has(d.race))
+    .map(d => ({...d, col: pos.get(d.race).col, row: pos.get(d.race).row}))
+    .sort((a, b) => a.week_start - b.week_start);
+}
+```
+
+```{ojs}
+//| output: false
+dcEvents = d3.groups(dcMarkets.filter(d => dcTopic === "All topics" || d.topic === dcTopic), d => d.event_ticker)
+  .map(([event_ticker, rows]) => ({event_ticker, title: rows[0].event_title, topic: rows[0].topic,
+                                   n: rows.length, volume: d3.sum(rows, d => d.total_volume)}))
+  .sort((a, b) => b.volume - a.volume)
+```
+
+```{ojs}
+//| output: false
+coverage = d3.groups(dcDaily.filter(d => d.p_yes != null), d => d.event_ticker)
+  .map(([event_ticker, rows]) => ({event_ticker, title: rows[0].event_title, topic: rows[0].topic,
+    first: d3.min(rows, d => d.date), last: d3.utcDay.offset(d3.max(rows, d => d.date), 1),
+    days: new Set(rows.map(d => +d.date)).size}))
+  .sort((a, b) => a.first - b.first)
+```
+
+```{ojs}
+//| output: false
+eventContracts = dcMarkets.filter(d => d.event_ticker === dcEvent)
+  .sort((a, b) => b.total_volume - a.total_volume)
+```
+
+```{ojs}
+//| output: false
+eventShown = eventContracts.slice(0, 8).map(d => d.market_ticker)
+```
+
+```{ojs}
+//| output: false
+eventRows = dcDaily.filter(d => eventShown.includes(d.market_ticker) && d.p_yes != null)
+```
+
+```{ojs}
+//| output: false
+lastPrice = new Map(d3.groups(dcDaily.filter(d => d.p_yes != null), d => d.market_ticker)
+  .map(([t, rows]) => [t, d3.greatest(rows, d => d.date)]))
+```
+
+```{ojs}
+//| output: false
+stateOptions = {
+  const races = d3.group(raceDaily, d => d.state);
+  const dc = d3.group(dcMarkets.filter(d => d.state), d => d.state);
+  const states = Array.from(new Set([...races.keys(), ...dc.keys()])).filter(s => s)
+    .sort((a, b) => d3.ascending(stateNames[a], stateNames[b]));
+  return new Map(states.map(s => [
+    `${stateNames[s]}: ${races.has(s) ? "Senate race" : "no Senate race"}, ${dc.get(s)?.length ?? 0} data-center`, s]));
+}
+```
+
+```{ojs}
+//| output: false
+ssRace = raceDaily.filter(d => d.state === ssState && d.p_not_r != null)
+```
+
+```{ojs}
+//| output: false
+ssContracts = dcMarkets.filter(d => d.state === ssState).sort((a, b) => b.total_volume - a.total_volume)
+```
+
+```{ojs}
+//| output: false
+ssShown = ssContracts.slice(0, 8).map(d => d.market_ticker)
+```
+
+```{ojs}
+//| output: false
+ssRows = dcDaily.filter(d => ssShown.includes(d.market_ticker) && d.p_yes != null)
+  .map(d => ({...d, short: marketBy.get(d.market_ticker).label}))
+```
+
+```{ojs}
+//| output: false
+calSeries = {
+  if (calKind === "Democrats win Senate" || calKind === "Democrats win House") {
+    const c = calKind.endsWith("Senate") ? "Senate" : "House";
+    return new Map(ctrlSeries.filter(d => d.chamber === c).map(d => [+d.date, d.p_D]));
+  }
+  if (calKind === "Senate race")
+    return new Map(raceDaily.filter(d => d.race === calRace && d.p_not_r != null).map(d => [+d.date, d.p_not_r]));
+  if (calKind === "Data-center contract")
+    return new Map(dcDaily.filter(d => d.market_ticker === calContract && d.p_yes != null).map(d => [+d.date, d.p_yes]));
+  return d3.rollup(dcDaily.filter(d => d.p_yes != null), v => v.length, d => +d.date);
+}
+```
+
+```{ojs}
+//| output: false
+calDays = d3.utcDay.range(windowStart, d3.utcDay.offset(electionDay, 1)).map(d => {
+  const m = d.getUTCMonth();
+  const first = new Date(Date.UTC(2026, m, 1)).getUTCDay();   // 0 = Sunday
+  return {date: d, month: m, col: m % 4, row: Math.floor(m / 4), wd: d.getUTCDay(),
+          wk: Math.floor((d.getUTCDate() - 1 + first) / 7), day: d.getUTCDate(), v: calSeries.get(+d) ?? null};
+})
+```
+
+```{ojs}
+//| output: false
+calHeaders = d3.range(11).flatMap(m => ["S", "M", "T", "W", "T", "F", "S"].map((label, wd) =>
+  ({col: m % 4, row: Math.floor(m / 4), wd, wk: -1, label})))
+```
+
+```{ojs}
+//| output: false
+calMonths = d3.range(11).map(m => ({col: m % 4, row: Math.floor(m / 4),
+  name: d3.utcFormat("%B %Y")(new Date(Date.UTC(2026, m, 1)))}))
+```
+
+```{ojs}
+//| output: false
+calColor = {
+  if (calKind.startsWith("Democrats win")) return divergingDem;
+  if (calKind === "Senate race") return divergingProb;
+  if (calKind === "Data-center contract") return sequentialProb;
+  return {type: "linear", domain: [0, d3.max(calDays, d => d.v) ?? 1], range: ["#cde2fb", "#0d366b"],
+          interpolate: "lab", label: "Data-center contracts with a price"};
+}
+```
+
+```{ojs}
+//| output: false
+calFmt = calKind === "Data-center activity" ? (d => `${d} contracts`) : fmtPct
+```
+
+```{ojs}
+//| output: false
+calInk = d => {
+  if (d.v == null) return "#8c8b86";
+  if (calKind === "Data-center activity") return d.v > 0.6 * (d3.max(calDays, x => x.v) ?? 1) ? "white" : "#0b0b0b";
+  if (calKind === "Data-center contract") return d.v > 0.6 ? "white" : "#0b0b0b";
+  return d.v < 0.2 || d.v > 0.8 ? "white" : "#0b0b0b";
+}
+```
+
+```{ojs}
+//| output: false
+tableData = ({control_weekly: ctrlWeekly, control_daily: ctrlDaily, senate_weekly: senWeekly, senate_daily: senDaily,
+              contract_weekly: contractWeekly, markets})[dataset]
+```
+
+# Overview
+
+## Row {height="22%"}
+
+```{ojs}
+//| title: "Chance Democrats win the Senate"
+ctrlKpi("Senate")
+```
+
+```{ojs}
+//| title: "Chance Democrats win the House"
+ctrlKpi("House")
+```
+
+```{ojs}
+//| title: "Competitive Senate races"
+kpi(String(competitive.length), `Of ${latestByRace.length} races, between 20% and 80% on ${fmtDate(preElection)}`)
+```
+
+```{ojs}
+//| title: "Data-center contracts tracked"
+kpi(String(dcMarkets.length),
+    `${new Set(dcMarkets.map(d => d.event_ticker)).size} questions · ${milestones.length} policy milestones settled`)
+```
+
+## Row {height="78%"}
+
+### Column {width="58%"}
+
+```{ojs}
+//| title: "Chance Democrats win control of the Senate and the House, daily (gold lines = data-center policy milestones, see tab at right)"
+Plot.plot({
+  marginLeft: 48, marginTop: 24, marginRight: 96,
+  x: {type: "utc", domain: [windowStart, electionDay], label: null},
+  y: {domain: [0, 1], tickFormat: "%", grid: true, label: "Chance Democrats win"},
+  color: {...chamberColor, legend: true},
+  marks: [
+    Plot.ruleY([0.5], {stroke: "#8c8b86", strokeDasharray: "4,3"}),
+    ...milestoneMarks(1),
+    Plot.text([{x: electionDay, y: 0.04}], {x: "x", y: "y", text: () => "Election Day",
+      textAnchor: "end", dx: -6, fill: "#52514e"}),
+    Plot.lineY(ctrlSeries, {x: "date", y: "p_D", z: "chamber", stroke: "chamber", strokeWidth: 2}),
+    // Direct labels at the Nov 2 close (text in ink; the dot carries the series color).
+    Plot.dot(chambers.map(c => ctrlFinal.get(c)).filter(Boolean),
+      {x: "date", y: "p_D", fill: "chamber", r: 4, stroke: "white", strokeWidth: 1.5}),
+    Plot.text(chambers.map(c => ctrlFinal.get(c)).filter(Boolean),
+      {x: () => electionDay, y: "p_D", text: d => `${d.chamber} ${fmtPct(d.p_D)}`, textAnchor: "start", dx: 8,
+       fill: "#0b0b0b", fontWeight: 600}),
+    Plot.ruleX(ctrlSeries, Plot.pointerX({x: "date", stroke: "#b5b4ae"})),
+    Plot.dot(ctrlSeries, Plot.pointerX({x: "date", y: "p_D", r: 4, fill: "chamber", stroke: "white"})),
+    Plot.tip(ctrlSeries, Plot.pointerX({x: "date", y: "p_D",
+      title: d => `${d.chamber}, ${fmtDay(d.date)}, 2026\nDemocrats win: ${fmtPct1(d.p_D)}\nRepublicans win: ${fmtPct1(d.p_R)}`}))
+  ]
+})
+```
+
+### Column {.tabset width="42%"}
+
+```{ojs}
+//| title: "Data-center policy markets"
+Plot.plot({
+  marginLeft: 44, marginTop: 24,
+  x: {type: "utc", domain: [windowStart, electionDay], label: null},
+  y: {domain: [0, 1], tickFormat: "%", grid: true, label: "Chance of Yes"},
+  color: {domain: policyHeadline.map(d => d.short), range: SERIES, legend: true},
+  marks: [
+    ...milestoneMarks(1),
+    Plot.lineY(policyRows, {x: "date", y: "p_yes", z: "short", stroke: "short", strokeWidth: 2}),
+    Plot.dot(policyRows, Plot.pointer({x: "date", y: "p_yes", fill: "short", r: 4, stroke: "white"})),
+    Plot.tip(policyRows, Plot.pointer({x: "date", y: "p_yes",
+      title: d => `${d.short}\n${fmtDay(d.date)}: ${fmtPct(d.p_yes)}`}))
+  ]
+})
+```
+
+```{ojs}
+//| title: "Milestones"
+Inputs.table(milestones, {
+  columns: ["n", "date", "event_title", "yes_outcome", "result"],
+  header: {n: "#", date: "Settled (ET)", event_title: "Question", yes_outcome: "Contract", result: "Result"},
+  format: {date: fmtDate, result: d => d.toUpperCase()},
+  width: {n: 30, date: 110}, rows: 12
+})
+```
+
+```{ojs}
+//| title: "Races closest to a toss-up"
+Plot.plot({
+  marginLeft: 120,
+  x: {domain: [0, 1], tickFormat: "%", grid: true, label: "Chance the Republican loses (Nov 2) →"},
+  y: {domain: latestByRace.map(d => d.race), label: null},
+  color: {...divergingProb, legend: false},
+  height: Math.max(360, 16 * latestByRace.length),
+  marks: [
+    Plot.ruleX([0.5], {stroke: "#8c8b86", strokeDasharray: "4,3"}),
+    Plot.link(latestByRace.filter(d => d.prev != null), {
+      x1: "prev", x2: "p_not_r", y1: "race", y2: "race", stroke: "#b5b4ae", strokeWidth: 2}),
+    Plot.dot(latestByRace, {x: "p_not_r", y: "race", fill: "p_not_r", r: 5, stroke: "white", strokeWidth: 1.5,
+      channels: {"4 weeks earlier": d => fmtPct(d.prev), Change: d => fmtPts(d.change)},
+      tip: {format: {fill: false, x: d => fmtPct(d), y: true}}})
+  ]
+})
+```
+
+# Senate races
+
+## Sidebar {.sidebar}
+
+```{ojs}
+viewof measure = Inputs.radio(
+  new Map([["Chance the Republican loses", "p"], ["Implied margin (logit)", "logit"]]),
+  {label: "Measure", value: "p"})
+```
+
+```{ojs}
+viewof picked = Inputs.select(raceNames, {
+  label: "Races (Ctrl/Cmd-click for several)",
+  multiple: true, size: 12,
+  value: competitive.map(d => d.race)
+})
+```
+
+```{ojs}
+viewof dateFrom = Inputs.date({label: "From", value: "2026-01-01", min: "2026-01-01", max: "2026-11-03"})
+```
+
+```{ojs}
+viewof dateTo = Inputs.date({label: "To", value: "2026-11-03", min: "2026-01-01", max: "2026-11-03"})
+```
+
+```{ojs}
+viewof hideThin = Inputs.toggle({label: "Hide weeks with fewer than 3 usable trading days", value: false})
+```
+
+```{ojs}
+viewof useEday = Inputs.toggle({label: "Include Election Day (Nov 3) trading", value: true})
+```
+
+```{ojs}
+md`Weeks run **Sunday through Saturday** and are labeled by their Sunday. The first week (Dec 28 – Jan 3) counts only Jan 1–3 and the last (Nov 1–7) only Nov 1–3. Each week's value is its last daily close. Election Day prices include results-night trading; turn the toggle off to use the Nov 2 close for the last week.`
+```
+
+## Column {width="55%"}
+
+```{ojs}
+//| title: "Every race, every Sun–Sat week: blue = Republican likely to lose, red = likely to hold, gray = toss-up"
+Plot.plot({
+  marginLeft: 120, marginBottom: 30,
+  height: Math.max(420, 17 * raceOrder.length + 50),
+  padding: 0.06,
+  x: {type: "band", label: null, tickFormat: d => d3.utcFormat("%b %-d")(new Date(d + "T00:00:00Z")),
+      ticks: width < 700 ? monthTicks.filter((d, i) => i % 3 === 0) : monthTicks},
+  y: {domain: raceOrder, label: null},
+  color: {...(measure === "p" ? divergingProb : divergingLogit), legend: true},
+  marks: [
+    Plot.cell(raceWeeks, {
+      x: "wk", y: "race", fill: "value", inset: 0.5,
+      channels: {Week: d => fmtWeek(d.week_start), "Republican loses": d => fmtPct(useEday ? d.p_not_r : d.p_not_r_pre_eday),
+                 "Usable days": "days_usable"},
+      tip: {format: {x: false, y: true, fill: false}}
+    })
+  ]
+})
+```
+
+## Column {width="45%"}
+
+```{ojs}
+//| title: "Selected races, weekly (dashed line = toss-up)"
+picked.length === 0
+  ? md`*Select one or more races in the sidebar.*`
+  : Plot.plot({
+      marginLeft: 44, grid: true,
+      height: Math.max(300, 170 * (d3.max(pickedFacets, d => d.row) + 1)),
+      fx: {axis: null, padding: 0.08}, fy: {axis: null, padding: 0.22},
+      x: {type: "utc", label: null, ticks: 4},
+      y: measure === "p" ? {domain: [0, 1], tickFormat: "%", label: null, ticks: 4} : {label: null, ticks: 4},
+      marks: [
+        Plot.ruleY([measure === "p" ? 0.5 : 0], {stroke: "#8c8b86", strokeDasharray: "4,3"}),
+        Plot.frame({stroke: "#e2e1dc"}),
+        Plot.text(pickedFacets, {fx: "col", fy: "row", frameAnchor: "top-left", dy: -14,
+          text: "race", fontWeight: 600, fill: "#0b0b0b"}),
+        Plot.lineY(pickedRows, {fx: "col", fy: "row", x: "week_start", y: "value", stroke: BLUE, strokeWidth: 2}),
+        Plot.tip(pickedRows, Plot.pointerX({fx: "col", fy: "row", x: "week_start", y: "value",
+          title: d => `${d.race}\nWeek of ${fmtWeek(d.week_start)}\nRepublican loses: ${fmtPct(useEday ? d.p_not_r : d.p_not_r_pre_eday)}\nR ${fmtPct(useEday ? d.p_R : d.p_R_pre_eday)} · D ${fmtPct(useEday ? d.p_D : d.p_D_pre_eday)}${d.p_I != null ? " · Ind " + fmtPct(useEday ? d.p_I : d.p_I_pre_eday) : ""}`}))
+      ],
+      marginTop: 20
+    })
+```
+
+# Data centers
+
+## Sidebar {.sidebar}
+
+```{ojs}
+viewof dcTopic = Inputs.select(["All topics", ...topics], {label: "Topic", value: "All topics"})
+```
+
+```{ojs}
+viewof dcEvent = Inputs.select(new Map(dcEvents.map(d => [`${d.title} (${d.n})`, d.event_ticker])),
+  {label: "Question (number of contracts)"})
+```
+
+```{ojs}
+md`Each question has one or more yes/no contracts (thresholds, deadlines, places). Prices are the daily bid/ask midpoint when the spread is 10¢ or less, otherwise the day's last trade. Days with neither are left blank. Questions are sorted by total contracts traded.`
+```
+
+## Row {height="42%"}
+
+```{ojs}
+//| title: "When each data-center question was trading (days with a price, Jan 1 – Nov 3)"
+Plot.plot({
+  marginLeft: 330, marginRight: 12,
+  height: Math.max(320, 15 * coverage.length + 40),
+  x: {type: "utc", domain: [windowStart, d3.utcDay.offset(electionDay, 1)], label: null, grid: true},
+  y: {domain: coverage.map(d => d.title), label: null, tickFormat: d => d.length > 58 ? d.slice(0, 56) + "…" : d},
+  color: {...topicColor, legend: true},
+  marks: [
+    Plot.barX(coverage, {x1: "first", x2: "last", y: "title", fill: "topic", rx: 3, insetTop: 2, insetBottom: 2,
+      stroke: {value: d => d.event_ticker === dcEvent ? "#0b0b0b" : "none", scale: null}, strokeWidth: 1.5,
+      channels: {Topic: "topic", First: d => fmtDate(d.first), Last: d => fmtDate(d3.utcDay.offset(d.last, -1)), "Days priced": "days"},
+      tip: {format: {x1: false, x2: false, y: true, fill: false}}}),
+    Plot.ruleX([electionDay], {stroke: "#52514e"})
+  ]
+})
+```
+
+## Row {height="58%"}
+
+### Column {width="60%"}
+
+```{ojs}
+//| title: "Selected question: daily price of each contract (up to 8 most traded)"
+eventRows.length === 0
+  ? md`*No priced days for this question in the window.*`
+  : Plot.plot({
+      marginLeft: 44,
+      x: {type: "utc", label: null,
+          domain: [d3.min(eventRows, d => d.date), d3.max(eventRows, d => d.date)]},
+      y: {domain: [0, 1], tickFormat: "%", grid: true, label: "Chance of Yes"},
+      color: {domain: eventShown.map(t => marketBy.get(t).yes_outcome), range: SERIES, legend: true},
+      marks: [
+        Plot.ruleY([0.5], {stroke: "#e2e1dc"}),
+        Plot.lineY(eventRows, {x: "date", y: "p_yes", z: "outcome", stroke: "outcome", strokeWidth: 2}),
+        Plot.dot(eventRows, {x: "date", y: "p_yes", fill: "outcome", r: eventRows.length < 60 ? 3 : 0}),
+        Plot.tip(eventRows, Plot.pointer({x: "date", y: "p_yes",
+          title: d => `${d.outcome}\n${fmtDay(d.date)}: ${fmtPct(d.p_yes)} (${d.p_source})\nVolume: ${fmtNum(d.volume)}`}))
+      ]
+    })
+```
+
+### Column {width="40%"}
+
+```{ojs}
+//| title: "Contracts in this question"
+Inputs.table(eventContracts.map(d => ({...d, last: lastPrice.get(d.market_ticker)})), {
+  columns: ["yes_outcome", "state", "open_time", "last", "result", "total_volume"],
+  header: {yes_outcome: "Contract", state: "State", open_time: "Opened", last: "Last price in window",
+           result: "Result", total_volume: "Contracts traded"},
+  format: {open_time: d => d ? d.slice(0, 10) : "", last: d => d ? `${fmtPct(d.p_yes)} (${fmtDay(d.date)})` : "–",
+           result: d => d ? d.toUpperCase() : "open", total_volume: fmtNum},
+  rows: 14
+})
+```
+
+# Same state
+
+## Sidebar {.sidebar}
+
+```{ojs}
+viewof ssState = Inputs.select(stateOptions, {label: "State (Senate race, data-center contracts)", value: "OH"})
+```
+
+```{ojs}
+md`Puts a state's Senate race and its data-center contracts (local ballot measures, state moratorium bills, data-center counts, water use) on one timeline. Gold lines are national data-center policy milestones (numbered as on the Overview page).`
+```
+
+## Row {height="45%"}
+
+```{ojs}
+//| title: "Senate race: chance the Republican loses, daily"
+ssRace.length === 0
+  ? md`*${stateNames[ssState]} has no U.S. Senate race in 2026.*`
+  : Plot.plot({
+      marginLeft: 48, marginTop: 24,
+      x: {type: "utc", domain: [windowStart, electionDay], label: null},
+      y: {domain: [0, 1], tickFormat: "%", grid: true, label: "Chance the Republican loses"},
+      color: {legend: new Set(ssRace.map(d => d.race)).size > 1, range: [BLUE, SERIES[1]]},
+      marks: [
+        Plot.ruleY([0.5], {stroke: "#8c8b86", strokeDasharray: "4,3"}),
+        ...milestoneMarks(1),
+        Plot.lineY(ssRace, {x: "date", y: "p_not_r", z: "race", stroke: "race", strokeWidth: 2}),
+        Plot.tip(ssRace, Plot.pointerX({x: "date", y: "p_not_r",
+          title: d => `${d.race}, ${fmtDay(d.date)}\nRepublican loses: ${fmtPct1(d.p_not_r)}\nR ${fmtPct(d.p_R)} · D ${fmtPct(d.p_D)}${d.p_I != null ? " · Ind " + fmtPct(d.p_I) : ""}`}))
+      ]
+    })
+```
+
+## Row {height="55%"}
+
+### Column {width="62%"}
+
+```{ojs}
+//| title: "Data-center contracts in this state, daily price (up to 8 most traded)"
+ssRows.length === 0
+  ? md`*No data-center contracts for ${stateNames[ssState]} traded in the window.*`
+  : Plot.plot({
+      marginLeft: 48, marginTop: 24,
+      x: {type: "utc", domain: [windowStart, electionDay], label: null},
+      y: {domain: [0, 1], tickFormat: "%", grid: true, label: "Chance of Yes"},
+      color: {domain: ssShown.map(t => marketBy.get(t).label), range: SERIES, legend: true},
+      marks: [
+        ...milestoneMarks(1),
+        Plot.lineY(ssRows, {x: "date", y: "p_yes", z: "short", stroke: "short", strokeWidth: 2}),
+        Plot.dot(ssRows, {x: "date", y: "p_yes", fill: "short", r: 2.5}),
+        Plot.tip(ssRows, Plot.pointer({x: "date", y: "p_yes",
+          title: d => `${d.short}\n${fmtDay(d.date)}: ${fmtPct(d.p_yes)}`}))
+      ]
+    })
+```
+
+### Column {width="38%"}
+
+```{ojs}
+//| title: "All data-center contracts for this state"
+Inputs.table(ssContracts.map(d => ({...d, last: lastPrice.get(d.market_ticker)})), {
+  columns: ["topic", "label", "last", "result", "total_volume"],
+  header: {topic: "Topic", label: "Contract", last: "Last price in window", result: "Result", total_volume: "Traded"},
+  format: {last: d => d ? `${fmtPct(d.p_yes)} (${fmtDay(d.date)})` : "–",
+           result: d => d ? d.toUpperCase() : "open", total_volume: fmtNum},
+  width: {topic: 100}, rows: 12
+})
+```
+
+# Calendar
+
+## Sidebar {.sidebar}
+
+```{ojs}
+viewof calKind = Inputs.radio(["Democrats win Senate", "Democrats win House", "Senate race",
+                               "Data-center contract", "Data-center activity"],
+  {label: "Show", value: "Democrats win Senate"})
+```
+
+```{ojs}
+viewof calRace = Inputs.select(raceNames, {label: "Senate race", value: raceNames.includes("Maine") ? "Maine" : raceNames[0]})
+```
+
+```{ojs}
+viewof calContract = Inputs.select(
+  new Map(dcMarkets.slice().sort((a, b) => b.total_volume - a.total_volume).map(d => [d.label, d.market_ticker])),
+  {label: "Data-center contract (most traded first)"})
+```
+
+```{ojs}
+md`Each month is laid out **Sun Mon Tue Wed Thu Fri Sat**. A colored day has a price; gray days have none. Election Day (Nov 3) is outlined. *Data-center activity* counts how many data-center contracts had a price that day.`
+```
+
+```{ojs}
+//| title: "2026 calendar"
+Plot.plot({
+  height: 3 * 175 + 40, marginTop: 28, marginLeft: 4, marginRight: 4,
+  fx: {axis: null, padding: 0.08, domain: [0, 1, 2, 3]},
+  fy: {axis: null, padding: 0.18, domain: [0, 1, 2]},
+  x: {type: "band", domain: d3.range(7), axis: null},
+  y: {type: "band", domain: d3.range(-1, 6), axis: null},
+  color: {...calColor, legend: true},
+  marks: [
+    Plot.text(calMonths, {fx: "col", fy: "row", frameAnchor: "top-left", dy: -18, text: "name",
+                          fontWeight: 600, fill: "#0b0b0b"}),
+    Plot.text(calHeaders, {fx: "col", fy: "row", x: "wd", y: "wk", text: "label", fill: "#52514e", fontSize: 10}),
+    Plot.cell(calDays, {fx: "col", fy: "row", x: "wd", y: "wk", fill: "#f0efec", inset: 1, rx: 3}),
+    Plot.cell(calDays.filter(d => d.v != null), {fx: "col", fy: "row", x: "wd", y: "wk", fill: "v", inset: 1, rx: 3,
+      channels: {Date: d => `${fmtDay(d.date)}, 2026`, Value: d => calFmt(d.v)},
+      tip: {format: {fx: false, fy: false, x: false, y: false, fill: false}}}),
+    Plot.cell(calDays.filter(d => +d.date === +electionDay), {fx: "col", fy: "row", x: "wd", y: "wk",
+      fill: "none", stroke: "#0b0b0b", strokeWidth: 2, inset: 0.5, rx: 3}),
+    Plot.text(calDays, {fx: "col", fy: "row", x: "wd", y: "wk", text: "day", fontSize: 9, fill: {value: calInk, scale: null},
+                        pointerEvents: "none"})
+  ]
+})
+```
+
+# Data
+
+## Sidebar {.sidebar}
+
+```{ojs}
+viewof dataset = Inputs.radio(
+  new Map([["Senate & House control, weekly", "control_weekly"], ["Senate & House control, daily", "control_daily"],
+           ["Senate races, weekly", "senate_weekly"], ["Senate races, daily", "senate_daily"],
+           ["Contracts, weekly", "contract_weekly"], ["Contracts (one row each)", "markets"]]),
+  {label: "Table", value: "control_weekly"})
+```
+
+```{ojs}
+viewof tableSearch = Inputs.search(tableData, {placeholder: "State, ticker, date…", label: "Search"})
+```
+
+```{ojs}
+md`**Download the panels**
+
+- [kalshi_control_weekly.csv](kalshi_control_weekly.csv): Senate and House control × Sun–Sat week
+- [kalshi_control_daily.csv](kalshi_control_daily.csv): Senate and House control × day
+- [kalshi_senate_weekly.csv](kalshi_senate_weekly.csv): race × Sun–Sat week
+- [kalshi_senate_daily.csv](kalshi_senate_daily.csv): race × day
+- [kalshi_weekly.csv](kalshi_weekly.csv): contract × Sun–Sat week
+- [kalshi_daily.csv](kalshi_daily.csv): contract × day (bid, ask, last trade, volume)
+- [kalshi_markets.csv](kalshi_markets.csv): one row per contract, with rules and results`
+```
+
+## Column
+
+### Row {height="64%"}
+
+```{ojs}
+//| title: "Table"
+{
+  const pct = d => d == null ? "" : d3.format(".1%")(d);
+  const specs = {
+    control_weekly: {columns: ["chamber", "week_start", "week_end", "p_D", "p_R", "sum_check", "p_D_pre_eday", "days_usable", "volume"],
+      header: {chamber: "Chamber", week_start: "Week (Sun)", week_end: "to (Sat)", p_D: "Dems win", p_R: "Reps win",
+               sum_check: "D+R", p_D_pre_eday: "Dems win (excl. Nov 3)", days_usable: "Usable days", volume: "Volume"}},
+    control_daily: {columns: ["chamber", "date", "weekday", "week_start", "p_D", "p_R", "sum_check", "volume"],
+      header: {chamber: "Chamber", date: "Date", weekday: "Day", week_start: "Week (Sun)", p_D: "Dems win", p_R: "Reps win",
+               sum_check: "D+R", volume: "Volume"}},
+    senate_weekly: {columns: ["race", "week_start", "week_end", "p_not_r", "p_R", "p_D", "p_I", "sum_check", "p_not_r_pre_eday", "days_usable", "volume"],
+      header: {race: "Race", week_start: "Week (Sun)", week_end: "to (Sat)", p_not_r: "R loses", p_R: "R", p_D: "D", p_I: "Ind",
+               sum_check: "R+D+I", p_not_r_pre_eday: "R loses (excl. Nov 3)", days_usable: "Usable days", volume: "Volume"}},
+    senate_daily: {columns: ["race", "date", "weekday", "week_start", "p_not_r", "p_R", "p_D", "p_I", "sum_check", "volume"],
+      header: {race: "Race", date: "Date", weekday: "Day", week_start: "Week (Sun)", p_not_r: "R loses", p_R: "R", p_D: "D",
+               p_I: "Ind", sum_check: "R+D+I", volume: "Volume"}},
+    contract_weekly: {columns: ["topic", "label", "week_start", "p_close", "p_mean", "days_priced", "days_usable", "volume"],
+      header: {topic: "Topic", label: "Contract", week_start: "Week (Sun)", p_close: "Close", p_mean: "Mean",
+               days_priced: "Days priced", days_usable: "Usable days", volume: "Volume"}},
+    markets: {columns: ["group", "topic", "state", "label", "market_ticker", "open_time", "close_time", "result", "total_volume"],
+      header: {group: "Group", topic: "Topic", state: "State", label: "Contract", market_ticker: "Ticker",
+               open_time: "Opened", close_time: "Closes", result: "Result", total_volume: "Traded"}}
+  }[dataset];
+  const format = {week_start: fmtDate, week_end: fmtDate, date: fmtDate, volume: fmtNum, total_volume: fmtNum,
+    p_not_r: pct, p_R: pct, p_D: pct, p_I: pct, p_close: pct, p_mean: pct, p_not_r_pre_eday: pct, p_D_pre_eday: pct,
+    sum_check: d => d == null ? "" : d.toFixed(2),
+    open_time: d => d ? d.slice(0, 10) : "", close_time: d => d ? d.slice(0, 10) : ""};
+  return Inputs.table(tableSearch, {...specs, format, rows: 25});
+}
+```
+
+### Row {height="36%"}
+
+```{ojs}
+//| title: "How the numbers are built"
+md`- **Source:** Kalshi's public API (live and historical candlestick endpoints), daily candles. Kalshi's daily candles close at midnight ET, so each row is an ET calendar day.
+- **Window:** Jan 1 – Nov 3, 2026 (Election Day included). Nov 3 prices include results-night trading; the \`_pre_eday\` columns stop at the Nov 2 close.
+- **Price (p_yes):** midpoint of the closing bid and ask when the spread is 10¢ or less (*mid*); otherwise the last trade if the contract traded that day (*trade*); otherwise blank. An empty book (bid 0, ask 1) is not read as 50%.
+- **Weeks:** Sunday–Saturday, labeled by the Sunday. Weekly values are the last daily price in the week; *usable days* count days with a two-sided book.
+- **Chamber control:** *Dems win* is the price of Kalshi's "Will Democrats win the Senate / the House in 2026?" contract; *Reps win* is the Republican contract. D + R should be near 1.
+- **Senate race measure:** chance the Republican **loses** the seat (1 − price of the Republican contract), which also covers races where the main challenger is an independent (NE, MT, ID, SD). R + D + Ind should be near 1.
+- **Data-center contracts:** every Kalshi series whose title mentions data centers, open at some point in the window and traded at least once (moratoriums, power-cost standards, local ballot measures, data-center counts and capacity, construction spending, water use, and a few federal/tech questions).`
+```

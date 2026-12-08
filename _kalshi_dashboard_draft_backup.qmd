@@ -1,0 +1,457 @@
+---
+title: "2026 Senate Prediction Markets"
+format:
+  dashboard:
+    theme: lux
+    orientation: rows
+    nav-buttons: []
+resources:
+  - kalshi_midterm_weekly.csv
+  - kalshi_midterm_weekly_by_market.csv
+---
+
+```{r}
+#| include: false
+# Data for this page comes from the team's pipeline, kalshi_midterms_panel.R,
+# which writes kalshi_midterm_weekly.csv and kalshi_midterm_weekly_by_market.csv.
+# Rendering this page re-runs the pipeline when those files are missing or
+# more than `refresh_after_hours` old, so re-rendering the whole site doesn't
+# call Kalshi's API every time.
+refresh_after_hours <- 24
+# After Election Day, Kalshi settles the markets and moves them to its
+# historical endpoints, where this script can't read them. Stop refreshing
+# then so the saved pre-election data isn't overwritten.
+last_refresh_date <- as.Date("2026-11-04")
+
+weekly_file <- "kalshi_midterm_weekly.csv"
+stale <- !file.exists(weekly_file) ||
+  difftime(Sys.time(), file.mtime(weekly_file), units = "hours") > refresh_after_hours
+
+if (stale && Sys.Date() <= last_refresh_date) {
+  tryCatch(
+    source("kalshi_midterms_panel.R", local = new.env()),
+    error = function(e) warning("Kalshi refresh failed; using the existing files. ",
+                                conditionMessage(e))
+  )
+}
+stopifnot("Run kalshi_midterms_panel.R first" =
+            file.exists(weekly_file) && file.exists("kalshi_midterm_weekly_by_market.csv"))
+```
+
+```{=html}
+<style>
+/* Phones: stacked cards have no height of their own, so give chart and table cards one. */
+@media (max-width: 767.98px) {
+  .card:has(svg[class^="plot"]), .card:has(table) { min-height: 440px !important; }
+}
+</style>
+```
+
+```{ojs}
+//| output: false
+numCols = ["p_R", "p_D", "p_I", "p_not_r", "logit_not_r", "sum_check",
+           "p_close", "p_mean", "volume", "days_usable"]
+```
+
+```{ojs}
+//| output: false
+parseRows = rows => rows.map(r => {
+  const o = {};
+  for (const [k, v] of Object.entries(r)) o[k] = (v === "NA" || v === "") ? null : v;
+  for (const k of numCols) if (k in o && o[k] != null) o[k] = +o[k];
+  o.week = new Date(o.week + "T00:00:00Z");
+  return o;
+})
+```
+
+```{ojs}
+//| output: false
+weekly = parseRows(await FileAttachment("kalshi_midterm_weekly.csv").csv())
+```
+
+```{ojs}
+//| output: false
+byMarket = parseRows(await FileAttachment("kalshi_midterm_weekly_by_market.csv").csv())
+```
+
+```{ojs}
+//| output: false
+electionDay = new Date("2026-11-03T00:00:00Z")
+```
+
+```{ojs}
+//| output: false
+// Usable days and volume come from the Republican contract of each event.
+rMarket = new Map(byMarket.filter(d => d.yes_party === "R")
+  .map(d => [`${d.event_ticker}|${+d.week}`, d]))
+```
+
+```{ojs}
+//| output: false
+stateNames = {
+  return {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",
+  CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",
+  IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",
+  MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",
+  NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",
+  NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",
+  RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",
+  VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+}
+```
+
+```{ojs}
+//| output: false
+// Two events can share a state (e.g. a regular and a special election);
+// the special is labeled by its ticker.
+raceName = d => {
+  const base = stateNames[d.state] ?? d.state;
+  return /^(KX)?SENATE[A-Z]{3}-/.test(d.event_ticker) ? `${base} (special)` : base;
+}
+```
+
+```{ojs}
+//| output: false
+allRows = weekly.map(d => {
+  const m = rMarket.get(`${d.event_ticker}|${+d.week}`);
+  return {...d,
+    name: d.level === "race" ? raceName(d) : `${d.office} control`,
+    days_usable: m?.days_usable ?? null,
+    volume: m?.volume ?? null};
+})
+```
+
+```{ojs}
+//| output: false
+control = allRows.filter(d => d.level === "national_control" && d.office === "Senate" && d.p_not_r != null)
+  .sort((a, b) => a.week - b.week)
+```
+
+```{ojs}
+//| output: false
+raceRows = allRows.filter(d => d.level === "race")
+```
+
+```{ojs}
+//| output: false
+lastWeek = d3.max(allRows, d => d.week)
+```
+
+```{ojs}
+//| output: false
+ctrlLatest = control.at(-1)
+```
+
+```{ojs}
+//| output: false
+ctrlChange = {
+  if (!ctrlLatest) return null;
+  const back = new Date(+ctrlLatest.week - 28 * 864e5);
+  const prev = control.find(d => +d.week === +back);
+  return prev ? ctrlLatest.p_not_r - prev.p_not_r : null;
+}
+```
+
+```{ojs}
+//| output: false
+latestByRace = d3.groups(raceRows.filter(d => d.p_not_r != null), d => d.name)
+  .map(([name, rows]) => {
+    rows.sort((a, b) => a.week - b.week);
+    const last = rows.at(-1);
+    const back = rows.find(d => +d.week === +last.week - 28 * 864e5);
+    return {name, p_not_r: last.p_not_r, week: last.week,
+            prev: back?.p_not_r ?? null, change: back ? last.p_not_r - back.p_not_r : null};
+  })
+  .sort((a, b) => b.p_not_r - a.p_not_r)
+```
+
+```{ojs}
+//| output: false
+inRange = d => d.week >= dateFrom && d.week <= dateTo && !(hideThin && (d.days_usable ?? 0) < 3)
+```
+
+```{ojs}
+//| output: false
+racesFiltered = raceRows.filter(d => inRange(d) && d[measure] != null)
+```
+
+```{ojs}
+//| output: false
+raceOrder = latestByRace.map(d => d.name)
+```
+
+```{ojs}
+//| output: false
+monthTicks = Array.from(new Set(racesFiltered.map(d => d.week.toISOString().slice(0, 10))))
+  .filter((d, i, arr) => i === 0 || d.slice(5, 7) !== arr[i - 1].slice(5, 7))
+```
+
+```{ojs}
+//| output: false
+pickedOrder = picked.slice().sort((a, b) => raceOrder.indexOf(a) - raceOrder.indexOf(b))
+```
+
+```{ojs}
+//| output: false
+pickedFacets = {
+  const cols = width < 700 ? 2 : 4;
+  return pickedOrder.map((name, i) => ({name, col: i % cols, row: Math.floor(i / cols)}));
+}
+```
+
+```{ojs}
+//| output: false
+pickedRows = {
+  const pos = new Map(pickedFacets.map(f => [f.name, f]));
+  return raceRows.filter(d => pos.has(d.name) && inRange(d) && d[measure] != null)
+    .map(d => ({...d, col: pos.get(d.name).col, row: pos.get(d.name).row}))
+    .sort((a, b) => a.week - b.week);
+}
+```
+
+```{ojs}
+//| output: false
+tableRows = allRows.slice().sort((a, b) => b.week - a.week || a.name.localeCompare(b.name))
+```
+
+```{ojs}
+//| output: false
+flagged = allRows.filter(d => (d.sum_check != null && Math.abs(d.sum_check - 1) > 0.10) || d.days_usable === 0)
+  .sort((a, b) => b.week - a.week)
+```
+
+```{ojs}
+//| output: false
+BLUE = "#1c5cab"
+```
+
+```{ojs}
+//| output: false
+// Diverging: red = Republican holds, gray = toss-up, blue = Republican loses.
+divergingProb = {
+  return {type: "linear", domain: [0, 0.5, 1], range: ["#c23b3a", "#f0efec", "#1c5cab"],
+                  interpolate: "lab", legend: true, tickFormat: "%", label: "Chance the Republican loses"};
+}
+```
+
+```{ojs}
+//| output: false
+divergingLogit = {
+  return {type: "linear", domain: [-3, 0, 3], range: ["#c23b3a", "#f0efec", "#1c5cab"],
+                   interpolate: "lab", clamp: true, legend: true, label: "Implied margin (logit)"};
+}
+```
+
+```{ojs}
+//| output: false
+fmtPct = d => d == null || isNaN(d) ? "–" : d3.format(".0%")(d)
+```
+
+```{ojs}
+//| output: false
+fmtPts = d => d == null || isNaN(d) ? "–" : `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d * 100).toFixed(1)} pts`
+```
+
+```{ojs}
+//| output: false
+fmtDate = d => d == null ? "–" : d3.utcFormat("%b %-d, %Y")(d)
+```
+
+```{ojs}
+//| output: false
+kpi = (value, sub) => html`<div style="display:flex;flex-direction:column;justify-content:center;height:100%">
+  <div style="font-size:2.1rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums">${value ?? "–"}</div>
+  <div style="color:#52514e;font-size:.9rem;margin-top:.25rem">${sub ?? ""}</div></div>`
+```
+
+# Overview
+
+## Row {height="27%"}
+
+```{ojs}
+//| title: "Chance Republicans lose the Senate"
+kpi(fmtPct(ctrlLatest?.p_not_r), `Week of ${fmtDate(ctrlLatest?.week)}`)
+```
+
+```{ojs}
+//| title: "Change over the last 4 weeks"
+kpi(fmtPts(ctrlChange), ctrlChange == null ? "" :
+    ctrlChange > 0 ? "Moving against Republicans" : ctrlChange < 0 ? "Moving toward Republicans" : "No change")
+```
+
+```{ojs}
+//| title: "Competitive races"
+kpi(String(latestByRace.filter(d => d.p_not_r >= 0.2 && d.p_not_r <= 0.8).length),
+    "Latest chance between 20% and 80%")
+```
+
+```{ojs}
+//| title: "Races tracked"
+kpi(String(latestByRace.length), `Data through ${fmtDate(lastWeek)}`)
+```
+
+## Row {height="73%"}
+
+```{ojs}
+//| title: "Chance Republicans lose Senate control, by week"
+Plot.plot({
+  marginLeft: 48,
+  x: {type: "utc", domain: [new Date("2026-01-01"), electionDay], label: null},
+  y: {domain: [0, 1], tickFormat: "%", grid: true, label: "Chance Republicans lose"},
+  marks: [
+    Plot.ruleY([0.5], {stroke: "#8c8b86", strokeDasharray: "4,3"}),
+    Plot.ruleX([electionDay], {stroke: "#8c8b86"}),
+    Plot.text([{x: electionDay, y: 1}], {x: "x", y: "y", text: () => "Election Day",
+      textAnchor: "end", dx: -6, dy: 8, fill: "#52514e"}),
+    Plot.lineY(control, {x: "week", y: "p_not_r", stroke: BLUE, strokeWidth: 2, curve: "monotone-x"}),
+    Plot.dot(control.slice(-1), {x: "week", y: "p_not_r", r: 4, fill: BLUE}),
+    Plot.ruleX(control, Plot.pointerX({x: "week", stroke: "#b5b4ae"})),
+    Plot.tip(control, Plot.pointerX({x: "week", y: "p_not_r",
+      title: d => `Week of ${fmtDate(d.week)}\nRepublicans lose: ${fmtPct(d.p_not_r)}\nRepublicans hold: ${fmtPct(d.p_R)}`}))
+  ]
+})
+```
+
+```{ojs}
+//| title: "Latest chance the Republican loses each race (gray tail = 4 weeks earlier)"
+Plot.plot({
+  marginLeft: 110,
+  x: {domain: [0, 1], tickFormat: "%", grid: true, label: "Chance the Republican loses →"},
+  y: {domain: latestByRace.map(d => d.name), label: null},
+  color: {...divergingProb, legend: false},
+  marks: [
+    Plot.ruleX([0.5], {stroke: "#8c8b86", strokeDasharray: "4,3"}),
+    Plot.link(latestByRace.filter(d => d.prev != null), {
+      x1: "prev", x2: "p_not_r", y1: "name", y2: "name", stroke: "#b5b4ae", strokeWidth: 2}),
+    Plot.dot(latestByRace, {x: "p_not_r", y: "name", fill: "p_not_r", r: 5,
+      stroke: "white", strokeWidth: 1.5,
+      channels: {State: "name", Change: d => fmtPts(d.change)},
+      tip: {format: {fill: false, x: d => fmtPct(d), y: false}}})
+  ]
+})
+```
+
+# Races
+
+## Sidebar {.sidebar}
+
+```{ojs}
+viewof measure = Inputs.radio(
+  new Map([["Chance the Republican loses", "p_not_r"], ["Implied margin (logit)", "logit_not_r"]]),
+  {label: "Measure", value: "p_not_r"})
+```
+
+```{ojs}
+viewof picked = Inputs.select(latestByRace.map(d => d.name).sort(), {
+  label: "Races (Ctrl/Cmd-click for several)",
+  multiple: true,
+  size: 14,
+  value: latestByRace.filter(d => d.p_not_r >= 0.2 && d.p_not_r <= 0.8).map(d => d.name)
+})
+```
+
+```{ojs}
+viewof dateFrom = Inputs.date({label: "From", value: "2026-01-01"})
+```
+
+```{ojs}
+viewof dateTo = Inputs.date({label: "To", value: "2026-11-03"})
+```
+
+```{ojs}
+viewof hideThin = Inputs.toggle({label: "Hide weeks with fewer than 3 usable trading days", value: false})
+```
+
+```{ojs}
+md`Weeks are Monday-start. "Usable" days are days with a real two-sided order book (bid-ask spread of 10¢ or less) in the Republican contract.`
+```
+
+## Column {width="50%"}
+
+```{ojs}
+//| title: "Every race, every week: blue = Republican likely to lose, red = likely to hold, gray = toss-up"
+Plot.plot({
+  marginLeft: 110,
+  padding: 0.06,
+  x: {type: "band", label: null, tickFormat: d => d3.utcFormat("%b")(new Date(d)),
+      ticks: width < 700 ? monthTicks.filter((d, i) => i % 3 === 0) : monthTicks},
+  y: {domain: raceOrder, label: null},
+  color: {...(measure === "p_not_r" ? divergingProb : divergingLogit), legend: false},
+  marks: [
+    Plot.cell(racesFiltered, {
+      x: d => d.week.toISOString().slice(0, 10), y: "name", fill: measure,
+      inset: 0.5,
+      channels: {Week: d => fmtDate(d.week), "Republican loses": d => fmtPct(d.p_not_r)},
+      tip: {format: {x: false, y: true, fill: false}}
+    })
+  ]
+})
+```
+
+## Column {width="50%"}
+
+```{ojs}
+//| title: "Selected races (dashed line = toss-up)"
+picked.length === 0
+  ? md`*Select one or more races in the sidebar.*`
+  : Plot.plot({
+      marginLeft: 48,
+      grid: true,
+      fx: {axis: null}, fy: {axis: null},
+      x: {type: "utc", label: null, ticks: 4},
+      y: measure === "p_not_r"
+        ? {domain: [0, 1], tickFormat: "%", label: null, ticks: 4}
+        : {label: null, ticks: 4},
+      facet: {data: pickedRows, x: "col", y: "row", marginTop: 18},
+      marks: [
+        Plot.ruleY([measure === "p_not_r" ? 0.5 : 0], {stroke: "#8c8b86", strokeDasharray: "4,3"}),
+        Plot.frame({stroke: "#e2e1dc"}),
+        Plot.text(pickedFacets, {fx: "col", fy: "row", frameAnchor: "top-left", dy: -14,
+          text: "name", fontWeight: 600, fill: "#0b0b0b"}),
+        Plot.lineY(pickedRows, {x: "week", y: measure, stroke: BLUE, strokeWidth: 2}),
+        Plot.dot(pickedRows, Plot.pointerX({x: "week", y: measure, fill: BLUE, r: 4})),
+        Plot.tip(pickedRows, Plot.pointerX({x: "week", y: measure,
+          title: d => `${d.name}, week of ${fmtDate(d.week)}\nRepublican loses: ${fmtPct(d.p_not_r)}\nR ${fmtPct(d.p_R)} · D ${fmtPct(d.p_D)}${d.p_I != null ? " · Ind " + fmtPct(d.p_I) : ""}`}))
+      ]
+    })
+```
+
+# Data
+
+## Sidebar {.sidebar}
+
+```{ojs}
+viewof tableSearch = Inputs.search(tableRows, {placeholder: "State, ticker, date…", label: "Search"})
+```
+
+```{ojs}
+md`One row per race (or chamber) per week. **R loses** is the main measure. **R+D+I** should be close to 1. **Usable days** counts days with a real two-sided order book in the Republican contract.`
+```
+
+## Column
+
+### Row {height="62%"}
+
+```{ojs}
+//| title: "Weekly values"
+Inputs.table(tableSearch, {
+  columns: ["name", "event_ticker", "week", "p_not_r", "p_R", "p_D", "p_I", "sum_check", "days_usable", "volume"],
+  header: {name: "Race", event_ticker: "Event", week: "Week", p_not_r: "R loses", p_R: "R", p_D: "D",
+           p_I: "Ind", sum_check: "R+D+I", days_usable: "Usable days", volume: "Volume"},
+  format: {week: fmtDate, p_not_r: fmtPct, p_R: fmtPct, p_D: fmtPct, p_I: fmtPct,
+           sum_check: d => d == null ? "" : d.toFixed(2), volume: d => d == null ? "" : d3.format(",")(d)},
+  sort: "week", reverse: true, rows: 25
+})
+```
+
+### Row {height="38%"}
+
+```{ojs}
+//| title: "Weeks to check (R + D + Ind more than 0.10 away from 1, or no usable days)"
+Inputs.table(flagged, {
+  columns: ["name", "week", "p_R", "p_D", "p_I", "sum_check", "days_usable"],
+  header: {name: "Race", week: "Week", p_R: "R", p_D: "D", p_I: "Ind", sum_check: "R+D+I", days_usable: "Usable days"},
+  format: {week: fmtDate, p_R: fmtPct, p_D: fmtPct, p_I: fmtPct, sum_check: d => d == null ? "" : d.toFixed(2)},
+  rows: 12
+})
+```
