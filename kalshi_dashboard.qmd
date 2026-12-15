@@ -8,7 +8,7 @@ page-layout: full
 <style>
   /* A bigger frame for this page only; .big-iframe in styles.css stays as is for other pages. */
   .kalshi-frame {
-    width: 100%;
+    width: 140%;
     height: max(1200px, calc(100vh - 80px));
     margin: 0 auto;
   }

@@ -1,0 +1,21 @@
+downloaded_at,packageId,format,url,file,http_status,bytes,seconds,result
+2026-12-14 20:56:23 CST,CHRG-119shrg64579,pdf,https://api.govinfo.gov/packages/CHRG-119shrg64579/granules/CHRG-119shrg64579/pdf,data/a5/pdfs/CHRG-119shrg64579.pdf,200,3927775,5.6,ok
+2026-12-14 20:56:31 CST,CHRG-119shrg64579,htm,https://api.govinfo.gov/packages/CHRG-119shrg64579/granules/CHRG-119shrg64579/htm,data/a5/htm/CHRG-119shrg64579.htm,200,91209,0.4,ok
+2026-12-14 20:56:34 CST,CHRG-119shrg63909,pdf,https://api.govinfo.gov/packages/CHRG-119shrg63909/granules/CHRG-119shrg63909/pdf,data/a5/pdfs/CHRG-119shrg63909.pdf,200,351262,0.7,ok
+2026-12-14 20:56:37 CST,CHRG-119shrg63909,htm,https://api.govinfo.gov/packages/CHRG-119shrg63909/granules/CHRG-119shrg63909/htm,data/a5/htm/CHRG-119shrg63909.htm,200,124696,0.3,ok
+2026-12-14 20:56:40 CST,CHRG-119shrg63707,pdf,https://api.govinfo.gov/packages/CHRG-119shrg63707/granules/CHRG-119shrg63707/pdf,data/a5/pdfs/CHRG-119shrg63707.pdf,200,9278868,10.7,ok
+2026-12-14 20:56:54 CST,CHRG-119shrg63707,htm,https://api.govinfo.gov/packages/CHRG-119shrg63707/granules/CHRG-119shrg63707/htm,data/a5/htm/CHRG-119shrg63707.htm,200,79451,0.4,ok
+2026-12-14 20:56:57 CST,CHRG-119shrg64059,pdf,https://api.govinfo.gov/packages/CHRG-119shrg64059/granules/CHRG-119shrg64059/pdf,data/a5/pdfs/CHRG-119shrg64059.pdf,200,312909,0.7,ok
+2026-12-14 20:57:00 CST,CHRG-119shrg64059,htm,https://api.govinfo.gov/packages/CHRG-119shrg64059/granules/CHRG-119shrg64059/htm,data/a5/htm/CHRG-119shrg64059.htm,200,98726,0.4,ok
+2026-12-14 20:57:04 CST,CHRG-119shrg63168,pdf,https://api.govinfo.gov/packages/CHRG-119shrg63168/granules/CHRG-119shrg63168/pdf,data/a5/pdfs/CHRG-119shrg63168.pdf,200,314468,0.9,ok
+2026-12-14 20:57:07 CST,CHRG-119shrg63168,htm,https://api.govinfo.gov/packages/CHRG-119shrg63168/granules/CHRG-119shrg63168/htm,data/a5/htm/CHRG-119shrg63168.htm,200,100454,0.3,ok
+2026-12-14 20:57:10 CST,CHRG-119shrg62398,pdf,https://api.govinfo.gov/packages/CHRG-119shrg62398/granules/CHRG-119shrg62398/pdf,data/a5/pdfs/CHRG-119shrg62398.pdf,200,8175454,8.4,ok
+2026-12-14 20:57:21 CST,CHRG-119shrg62398,htm,https://api.govinfo.gov/packages/CHRG-119shrg62398/granules/CHRG-119shrg62398/htm,data/a5/htm/CHRG-119shrg62398.htm,200,90749,2.5,ok
+2026-12-14 20:57:26 CST,CHRG-119shrg62961,pdf,https://api.govinfo.gov/packages/CHRG-119shrg62961/granules/CHRG-119shrg62961/pdf,data/a5/pdfs/CHRG-119shrg62961.pdf,200,350926,0.7,ok
+2026-12-14 20:57:29 CST,CHRG-119shrg62961,htm,https://api.govinfo.gov/packages/CHRG-119shrg62961/granules/CHRG-119shrg62961/htm,data/a5/htm/CHRG-119shrg62961.htm,200,128434,0.2,ok
+2026-12-14 20:57:32 CST,CHRG-119shrg61656,pdf,https://api.govinfo.gov/packages/CHRG-119shrg61656/granules/CHRG-119shrg61656/pdf,data/a5/pdfs/CHRG-119shrg61656.pdf,200,12130717,13.1,ok
+2026-12-14 20:57:48 CST,CHRG-119shrg61656,htm,https://api.govinfo.gov/packages/CHRG-119shrg61656/granules/CHRG-119shrg61656/htm,data/a5/htm/CHRG-119shrg61656.htm,200,168811,0.4,ok
+2026-12-14 20:57:51 CST,CHRG-119shrg61565,pdf,https://api.govinfo.gov/packages/CHRG-119shrg61565/granules/CHRG-119shrg61565/pdf,data/a5/pdfs/CHRG-119shrg61565.pdf,200,440045,0.7,ok
+2026-12-14 20:57:54 CST,CHRG-119shrg61565,htm,https://api.govinfo.gov/packages/CHRG-119shrg61565/granules/CHRG-119shrg61565/htm,data/a5/htm/CHRG-119shrg61565.htm,200,201136,0.8,ok
+2026-12-14 20:57:57 CST,CHRG-119shrg60820,pdf,https://api.govinfo.gov/packages/CHRG-119shrg60820/granules/CHRG-119shrg60820/pdf,data/a5/pdfs/CHRG-119shrg60820.pdf,200,3954863,4.4,ok
+2026-12-14 20:58:03 CST,CHRG-119shrg60820,htm,https://api.govinfo.gov/packages/CHRG-119shrg60820/granules/CHRG-119shrg60820/htm,data/a5/htm/CHRG-119shrg60820.htm,200,125872,0.3,ok

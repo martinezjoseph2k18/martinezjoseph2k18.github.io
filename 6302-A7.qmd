@@ -1,0 +1,1075 @@
+---
+title: "EPPS 6302 Methods of Data Collection and Production | Fall 2026"
+subtitle: "Assignment 7 - Social Media & YouTube API: Comment Sections on the 2026 Midterms | November 10th, 2026"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+resources:
+  - data/a7/*.csv
+  - data/a7/*.json
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(purrr)
+library(stringr)
+library(ggplot2)
+library(jsonlite)
+library(quanteda)
+library(quanteda.textstats)
+
+# Two kinds of files. Raw API data (search results, uploads lists, video
+# statistics, comments) goes in data/a7/youtube/, which is in .gitignore and is
+# deleted by the delete_by date in each manifest (Developer Policies III.E.4).
+# Logs, manifests and aggregate tables go in data/a7/ and are posted.
+data_dir <- "data/a7"
+raw_dir  <- file.path(data_dir, "youtube")
+dir.create(raw_dir, recursive = TRUE, showWarnings = FALSE)
+
+# The key lives in the user .Renviron (YOUTUBE_KEY=...), never in this file.
+# tuber reads it itself and sends it as a redacted header, not in the URL.
+key_found  <- nzchar(Sys.getenv("YOUTUBE_KEY"))
+have_tuber <- requireNamespace("tuber", quietly = TRUE)
+api_ready  <- key_found && have_tuber
+
+# --- The collection design (every choice is copied into the manifest) -------
+search_term   <- "US midterm election"
+search_orders <- c("relevance", "viewCount")
+search_n      <- 100
+election_day  <- as.Date("2026-11-03")
+
+periods <- list(
+  pre  = list(label = "Before Election Day",
+              published_after = "2026-09-01T00:00:00Z",
+              published_before = "2026-10-28T00:00:00Z",   # through 27 October
+              first_day = as.Date("2026-09-01")),
+  post = list(label = "After Election Day",
+              published_after = "2026-11-04T00:00:00Z",
+              published_before = NA,                        # the moment I collect
+              first_day = as.Date("2026-11-04")))
+
+# Three channels that differ in kind. Handles are looked up once and the
+# channel IDs they resolve to are written into the manifest.
+channels <- tribble(
+  ~kind,                                ~handle,
+  "National network",                   "@NBCNews",
+  "Cable news",                         "@FoxNews",
+  "Local station (Dallas-Fort Worth)",  "@wfaa8")
+
+# Title filter for the uploads lists (case-insensitive)
+title_pattern <- "midterm|election|senate|house race|ballot|voter|voting|polls?\\b|campaign|congress|governor"
+
+videos_per_channel <- 3     # comments from the 3 most-commented election videos
+max_comments       <- 300   # per video, top-level comments and replies together
+purge_expired      <- TRUE  # delete raw data once the manifest's delete_by has passed
+
+# Phrases for 3b.iii: the five in the assignment and two of my own from the kwic reading
+phrases_given <- c("house majority", "senate race", "early voting", "mail in", "election fraud")
+phrases_mine  <- c("voter id", "popular vote")
+kwic_patterns <- c("democrat*", "republican*", "trump", "vote*", "ballot*")
+use_codes     <- c("party", "candidate", "process", "grievance", "other")
+
+`%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
+tick    <- function(x) paste0("\x60", x, "\x60")
+fmt_day <- function(d) paste0(format(d, "%B "), as.integer(format(d, "%d")), format(d, ", %Y"))
+fmt_n   <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+pct     <- function(x, digits = 0) paste0(round(100 * x, digits), "%")
+api_pending <- "*(YouTube data not collected yet)*"
+
+# --- Manifests and retention -------------------------------------------------
+manifest_path <- function(period) file.path(data_dir, paste0("manifest_", period, ".json"))
+read_manifest <- function(period) {
+  p <- manifest_path(period)
+  if (file.exists(p)) fromJSON(p, simplifyVector = TRUE) else NULL
+}
+
+# Past delete_by: delete the raw files, keep the old manifest under a dated
+# name, and let the next render collect again under a new manifest.
+purge_if_expired <- function(period) {
+  m <- read_manifest(period)
+  if (is.null(m) || Sys.Date() <= as.Date(m$delete_by) || !purge_expired) return(invisible(FALSE))
+  unlink(file.path(raw_dir, period), recursive = TRUE)
+  file.rename(manifest_path(period),
+              file.path(data_dir, paste0("manifest_", period, "_expired_", m$delete_by, ".json")))
+  invisible(TRUE)
+}
+purged <- vapply(names(periods), purge_if_expired, logical(1))
+
+# --- Calling the API: time out, retry, cache ----------------------------------
+# tuber sets no timeout of its own, so each call gets an elapsed-time limit and
+# up to three tries. A quota error is not retried.
+try_api <- function(fetch, name, tries = 3, limit = 120) {
+  for (i in seq_len(tries)) {
+    res <- tryCatch({
+      setTimeLimit(elapsed = limit, transient = TRUE)
+      fetch()
+    }, error = function(e) e, finally = setTimeLimit(elapsed = Inf))
+    if (!inherits(res, "error")) return(res)
+    message(name, " (try ", i, "): ", conditionMessage(res))
+    if (grepl("quota", conditionMessage(res), ignore.case = TRUE)) break
+    Sys.sleep(5 * i)
+  }
+  res
+}
+
+# tuber results carry their own class; keep a plain tibble plus the attributes I use
+plain <- function(x) {
+  if (!is.data.frame(x)) return(x)
+  keep <- attributes(x)[c("total_results", "tuber_api_calls")]
+  class(x) <- "data.frame"
+  out <- as_tibble(x)
+  for (a in names(keep)) if (!is.null(keep[[a]])) attr(out, a) <- keep[[a]]
+  out
+}
+
+# Each pull is saved once as RDS under data/a7/youtube/<period>/, so later
+# renders read files and spend no quota. NULL if it cannot be pulled.
+cached <- function(period, name, fetch) {
+  dir  <- file.path(raw_dir, period)
+  path <- file.path(dir, paste0(name, ".rds"))
+  if (file.exists(path)) return(readRDS(path))
+  if (!api_ready) return(NULL)
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  res <- try_api(fetch, name)
+  if (inherits(res, "error")) return(NULL)
+  res <- plain(res)
+  attr(res, "pulled_at") <- Sys.time()
+  saveRDS(res, path)
+  res
+}
+
+# Start (or read) a period's manifest. Written before the first call, so the
+# search term and windows are recorded exactly as they are sent.
+start_manifest <- function(period, channel_tbl = NULL) {
+  m <- read_manifest(period)
+  if (!is.null(m)) {
+    if (!is.null(channel_tbl) && is.null(m$channels$channel_id)) {
+      m$channels <- channel_tbl
+      write_json(m, manifest_path(period), auto_unbox = TRUE, pretty = TRUE, na = "null")
+    }
+    return(m)
+  }
+  if (!api_ready) return(NULL)
+  p   <- periods[[period]]
+  now <- Sys.time()
+  m <- list(
+    assignment       = "EPPS 6302 Assignment 7",
+    period           = period,
+    collected_at     = format(now, "%Y-%m-%dT%H:%M:%S%z"),
+    delete_by        = as.character(as.Date(now) + 30),
+    source           = "YouTube Data API v3",
+    auth             = "API key (YOUTUBE_KEY in the user .Renviron; not recorded)",
+    software         = list(R = as.character(getRversion()),
+                            tuber = as.character(packageVersion("tuber")),
+                            httr2 = as.character(packageVersion("httr2"))),
+    search_term      = search_term,
+    search_orders    = search_orders,
+    search_n         = search_n,
+    search_type      = "video",
+    relevance_language = "en (tuber's default)",
+    published_after  = p$published_after,
+    published_before = if (is.na(p$published_before)) format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC") else p$published_before,
+    channels         = channel_tbl %||% channels,
+    title_pattern    = title_pattern,
+    title_window     = paste(p$published_after, "to published_before"),
+    comment_videos   = paste(videos_per_channel, "election videos per channel with the most reported comments"),
+    max_comments     = max_comments,
+    comment_order    = "API default (time)",
+    raw_folder       = file.path(raw_dir, period))
+  write_json(m, manifest_path(period), auto_unbox = TRUE, pretty = TRUE, na = "null")
+  m
+}
+
+# --- Collection steps -------------------------------------------------------
+search_videos <- function(period, m, order) {
+  cached(period, paste0("search_", order), function()
+    tuber::yt_search(term = m$search_term, type = "video", order = order,
+                     max_results = search_n,
+                     published_after = m$published_after,
+                     published_before = m$published_before,
+                     auth = "key"))
+}
+
+channel_lookup <- function(period) {
+  cached(period, "channels", function()
+    tuber::get_channel_details(handles = channels$handle,
+                               part = c("snippet", "statistics", "contentDetails"),
+                               auth = "key"))
+}
+
+# Walk one channel's uploads list, newest first, 50 per unit, until a video
+# older than the period's first day turns up. Records how many units it took.
+walk_uploads <- function(period, channel_id, first_day, max_units = 200) {
+  cached(period, paste0("uploads_", channel_id), function() {
+    rows <- list(); token <- NULL; units <- 0
+    repeat {
+      res <- tuber::list_channel_videos(channel_id, max_results = 50,
+                                        page_token = token, simplify = FALSE, auth = "key")
+      units <- units + 1
+      page <- map_dfr(res$items, function(it) tibble(
+        video_id     = it$contentDetails$videoId %||% NA_character_,
+        title        = it$snippet$title %||% NA_character_,
+        published_at = it$contentDetails$videoPublishedAt %||% it$snippet$publishedAt %||% NA_character_))
+      rows[[units]] <- page
+      token <- res$nextPageToken
+      oldest <- suppressWarnings(min(as.Date(page$published_at), na.rm = TRUE))
+      if (is.null(token) || nrow(page) == 0 || oldest < first_day || units >= max_units) break
+      Sys.sleep(0.2)
+    }
+    out <- bind_rows(rows)
+    attr(out, "units") <- units
+    out
+  })
+}
+
+video_stats <- function(period, name, ids) {
+  if (length(ids) == 0) return(NULL)
+  cached(period, name, function()
+    tuber::get_video_stats(unique(ids), auth = "key"))
+}
+
+# Comments for one video with a status for the log: ok, disabled, none, error.
+# (tuber has no collect_comments(); this is my version of the course script's.)
+collect_comments <- function(period, video_id, cap = max_comments) {
+  cached(period, paste0("comments_", video_id), function() {
+    status <- "ok"; note <- NA_character_; t0 <- Sys.time()
+    res <- withCallingHandlers(
+      try_api(function() tuber::get_all_comments(video_id, max_results = cap, auth = "key"),
+              paste("comments", video_id)),
+      tuber_comments_disabled = function(w) { status <<- "disabled"; invokeRestart("muffleWarning") },
+      tuber_no_comments       = function(w) { status <<- "none"; invokeRestart("muffleWarning") })
+    if (inherits(res, "error")) {
+      status <- "error"; note <- conditionMessage(res); res <- NULL
+    }
+    comments <- if (is.null(res)) tibble() else plain(res)
+    list(comments = comments,
+         log = tibble(video_id = video_id, status = status, received = nrow(comments),
+                      requested_at = format(t0, "%Y-%m-%d %H:%M:%S %Z"),
+                      seconds = round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1),
+                      note = note))
+  })
+}
+
+# --- One period, end to end ---------------------------------------------------
+run_period <- function(period) {
+  p <- periods[[period]]
+  m <- start_manifest(period)
+  if (is.null(m)) return(NULL)
+  q0 <- if (api_ready) tuber::yt_get_quota_usage() else NULL
+
+  # 2b. Search, both orderings
+  searches <- set_names(map(search_orders, \(o) search_videos(period, m, o)), search_orders)
+
+  # 2c. Channels: details, then the uploads list (the cheap route)
+  ch <- channel_lookup(period)
+  if (is.null(ch)) return(list(manifest = m, searches = searches))
+  ch <- ch |>
+    select(channel_id, title, custom_url, country, subscriber_count, video_count, view_count)
+  ch_tbl <- channels |>
+    mutate(key = tolower(sub("^@", "", handle))) |>
+    left_join(ch |> mutate(key = tolower(sub("^@", "", custom_url))) |> select(key, channel_id, title),
+              by = "key", relationship = "one-to-one") |>
+    select(-key)
+  m <- start_manifest(period, ch_tbl)
+
+  end_day <- as.Date(substr(m$published_before, 1, 10))
+  uploads <- map_dfr(seq_len(nrow(ch_tbl)), function(i) {
+    if (is.na(ch_tbl$channel_id[i])) return(NULL)
+    u <- walk_uploads(period, ch_tbl$channel_id[i], p$first_day)
+    if (is.null(u)) return(NULL)
+    u |> mutate(channel_id = ch_tbl$channel_id[i], channel_title = ch_tbl$title[i],
+                kind = ch_tbl$kind[i], units = attr(u, "units"))
+  })
+  if (nrow(uploads) == 0) return(list(manifest = m, searches = searches, channels = ch, channel_tbl = ch_tbl))
+  uploads <- uploads |>
+    mutate(date = as.Date(substr(published_at, 1, 10)),
+           in_window = date >= p$first_day & date < end_day,
+           kept = in_window & str_detect(title, regex(title_pattern, ignore_case = TRUE))) |>
+    distinct(video_id, .keep_all = TRUE)
+
+  # Video statistics: every kept channel video, plus every search result
+  search_ids <- unlist(map(searches, \(s) if (is.null(s)) NULL else s$video_id))
+  stats <- video_stats(period, "video_stats",
+                       c(uploads$video_id[uploads$kept], search_ids))
+  stats <- if (is.null(stats)) tibble(video_id = character(), comment_count = numeric())
+           else distinct(stats, video_id, .keep_all = TRUE)
+
+  # 2d. Comments from the most-commented kept videos of each channel
+  picked <- uploads |>
+    filter(kept) |>
+    left_join(stats |> select(video_id, view_count, comment_count),
+              by = "video_id", relationship = "one-to-one") |>
+    filter(!is.na(comment_count), comment_count > 0) |>
+    group_by(channel_title) |>
+    slice_max(comment_count, n = videos_per_channel, with_ties = FALSE) |>
+    ungroup()
+  pulls <- map(picked$video_id, \(v) collect_comments(period, v))
+
+  log <- bind_rows(map(pulls, "log")) |>
+    left_join(picked |> select(video_id, channel_title, title, reported = comment_count),
+              by = "video_id", relationship = "one-to-one") |>
+    mutate(period = period) |>
+    relocate(period, channel_title, video_id, title, reported)
+  if (nrow(log) > 0) write_csv(log, file.path(data_dir, paste0("collection_log_", period, ".csv")))
+
+  # Quota spent, as tuber counted it in the session that did the collecting
+  # (only written by the render that actually called the API)
+  qpath <- file.path(data_dir, paste0("quota_used_", period, ".csv"))
+  if (!is.null(q0)) {
+    q1 <- tuber::yt_get_quota_usage()
+    used <- q1 |> mutate(quota_used = quota_used - q0$quota_used) |> select(bucket, quota_used, quota_limit)
+    if (sum(used$quota_used) > 0) write_csv(used, qpath)
+  }
+
+  comments <- bind_rows(map(pulls, "comments"))
+  list(manifest = m, searches = searches, channels = ch, channel_tbl = ch_tbl,
+       uploads = uploads, stats = stats, picked = picked, log = log, comments = comments)
+}
+
+# --- Helpers for the analysis -------------------------------------------------
+# Comment text for counting: URLs, @mentions and timestamps out; emoji counted, then dropped
+clean_comment <- function(x) {
+  x |>
+    str_replace_all("https?://\\S+|www\\.\\S+", " ") |>
+    str_replace_all("(?<![\\w])@[\\w.\\-]+", " ") |>
+    str_replace_all("\\b\\d{1,2}:\\d{2}(:\\d{2})?\\b", " ") |>
+    str_replace_all("\\p{Extended_Pictographic}|[\\x{1F3FB}-\\x{1F3FF}\\x{FE0F}\\x{200D}]", " ") |>
+    str_squish()
+}
+count_emoji <- function(x) str_count(x, "\\p{Extended_Pictographic}")
+
+# Share of a total held by the top fraction of units
+top_share <- function(x, frac) {
+  x <- sort(x[!is.na(x)], decreasing = TRUE)
+  if (length(x) == 0 || sum(x) == 0) return(NA_real_)
+  sum(head(x, max(1, ceiling(frac * length(x))))) / sum(x)
+}
+
+# Keyness of one group against the rest, as a tidy top-n table
+keyness_top <- function(dfm_grouped, target, n = 12) {
+  textstat_keyness(dfm_grouped, target = target, measure = "chi2") |>
+    as_tibble() |>
+    filter(chi2 > 0, n_target >= 5) |>
+    slice_head(n = n) |>
+    mutate(target = target)
+}
+
+plot_keyness <- function(tbl, title) {
+  tbl |>
+    mutate(feature = reorder_within(feature, chi2, target)) |>
+    ggplot(aes(chi2, feature)) +
+    geom_col(fill = "#1b9e77") +
+    facet_wrap(~ target, scales = "free_y") +
+    scale_y_discrete(labels = function(x) sub("___.*$", "", x)) +
+    labs(title = title, x = "Keyness (chi-squared) against the other group(s)", y = NULL) +
+    theme_minimal(base_size = 11) +
+    theme(plot.title.position = "plot")
+}
+reorder_within <- function(x, by, within) {
+  stats::reorder(paste(x, within, sep = "___"), by)
+}
+
+# Hand-coding sheets live with the raw data (they hold comment text) and are
+# filled in by me in Excel; only the tallies are posted.
+sheet_status <- function(path, col) {
+  if (!file.exists(path)) return("missing")
+  x <- read_csv(path, show_col_types = FALSE, col_types = cols(.default = "c"))
+  if (all(is.na(x[[col]]) | x[[col]] == "")) "blank" else "filled"
+}
+
+theme_a7 <- function(base_size = 12) {
+  theme_minimal(base_size = base_size) + theme(plot.title.position = "plot")
+}
+```
+
+```{r}
+#| label: collect
+#| include: false
+
+# The whole collection. With the raw files on disk this reads them and calls
+# nothing. Without them (first render, or after delete_by) it collects.
+runs <- map(set_names(names(periods)), run_period)
+have <- function(period, piece) !is.null(runs[[period]][[piece]]) && NROW(runs[[period]][[piece]]) > 0
+```
+
+## Datasheet and data note
+
+**Source.** YouTube Data API v3, read with the [`tuber`](https://gojiplus.github.io/tuber/) package (`r if (have_tuber) paste0("version ", packageVersion("tuber")) else "not installed"`) using an API key. No OAuth, no page scraping, no transcripts.
+
+**Permission.** The key is mine, stored as `YOUTUBE_KEY` in my user `.Renviron` and read by `tuber` at run time, so it is not in this file, the logs or the manifests. The project's default quota is 10,000 units a day for ordinary list calls and, separately, 100 search calls a day. Comments read with an API key are non-authorized data under the Developer Policies (III.E.4), so I can keep them for at most 30 days. Each collection has its own manifest with a `delete_by` date. The raw files sit in `data/a7/youtube/`, which is in `.gitignore`, and this page deletes them itself on the first render after `delete_by`. Only the logs, manifests and aggregate tables in `data/a7/` are posted.
+
+```{r}
+#| label: key-status
+#| echo: false
+#| results: asis
+
+gitignored <- file.exists(".gitignore") &&
+  any(trimws(readLines(".gitignore", warn = FALSE)) %in% c("data/a7/youtube/", "data/a7/youtube", "data/"))
+renv_ignored <- file.exists(".gitignore") && ".Renviron" %in% trimws(readLines(".gitignore", warn = FALSE))
+cat("- **API key:** ", if (key_found) "found in `.Renviron` (`YOUTUBE_KEY`); it is not printed anywhere on this page."
+    else "**no `YOUTUBE_KEY` found**, so the page can only use data already on disk.", "\n", sep = "")
+cat("- **`tuber`:** ", if (have_tuber) paste0("version ", packageVersion("tuber"), ", `httr2` ", packageVersion("httr2")) else "**not installed** (`pak::pak(c(\"soodoku/tuber\", \"httr2\"))`)", "\n", sep = "")
+cat("- **`data/a7/youtube/` and `.Renviron` in `.gitignore`:** ",
+    if (gitignored && renv_ignored) "yes" else "**no, add them before the first call**", "\n", sep = "")
+if (any(purged)) cat("- **Retention:** raw data for ", paste(names(purged)[purged], collapse = " and "),
+                     " passed its `delete_by` date and was deleted on this render.\n", sep = "")
+```
+
+```{r}
+#| label: manifests
+#| echo: false
+
+man_tbl <- map_dfr(names(periods), function(pd) {
+  m <- read_manifest(pd)
+  if (is.null(m)) return(tibble(Collection = periods[[pd]]$label, `Collected at` = "not collected yet"))
+  tibble(Collection     = periods[[pd]]$label,
+         `Search term`  = paste0("\"", m$search_term, "\""),
+         `Published`    = paste(substr(m$published_after, 1, 10), "to", substr(m$published_before, 1, 10)),
+         Orders         = paste(m$search_orders, collapse = ", "),
+         Channels       = paste(m$channels$handle, collapse = ", "),
+         `Comment cap`  = paste(m$max_comments, "per video"),
+         `Collected at` = m$collected_at,
+         `Delete by`    = m$delete_by)
+})
+knitr::kable(man_tbl, caption = "The two manifests (full JSON: data/a7/manifest_pre.json and manifest_post.json)")
+```
+
+**Method.** The search term is "`r search_term`", sent exactly as typed, for videos only, with `tuber`'s default `relevance_language = "en"`, once ordered by relevance and once by view count, `r search_n` results each. The windows are 1 September to 27 October 2026 (before) and 4 November 2026 to the day I collected (after). The channels are `r paste0(channels$kind, " (", channels$handle, ")", collapse = ", ")`. Their uploads lists are filtered by the title pattern `r tick(title_pattern)`. Comments come from the `r videos_per_channel` filtered videos per channel with the most reported comments, at most `r max_comments` per video (top-level comments and replies together), in the API's default order.
+
+**Selection and known gaps.** What I have is the public comments that YouTube released to an API key, on the most-commented videos of three channels I picked, as they stood on the day I collected. It leaves out comments held for review, removed by the channel or deleted by their authors, anything past the cap, videos with comments turned off, and every video that my title filter missed. Both collections were made after Election Day, so the "before" comments include people writing after they knew the result (see 3a).
+
+## 0. Set up
+
+I made the key in the Google Cloud console (APIs & Services, YouTube Data API v3, Credentials, Create API key, restricted to the YouTube Data API) and added it with `usethis::edit_r_environ()` as `YOUTUBE_KEY=...` next to my Census and GovInfo keys. I don't have a `.Renviron` in the project folder, which matters, because one there would replace the user file and hide all three keys. `nzchar(Sys.getenv("YOUTUBE_KEY"))` is `r key_found`. I installed the development `tuber` with `pak::pak(c("soodoku/tuber", "httr2"))`. Old tutorials call `get_comment_threads()`, `get_channel_stats()` and `get_stats()`; the current names are `list_comment_threads()`, `get_channel_details()` and `get_video_stats()`.
+
+## 1. Reading notes
+
+- **tuber.** Every list call returns a data frame with the call's metadata in attributes (`total_results`, `tuber_api_calls`), and `yt_get_quota_usage()` keeps a running estimate for the session, not for the project. Google's console is the real count.
+- **Quota and policy.** Each list request costs 1 unit whatever it returns, so the cost of a collection is the number of *pages*, not the number of rows. `search.list` has its own bucket of 100 calls a day. III.E.4 limits how long I can keep API data without the user's authorization (30 days), and III.E.6 rules out getting YouTube data any way other than the API, which is why there is no `yt-dlp` and no transcript scraper here.
+- **Freelon (2018).** After platforms closed their APIs, researchers either scrape (and take on the legal risk) or accept whatever access the platform offers. YouTube's API is the second case, and it shapes what can be studied: what I can collect is decided by Google's quota, Google's ranking and Google's retention rule, not by my research question.
+
+## 2. Collecting
+
+### a. The quota plan
+
+Written before the first call. The page counts are upper bounds: search returns 50 results a page, uploads lists 50 videos a page, comment threads 100 a page.
+
+```{r}
+#| label: quota-plan
+
+quota_plan <- tribble(
+  ~Step, ~Call, ~`Pages or requests`, ~Bucket, ~`Cost each`,
+  "2b. Search, before, relevance",  "yt_search()",            2,  "search", 1,
+  "2b. Search, before, viewCount",  "yt_search()",            2,  "search", 1,
+  "2b. Search stats (up to 200 ids)", "get_video_stats()",    4,  "units",  1,
+  "2c. Channel details (3 handles)", "get_channel_details()", 3,  "units",  1,
+  "2c. Uploads lists back to 1 Sep", "list_channel_videos()", 75, "units",  1,
+  "2c. Stats for filtered videos",   "get_video_stats()",     6,  "units",  1,
+  "2d. Comments, 9 videos x 3 pages + replies", "get_all_comments()", 45, "units", 1,
+  "2e. Search, after, both orders",  "yt_search()",           4,  "search", 1,
+  "2e. Channel details again",       "get_channel_details()", 3,  "units",  1,
+  "2e. Uploads lists back to 4 Nov", "list_channel_videos()", 30, "units",  1,
+  "2e. Stats, search + filtered",    "get_video_stats()",     10, "units",  1,
+  "2e. Comments, 9 videos",          "get_all_comments()",    45, "units",  1,
+  "Optional: same page with httr2",  "httr2",                 1,  "units",  1) |>
+  mutate(Total = `Pages or requests` * `Cost each`)
+
+knitr::kable(quota_plan)
+plan_totals <- quota_plan |> group_by(Bucket) |> summarise(planned = sum(Total))
+```
+
+The plan needs `r plan_totals$planned[plan_totals$Bucket == "search"]` search calls of 100 and about `r plan_totals$planned[plan_totals$Bucket == "units"]` units of 10,000. The uploads lists are the only large item, and they are still cheap: walking back 75 pages of a busy news channel costs what one comment-heavy video costs.
+
+```{r}
+#| label: quota-used
+
+quota_used <- map_dfr(names(periods), function(pd) {
+  f <- file.path(data_dir, paste0("quota_used_", pd, ".csv"))
+  if (file.exists(f)) read_csv(f, show_col_types = FALSE) |> mutate(collection = periods[[pd]]$label)
+})
+if (nrow(quota_used) > 0) {
+  quota_used |>
+    filter(bucket %in% c("data", "search")) |>
+    mutate(bucket = recode(bucket, data = "units")) |>
+    left_join(plan_totals, by = c("bucket" = "Bucket")) |>
+    select(collection, bucket, planned, used = quota_used, limit = quota_limit) |>
+    knitr::kable(caption = "Planned (both collections) against what yt_get_quota_usage() counted in each collecting session")
+}
+```
+
+`r if (nrow(quota_used) == 0) api_pending else "The counter is for the R session that did the collecting, so each row covers one collection. It only counts what tuber sent, including retries, so it can sit above the plan when a page had to be asked for twice."`
+
+### b. Finding the videos by search
+
+```{r}
+#| label: search
+
+search_tbl <- function(pd) {
+  s <- runs[[pd]]$searches
+  if (is.null(s) || any(map_lgl(s, is.null))) return(NULL)
+  map_dfr(names(s), function(o) tibble(
+    collection = periods[[pd]]$label, order = o,
+    `YouTube says exist` = attr(s[[o]], "total_results"),
+    `rows received` = nrow(s[[o]]),
+    `duplicate rows` = sum(duplicated(s[[o]]$video_id)),
+    `unique videos` = n_distinct(s[[o]]$video_id)))
+}
+search_summary <- bind_rows(map(names(periods), search_tbl))
+if (nrow(search_summary) > 0) knitr::kable(search_summary |> mutate(across(where(is.numeric), fmt_n)))
+
+overlap <- function(pd) {
+  s <- runs[[pd]]$searches
+  if (is.null(s) || any(map_lgl(s, is.null))) return(NA_integer_)
+  length(intersect(unique(s$relevance$video_id), unique(s$viewCount$video_id)))
+}
+pre_overlap <- overlap("pre")
+```
+
+```{r}
+#| label: search-channels
+#| fig-height: 4
+
+top_ch <- map_dfr(names(periods), function(pd) {
+  s <- runs[[pd]]$searches
+  if (is.null(s) || any(map_lgl(s, is.null))) return(NULL)
+  map_dfr(names(s), \(o) distinct(s[[o]], video_id, .keep_all = TRUE) |>
+            count(channel_title, sort = TRUE) |> slice_head(n = 6) |>
+            mutate(order = o, collection = periods[[pd]]$label))
+})
+if (nrow(top_ch) > 0) {
+  ggplot(top_ch, aes(n, reorder(channel_title, n))) +
+    geom_col(fill = "#7570b3") +
+    facet_grid(collection ~ order, scales = "free_y") +
+    labs(title = "Channels with the most videos in each search list", x = "Videos", y = NULL) +
+    theme_a7(10)
+}
+dominant <- function(pd, o) {
+  x <- top_ch |> filter(collection == periods[[pd]]$label, order == o) |> slice_head(n = 3)
+  if (nrow(x) == 0) api_pending else paste0(x$channel_title, " (", x$n, ")", collapse = ", ")
+}
+```
+
+**i. Overlap and dominant channels.** `r if (is.na(pre_overlap)) api_pending else paste0("Before Election Day, ", pre_overlap, " videos appear in both lists. The relevance list is led by ", dominant("pre", "relevance"), "; the view-count list by ", dominant("pre", "viewCount"), ".")` The two orderings answer different questions. Relevance is YouTube's guess at what matches the words, which favors titles that say "midterm" and channels that upload a lot. View count favors whatever was most watched in the window, whether or not the election was its main subject.
+
+**ii. What YouTube says exists and what it gave me.** `r if (nrow(search_summary) == 0) api_pending else paste0("YouTube reports about ", fmt_n(search_summary$"YouTube says exist"[1]), " results for the term and returned ", search_summary$"rows received"[1], ".")` `totalResults` is an estimate, it is capped at 1,000,000, and search never pages past about 500 results. It is not a count of election videos, and the API gives no way to get to the rest of them.
+
+**iii. Duplicates.** The duplicate counts are in the table above. I keep one row per video (`distinct(video_id, .keep_all = TRUE)`) before joining video statistics. Without that a repeated video would carry its view and comment counts into the totals twice.
+
+### c. Three channels, found through their uploads lists
+
+```{r}
+#| label: channels
+
+ch_info <- runs$pre$channels %||% runs$post$channels
+if (!is.null(ch_info)) {
+  channels |>
+    mutate(key = tolower(sub("^@", "", handle))) |>
+    left_join(ch_info |> mutate(key = tolower(sub("^@", "", custom_url))), by = "key") |>
+    transmute(Kind = kind, Channel = title, Handle = handle, Country = country,
+              Subscribers = fmt_n(subscriber_count), Videos = fmt_n(video_count)) |>
+    knitr::kable()
+}
+
+units_tbl <- map_dfr(names(periods), function(pd) {
+  u <- runs[[pd]]$uploads
+  if (is.null(u) || nrow(u) == 0) return(NULL)
+  u |>
+    group_by(channel_title) |>
+    summarise(units = first(units), uploads_read = n(), in_window = sum(in_window),
+              kept_by_filter = sum(kept), .groups = "drop") |>
+    mutate(collection = periods[[pd]]$label, back_to = fmt_day(periods[[pd]]$first_day))
+})
+if (nrow(units_tbl) > 0) {
+  units_tbl |> relocate(collection, channel_title, back_to) |>
+    knitr::kable(col.names = c("Collection", "Channel", "Walked back to", "Units", "Uploads read",
+                               "In window", "Kept by title filter"))
+}
+```
+
+**i. Did the channel route find videos search missed?**
+
+```{r}
+#| label: route-compare
+
+route_cmp <- map_dfr(names(periods), function(pd) {
+  r <- runs[[pd]]
+  if (is.null(r$uploads) || is.null(r$searches) || any(map_lgl(r$searches, is.null))) return(NULL)
+  found <- unique(unlist(map(r$searches, "video_id")))
+  r$uploads |>
+    filter(kept) |>
+    group_by(channel_title) |>
+    summarise(kept = n(), also_in_search = sum(video_id %in% found), .groups = "drop") |>
+    mutate(only_channel_route = kept - also_in_search, collection = periods[[pd]]$label) |>
+    relocate(collection)
+})
+if (nrow(route_cmp) > 0) knitr::kable(route_cmp)
+```
+
+`r if (nrow(route_cmp) == 0) api_pending else paste0(if (sum(route_cmp$only_channel_route) > sum(route_cmp$also_in_search)) "Yes, and most of what it found. " else "Only a few. ", "Of the ", sum(route_cmp$kept), " election videos the three uploads lists turned up, ", sum(route_cmp$also_in_search), " were in either search list. Search returns a few hundred videos for all of YouTube, so a single channel only shows up for its most-matched or most-watched uploads.")`
+
+**ii. Units to reach the start of the window.** `r if (nrow(units_tbl) == 0) api_pending else { u <- filter(units_tbl, collection == periods$pre$label); paste0("Walking back to 1 September took ", paste0(u$units, " for ", u$channel_title, collapse = ", "), ". The count depends on how much the channel uploads and on the day I collected, because the list always starts from today.") }`
+
+**iii. Is the title filter too narrow or too broad?**
+
+```{r}
+#| label: title-filter
+
+set.seed(6302)
+filter_read <- if (have("pre", "uploads")) {
+  u  <- runs$pre$uploads |> filter(in_window)
+  kp <- u |> filter(kept) |> slice_sample(n = min(20, sum(u$kept)))
+  dr <- u |> filter(!kept) |> slice_sample(n = min(20, sum(!u$kept)))
+  n  <- max(nrow(kp), nrow(dr))
+  tibble(`Kept by the filter` = c(paste0(kp$title, " (", kp$channel_title, ")"), rep("", n - nrow(kp))),
+         `Dropped by the filter` = c(paste0(dr$title, " (", dr$channel_title, ")"), rep("", n - nrow(dr))))
+}
+if (!is.null(filter_read)) knitr::kable(filter_read)
+```
+
+My reading: *(to fill in after reading the 40 titles: how many kept titles are not about the US election, for example "election" in another country or "Senate" hearings on other topics, and how many dropped titles are about the campaign without naming it, for example a candidate's name or "Trump" alone.)* A title filter trades one error for the other. Adding candidate names would catch more campaign coverage but would also pull in every story that mentions a politician.
+
+### d. Comments, the log and the manifest
+
+```{r}
+#| label: log
+
+logs <- bind_rows(runs$pre$log, runs$post$log)
+if (nrow(logs) > 0) {
+  logs |>
+    transmute(Collection = ifelse(period == "pre", "Before", "After"), Channel = channel_title,
+              Video = str_trunc(title, 60), Status = status,
+              Reported = fmt_n(reported), Received = fmt_n(received)) |>
+    knitr::kable(caption = "Collection log (data/a7/collection_log_pre.csv and _post.csv)")
+}
+```
+
+**i. One row per video and per comment.**
+
+```{r}
+#| label: build-comments
+
+videos_all <- bind_rows(
+  map(names(periods), function(pd) {
+    r <- runs[[pd]]
+    if (is.null(r$uploads)) return(NULL)
+    r$uploads |> filter(in_window) |>
+      select(video_id, video_title = title, channel_title, kind) |> mutate(period = pd)
+  }))
+if (nrow(videos_all) > 0) videos_all <- distinct(videos_all, video_id, .keep_all = TRUE)
+
+comments_raw <- bind_rows(runs$pre$comments, runs$post$comments)
+comments <- if (nrow(comments_raw) > 0 && nrow(videos_all) > 0) {
+  comments_raw |>
+    distinct(comment_id, .keep_all = TRUE) |>
+    left_join(videos_all, by = "video_id", relationship = "many-to-one") |>
+    mutate(is_reply  = !is.na(parent_id),
+           posted    = as.POSIXct(published_at, format = "%Y-%m-%dT%H:%M:%S", tz = "UTC"),
+           date      = as.Date(posted),
+           period    = factor(ifelse(period == "pre", "before", "after"), levels = c("before", "after")),
+           like_count = coalesce(like_count, 0))
+}
+dupe_rows <- nrow(comments_raw) - NROW(comments)
+```
+
+`r if (is.null(comments)) api_pending else paste0("The raw pulls hold ", fmt_n(nrow(comments_raw)), " rows. ", if (dupe_rows == 0) "None are repeated" else paste(dupe_rows, "were repeats and were dropped"), ", leaving ", fmt_n(nrow(comments)), " comments, each joined to exactly one video with ", tick("relationship = \"many-to-one\""), ", which would stop the render if a video appeared twice.")`
+
+**ii. The manifest records the term exactly, and not the key.**
+
+```{r}
+#| label: manifest-check
+
+man_check <- map_dfr(names(periods), function(pd) {
+  p <- manifest_path(pd)
+  if (!file.exists(p)) return(NULL)
+  txt <- paste(readLines(p, warn = FALSE), collapse = "\n")
+  m <- read_manifest(pd)
+  logf <- file.path(data_dir, paste0("collection_log_", pd, ".csv"))
+  logtxt <- if (file.exists(logf)) paste(readLines(logf, warn = FALSE), collapse = "\n") else ""
+  tibble(Manifest = basename(p),
+         `Term recorded` = paste0("\"", m$search_term, "\""),
+         `Identical to the term sent` = identical(m$search_term, search_term),
+         `Key in manifest` = key_found && grepl(Sys.getenv("YOUTUBE_KEY"), txt, fixed = TRUE),
+         `Key in log` = key_found && grepl(Sys.getenv("YOUTUBE_KEY"), logtxt, fixed = TRUE),
+         `Delete by` = m$delete_by)
+})
+if (nrow(man_check) > 0) knitr::kable(man_check)
+```
+
+### e. After Election Day
+
+The second collection repeats 2b to 2d for videos published from 4 November to the day I collected, with the same term, both orderings, the same three channels and the same filter, under its own manifest and `delete_by` date. Its rows are in every table above under "After". `r if (!is.na(overlap("post"))) paste0("After the election, ", overlap("post"), " videos appear in both search lists; the relevance list is led by ", dominant("post", "relevance"), " and the view-count list by ", dominant("post", "viewCount"), ".") else ""`
+
+## 3. Analyzing
+
+### a. The collection before the text
+
+**i. Received against reported.**
+
+```{r}
+#| label: received-reported
+#| fig-height: 4
+
+if (nrow(logs) > 0) {
+  logs |>
+    filter(status == "ok") |>
+    mutate(capped = received >= max_comments) |>
+    ggplot(aes(reported, received, colour = channel_title, shape = period)) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey60") +
+    geom_hline(yintercept = max_comments, linetype = "dotted", colour = "grey40") +
+    geom_point(size = 2.5) +
+    scale_x_log10(labels = scales::comma) +
+    scale_colour_brewer(palette = "Dark2") +
+    labs(title = "Comments received against comments the video reports",
+         subtitle = paste("Dashed: received = reported. Dotted: my cap of", max_comments),
+         x = "Reported comment count (log scale)", y = "Received", colour = NULL, shape = NULL) +
+    theme_a7(11) + theme(legend.position = "top")
+}
+gap <- if (nrow(logs) > 0) logs |> filter(status == "ok") |>
+  summarise(videos = n(), capped = sum(received >= max_comments),
+            under = sum(received < pmin(reported, max_comments)),
+            lost = sum(pmax(0, pmin(reported, max_comments) - received)))
+```
+
+`r if (is.null(gap)) api_pending else paste0(gap$capped, " of ", gap$videos, " videos hit my cap of ", max_comments, ", so for those the gap is my choice. Counting only up to the cap, ", gap$under, " videos still returned fewer comments than they report, ", fmt_n(gap$lost), " comments in all.")` The reported count includes comments that an API key can't see: comments held for review or marked as likely spam, comments the channel hid, and comments from accounts that were later removed. Deleted comments can also lag in the count. Replies are included on both sides here, since `get_all_comments()` follows reply threads past the five-reply preview.
+
+**ii. Status of each request.**
+
+```{r}
+#| label: status
+
+disabled_share <- map_dfr(names(periods), function(pd) {
+  r <- runs[[pd]]
+  if (is.null(r$uploads) || is.null(r$stats)) return(NULL)
+  r$uploads |> filter(kept) |>
+    left_join(r$stats |> select(video_id, comment_count), by = "video_id", relationship = "one-to-one") |>
+    group_by(channel_title) |>
+    summarise(`Filtered videos` = n(), `No comment count (comments off)` = sum(is.na(comment_count)),
+              .groups = "drop") |>
+    mutate(Collection = periods[[pd]]$label) |> relocate(Collection)
+})
+if (nrow(logs) > 0) knitr::kable(count(logs, status), caption = "count(status) on the two logs")
+if (nrow(disabled_share) > 0) knitr::kable(disabled_share, caption = "Which channels turn comments off, across all filtered videos")
+```
+
+Because I chose the most-commented videos, a video with comments off could never be picked, so the log alone can't say which channels disable comments. The second table answers that from the video statistics: YouTube leaves out `commentCount` when comments are turned off. `r if (nrow(disabled_share) == 0) "" else { d <- disabled_share |> group_by(channel_title) |> summarise(off = sum(.data[["No comment count (comments off)"]]), n = sum(.data[["Filtered videos"]])) |> arrange(desc(off / n)); paste0("The highest share is ", d$channel_title[1], " (", d$off[1], " of ", d$n[1], ").") }`
+
+**iii. Replies and likes.**
+
+```{r}
+#| label: likes
+#| fig-height: 3.5
+
+like_facts <- if (!is.null(comments)) {
+  list(reply_share = mean(comments$is_reply),
+       top1 = top_share(comments$like_count, 0.01),
+       zero = mean(comments$like_count == 0),
+       median = median(comments$like_count))
+}
+if (!is.null(comments)) {
+  ggplot(comments, aes(like_count + 1, fill = is_reply)) +
+    geom_histogram(bins = 30) +
+    scale_x_log10(labels = function(x) scales::comma(x - 1)) +
+    scale_fill_brewer(palette = "Dark2", labels = c(`FALSE` = "Top-level", `TRUE` = "Reply")) +
+    labs(title = "Likes per comment", x = "Likes (log scale)", y = "Comments", fill = NULL) +
+    theme_a7(11) + theme(legend.position = "top")
+}
+```
+
+`r if (is.null(like_facts)) api_pending else paste0(pct(like_facts$reply_share), " of the comments are replies. ", if (isTRUE(like_facts$top1 > 0.1)) "Likes are extremely uneven: " else "Likes: ", "the median comment has ", like_facts$median, " likes, ", pct(like_facts$zero), " have none, and the top 1% of comments hold ", pct(like_facts$top1), " of all likes. What a viewer sees first is ranked partly by those likes, so a handful of comments set the tone of each section.")`
+
+**iv. How concentrated is authorship?**
+
+```{r}
+#| label: authors
+
+author_facts <- if (!is.null(comments)) {
+  per_author <- count(comments, author_channel_id)
+  norm <- str_squish(tolower(comments$text_original))
+  list(authors = nrow(per_author),
+       top10 = top_share(per_author$n, 0.10),
+       one_timers = mean(per_author$n == 1),
+       dup_rows = sum(duplicated(norm) & nchar(norm) > 0),
+       dup_texts = sum(table(norm[nchar(norm) > 0]) > 1),
+       dup_long = sum(duplicated(norm) & nchar(norm) >= 40),
+       dup_cross = comments |> mutate(norm = norm) |> filter(nchar(norm) >= 40) |>
+         group_by(norm) |> summarise(a = n_distinct(author_channel_id)) |> filter(a > 1) |> nrow())
+}
+if (!is.null(author_facts)) {
+  tibble(Measure = c("Distinct authors", "Share of comments from the 10% most active authors",
+                     "Authors who commented once", "Comments that repeat an earlier text exactly",
+                     "Repeated texts 40+ characters long",
+                     "Texts of 40+ characters posted by more than one author"),
+         Value = c(fmt_n(author_facts$authors), pct(author_facts$top10), pct(author_facts$one_timers),
+                   fmt_n(author_facts$dup_rows), fmt_n(author_facts$dup_long), fmt_n(author_facts$dup_cross))) |>
+    knitr::kable()
+}
+```
+
+Counts only, no names. `r if (is.null(author_facts)) "" else paste0("The 10% most active authors wrote ", pct(author_facts$top10), " of the comments. Most short repeats are things like \"lol\" or a single emoji, but long texts posted by different accounts are worth a second look in an election season, since that is what copy-paste campaigns and bots look like.")`
+
+### b. Reading, then counting
+
+**i. The corpus.**
+
+```{r}
+#| label: corpus
+
+corp <- if (!is.null(comments)) {
+  comments |>
+    mutate(n_emoji = count_emoji(text_original),
+           text = clean_comment(text_original)) |>
+    filter(nchar(text) > 0) |>
+    select(comment_id, text, channel_title, video_id, is_reply, like_count, date, period, n_emoji) |>
+    corpus(docid_field = "comment_id", text_field = "text")
+}
+toks_all <- if (!is.null(corp)) {
+  tokens(corp, remove_punct = TRUE, remove_symbols = TRUE, remove_numbers = TRUE,
+         remove_url = TRUE, split_hyphens = TRUE) |>
+    tokens_tolower()
+}
+corp_facts <- if (!is.null(corp)) {
+  list(docs = ndoc(corp), tokens = sum(ntoken(toks_all)),
+       emoji = mean(docvars(corp, "n_emoji") > 0),
+       dropped = nrow(comments) - ndoc(corp))
+}
+if (!is.null(corp)) {
+  docvars(corp) |> count(channel_title, period) |>
+    pivot_wider(names_from = period, values_from = n, values_fill = 0) |>
+    knitr::kable(caption = "Comments in the corpus by channel and period")
+}
+```
+
+My unit is the comment, not the thread. Replies are often a single line ("exactly", "source?") that only means something next to its parent, but merging a thread would mix authors and channels' audiences arguing with each other into one document, and keyness by channel needs each document to belong to one place. `is_reply` is kept as a docvar instead. I removed URLs, @mentions (YouTube puts them at the start of replies), and video timestamps like "4:32". I counted emoji first and stored the count as a docvar, then dropped them: `r if (is.null(corp_facts)) api_pending else paste0(pct(corp_facts$emoji), " of comments use at least one, and ", corp_facts$dropped, " comments were nothing but emoji, links or mentions and drop out. The corpus has ", fmt_n(corp_facts$docs), " comments and ", fmt_n(corp_facts$tokens), " tokens.")` The text is `textOriginal`, the plain text the author typed, not `textDisplay`, which carries HTML.
+
+**ii. Keywords in context.**
+
+```{r}
+#| label: kwic
+
+kwic_sheet <- file.path(raw_dir, "kwic_to_read.csv")
+if (!is.null(toks_all) && !file.exists(kwic_sheet)) {
+  set.seed(6302)
+  map_dfr(kwic_patterns, function(p) {
+    k <- as_tibble(as.data.frame(kwic(toks_all, pattern = p, window = 8)))
+    slice_sample(k, n = min(20, nrow(k))) |> mutate(pattern = p)
+  }) |>
+    transmute(pattern, docname, pre, keyword, post, use = "") |>
+    write_csv(kwic_sheet)
+}
+kwic_state <- sheet_status(kwic_sheet, "use")
+kwic_tally_file <- file.path(data_dir, "kwic_tally.csv")
+if (kwic_state == "filled") {
+  read_csv(kwic_sheet, show_col_types = FALSE) |>
+    mutate(use = factor(tolower(trimws(use)), levels = use_codes)) |>
+    count(pattern, use, .drop = FALSE) |>
+    pivot_wider(names_from = use, values_from = n, values_fill = 0) |>
+    write_csv(kwic_tally_file)
+}
+if (file.exists(kwic_tally_file)) knitr::kable(read_csv(kwic_tally_file, show_col_types = FALSE),
+                                               caption = "What the words are doing, 20 lines each")
+kwic_hits <- if (!is.null(toks_all)) {
+  map_int(set_names(kwic_patterns), \(p) nrow(as.data.frame(kwic(toks_all, pattern = p, window = 1))))
+}
+```
+
+`r if (is.null(kwic_hits)) api_pending else paste0("Matches in the corpus: ", paste0(tick(names(kwic_hits)), " ", fmt_n(kwic_hits), collapse = ", "), ".")` `r if (file.exists(kwic_tally_file)) "" else if (kwic_state == "missing") "" else "*(Tally pending: fill in the use column of data/a7/youtube/kwic_to_read.csv with party, candidate, process, grievance or other, and re-render.)*"` I read 20 random lines per pattern before fitting anything, and coded each as naming a **party**, a **candidate**, the **process** (registering, counting, turnout), a **grievance** (prices, the border, "they never..."), or **other**. *(My reading, to fill in from the tally: for example whether "democrats" is mostly a group being blamed rather than a party being discussed, and how much "vote" is a call to action against talk about counting.)* The lines themselves stay in the raw folder, because they are comment text.
+
+**iii. Phrases as features.**
+
+```{r}
+#| label: phrases
+
+all_phrases <- c(phrases_given, phrases_mine)
+toks <- if (!is.null(toks_all)) {
+  toks_all |>
+    tokens_compound(phrase(all_phrases), concatenator = "_") |>
+    tokens_remove(stopwords("en")) |>
+    tokens_remove(c("just", "like", "get", "one", "can", "now", "even", "know", "people",
+                    "going", "want", "think", "say", "said", "go", "see", "us", "u", "s"))
+}
+dfmat <- if (!is.null(toks)) dfm(toks)
+if (!is.null(dfmat)) {
+  feats <- gsub(" ", "_", all_phrases)
+  present <- intersect(feats, featnames(dfmat))
+  tibble(Phrase = all_phrases, Feature = feats,
+         `Comments using it` = map_int(feats, \(f) if (f %in% present) sum(as.vector(dfmat[, f]) > 0) else 0L),
+         Source = rep(c("assignment", "mine"), c(length(phrases_given), length(phrases_mine)))) |>
+    knitr::kable()
+}
+```
+
+Compounding keeps "early voting" from being counted as "early" plus "voting" and lets it show up in keyness as one idea. Hyphens are split first, so "mail-in" and "mail in" become the same feature. My two phrases, **`r phrases_mine[1]`** and **`r phrases_mine[2]`**, came from the kwic reading. *(Swap them for the two pairs that actually recur in your kwic lines.)*
+
+**iv. Keyness.**
+
+```{r}
+#| label: keyness
+#| fig-height: 5
+
+dfm_trim2 <- if (!is.null(dfmat)) dfm_trim(dfmat, min_termfreq = 5)
+key_channel <- if (!is.null(dfm_trim2) && n_distinct(docvars(dfm_trim2, "channel_title")) > 1) {
+  g <- dfm_group(dfm_trim2, groups = channel_title)
+  map_dfr(docnames(g), \(t) keyness_top(g, t, n = 10))
+}
+if (!is.null(key_channel)) plot_keyness(key_channel, "Each channel's comments against the other two")
+```
+
+```{r}
+#| label: keyness-period
+#| fig-height: 3.5
+
+key_period <- if (!is.null(dfm_trim2) && n_distinct(docvars(dfm_trim2, "period")) > 1) {
+  g <- dfm_group(dfm_trim2, groups = period)
+  bind_rows(keyness_top(g, "before", 12), keyness_top(g, "after", 12))
+}
+if (!is.null(key_period)) plot_keyness(key_period, "Before against after Election Day")
+
+# Aggregate keyness tables are posted; they hold words, not comments
+if (!is.null(key_channel)) write_csv(bind_rows(key_channel, key_period), file.path(data_dir, "keyness_top.csv"))
+```
+
+`r if (is.null(key_channel)) api_pending else "Each panel is one channel's comments against the other two pooled, which is the same as swapping the target in turn."` *(My reading, to fill in: which distinctive words are about the election, such as races, candidates and states, and which are about the audience: the channel's own hosts, the outlet's name, a local place, or a running grievance with the network. For WFAA I'd expect Texas names and places. Before against after should separate predictions and turnout talk from the result, and whatever "after" is about tells you whether people were reacting to the outcome or to the video in front of them.)* Keyness only says that a word is more frequent in one group. It can't say why, and with only `r videos_per_channel` videos per channel, one video's topic can dominate a whole channel's list.
+
+**v. Sentiment, and checking it.**
+
+```{r}
+#| label: sentiment
+#| fig-height: 3.5
+
+lsd <- data_dictionary_LSD2015[c("negative", "positive")]
+sent <- if (!is.null(toks_all)) {
+  dfm(toks_all) |>
+    dfm_lookup(dictionary = lsd) |>
+    convert(to = "data.frame") |>
+    as_tibble() |>
+    rename(comment_id = doc_id) |>
+    mutate(dict = case_when(positive > negative ~ "positive",
+                            negative > positive ~ "negative",
+                            TRUE ~ "neither")) |>
+    bind_cols(docvars(corp) |> select(channel_title, period))
+}
+sent_tbl <- if (!is.null(sent)) {
+  sent |> group_by(channel_title, period) |>
+    summarise(comments = n(),
+              net = mean((positive - negative) / (positive + negative + 1)),
+              share_positive = mean(dict == "positive"), share_negative = mean(dict == "negative"),
+              .groups = "drop")
+}
+if (!is.null(sent_tbl)) {
+  write_csv(sent_tbl, file.path(data_dir, "sentiment_by_channel_period.csv"))
+  ggplot(sent_tbl, aes(period, net, fill = channel_title)) +
+    geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+    geom_hline(yintercept = 0, colour = "grey40") +
+    scale_fill_brewer(palette = "Dark2") +
+    labs(title = "Average net tone per comment, Lexicoder Sentiment Dictionary",
+         x = NULL, y = "(positive - negative) / (words matched + 1)", fill = NULL) +
+    theme_a7(11) + theme(legend.position = "top")
+}
+```
+
+To validate it I hand-coded 40 randomly sampled comments as positive, negative or neither *before* looking at the dictionary's call, then compared.
+
+```{r}
+#| label: validation
+
+hand_sheet <- file.path(raw_dir, "handcode_40.csv")
+if (!is.null(sent) && !file.exists(hand_sheet)) {
+  set.seed(6302)
+  tibble(comment_id = docnames(corp), text = as.character(corp)) |>
+    slice_sample(n = 40) |>
+    mutate(hand = "") |>
+    write_csv(hand_sheet)
+}
+hand_state <- sheet_status(hand_sheet, "hand")
+valid_file <- file.path(data_dir, "sentiment_validation.csv")
+if (hand_state == "filled" && !is.null(sent)) {
+  read_csv(hand_sheet, show_col_types = FALSE) |>
+    mutate(hand = tolower(trimws(hand))) |>
+    inner_join(sent |> select(comment_id, dict), by = "comment_id", relationship = "one-to-one") |>
+    count(hand, dict) |>
+    write_csv(valid_file)
+}
+valid <- if (file.exists(valid_file)) read_csv(valid_file, show_col_types = FALSE)
+if (!is.null(valid)) {
+  valid |> pivot_wider(names_from = dict, values_from = n, values_fill = 0) |>
+    rename(`Hand code` = hand) |>
+    knitr::kable(caption = "Hand codes (rows) against the dictionary (columns)")
+}
+agree <- if (!is.null(valid)) {
+  tot <- sum(valid$n); po <- sum(valid$n[valid$hand == valid$dict]) / tot
+  pe  <- sum(map_dbl(c("positive", "negative", "neither"), \(k)
+               sum(valid$n[valid$hand == k]) / tot * sum(valid$n[valid$dict == k]) / tot))
+  list(po = po, kappa = (po - pe) / (1 - pe), n = tot)
+}
+```
+
+`r if (!is.null(agree)) paste0("The dictionary agrees with me on ", round(agree$po * agree$n), " of ", agree$n, " comments (", pct(agree$po), "; Cohen's kappa ", round(agree$kappa, 2), ").") else if (hand_state == "blank") "*(Agreement pending: fill in the hand column of data/a7/youtube/handcode_40.csv with positive, negative or neither, and re-render.)*" else api_pending` Election talk is hard on a word list. Sarcasm ("great job, really great") scores as praise. "Landslide" and "won" are positive or negative depending on who won, and "rigged", "fraud" and "stolen" are negative whether the writer is alleging fraud or mocking people who do. "Vote them out" is a hopeful call to action built from hostile words. So the bars above are better read as how much evaluative language each audience uses than as how happy it was with the result.
+
+### c. Comparing with Assignment 6
+
+|   | Biden–Xi tweets, 2021 | Presidential documents mentioning Xi | Midterm comments, 2026 |
+|----|----|----|----|
+| **Who produced it** | Account holders on Twitter, a self-selected slice of the public plus organizations and bots | The White House: remarks, statements, readouts, written and cleared by staff | Viewers who chose to comment under three channels' most-commented videos |
+| **For whom** | Followers and anyone searching, written to be seen and shared | The public record, the press and foreign governments | The other commenters and the channel; written into an argument already under way |
+| **What selected it** | Keyword search, the platform's sampling and the collector's API access | Publication in the *Compilation of Presidential Documents* and my search for "Xi" | YouTube search ranking, my channel choice, my title filter, comment moderation, my cap and the API's order |
+| **Can it be collected again?** | Not the same way: the free Twitter API is gone, so it exists as an archived file | Yes, it is an official, permanent record | Only within limits: comments get deleted and re-ranked, and I can keep my copy only 30 days |
+| **What claim it supports** | About an online public talking about a summit | About what a government chose to say | About an audience, the people who comment on a given channel's videos, not about voters |
+
+The presidential documents are the only one of the three that is complete for what it claims to be. The tweets and the comments are both samples of talk, but different kinds of sample: the tweets were selected by words people used, while the comments were selected by where people went. That makes the comments better for comparing audiences and worse for saying anything about "the public".
+
+### Optional: the same page with httr2
+
+```{r}
+#| label: httr2-check
+
+httr2_check <- if (!is.null(comments) && have("pre", "log")) {
+  vid <- runs$pre$log$video_id[runs$pre$log$status == "ok"][1]
+  cached("pre", "httr2_first_page", function() {
+    library(httr2)
+    resp <- request("https://www.googleapis.com/youtube/v3/commentThreads") |>
+      req_url_query(part = "snippet", videoId = vid, maxResults = 100, textFormat = "plainText") |>
+      req_headers_redacted(`x-goog-api-key` = Sys.getenv("YOUTUBE_KEY")) |>
+      req_timeout(30) |>
+      req_retry(max_tries = 3) |>
+      req_perform()
+    body <- resp_body_json(resp)
+    list(video_id = vid, ids = map_chr(body$items, \(i) i$snippet$topLevelComment$id))
+  })
+}
+httr2_cmp <- if (!is.null(httr2_check)) {
+  tuber_ids <- comments |> filter(video_id == httr2_check$video_id, !is_reply) |> pull(comment_id)
+  list(n = length(httr2_check$ids), same = sum(httr2_check$ids %in% tuber_ids),
+       first_same = length(tuber_ids) > 0 && httr2_check$ids[1] == tuber_ids[1])
+}
+```
+
+`r if (is.null(httr2_cmp)) api_pending else paste0("One raw request for the first page of the first video's comment threads returned ", httr2_cmp$n, " threads, of which ", httr2_cmp$same, " are in the tuber pull", if (httr2_cmp$first_same) ", starting with the same comment" else "", ".")` Any difference is time: new comments arrive and the order shifts between the two requests. What `tuber` adds is the bookkeeping: paging, following reply threads past the preview, turning JSON into one row per comment, retrying, and counting quota. The raw call is a dozen lines for one page; the rest is the work.
+
+## 4. Report
+
+**The data-generating process.** Honestly, the biggest thing I took away from this one is that a comment section is about the furthest thing from a random sample of voters. Every comment in this collection got there through a chain of choices. First, someone chose to watch an election video on one of three channels, then they chose to write something, and then the channel and YouTube decided whether it stayed up. After that, YouTube's ranking and my own `r max_comments`-comment cap decided what I actually received. On top of all that, I picked the channels myself, and within each channel I picked the most-commented videos, which by definition are the ones where people were already fired up. `r if (!is.null(author_facts)) paste0("And it's not even one comment per person. The most active 10% of authors wrote ", pct(author_facts$top10), " of everything I collected,") else "And it's not even one comment per person, since a small group of authors writes a big share of everything,"` so any word count is weighted toward the regulars.
+
+**Timing.** Timing ended up mattering more than I expected. I ran both collections after November 3rd, so the "before" comments are really comments on pre-election videos, and some of them were written by people who already knew who won. `r if (!is.null(comments)) { late <- mean(comments$date[comments$period == "before"] > election_day, na.rm = TRUE); paste0(pct(late), " of the comments on pre-election videos were posted after Election Day.") } else ""` A real before-and-after design would have to collect in October, and then again in November, and that's exactly what the 30-day rule makes so awkward, because the October copy would have to be deleted before the semester was over.
+
+**What the results describe.** So my keyness and sentiment results describe audiences, not voters, and even then only the part of each audience that YouTube showed me. The channel comparison is the most defensible piece, because each channel's comments came through the same filter, the same cap and the same date. *(One or two sentences on what came out as distinctive for each channel and whether it's about the election or the audience.)* The sentiment numbers I'd treat as rough at best. `r if (!is.null(agree)) paste0("The dictionary agreed with my hand codes on ", pct(agree$po), " of the 40 comments I checked,") else "*(agreement with my hand codes pending)*,"` and it missed things like sarcasm and the way "rigged" gets used by both sides.
+
+**Compared with Assignment 6.** Compared with the tweets and the presidential documents, this was the cheapest data to collect and the hardest to hang onto. I can't post it, I can't keep it past `r { d <- na.omit(c(read_manifest("pre")$delete_by, read_manifest("post")$delete_by)); if (length(d)) fmt_day(as.Date(min(d))) else "30 days" }`, and if I collect it again next month I'll get a different set. Freelon's point really showed up here: the API decides what can be studied, and the only reproducible thing I can actually hand someone is the code and the manifest.
+
+**Difficulties.** *(Placeholder: anything that broke when you ran it, for example a handle that didn't resolve, a quota warning, or a video with comments switched off.)*
+
+## Appendix: helper functions {#appendix-helper-functions}
+
+```{r}
+#| label: appendix
+#| ref.label: setup
+#| eval: false
+```

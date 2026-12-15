@@ -1,0 +1,365 @@
+{
+    "dateIssued": "2026-04-30",
+    "graphicsInPDF": "true",
+    "references": [{
+        "contents": [
+            {
+                "number": "2222",
+                "congress": "119",
+                "type": "S"
+            },
+            {
+                "number": "3249",
+                "congress": "119",
+                "type": "S"
+            }
+        ],
+        "collectionCode": "BILLS",
+        "collectionName": "Congressional Bills"
+    }],
+    "packageId": "CHRG-119shrg64579",
+    "packageLink": "https://api.govinfo.gov/packages/CHRG-119shrg64579/summary",
+    "committees": [{
+        "authorityId": "ssfr00",
+        "chamber": "S",
+        "committeeName": "Committee on Foreign Relations",
+        "type": "S"
+    }],
+    "collectionCode": "CHRG",
+    "detailsLink": "https://www.govinfo.gov/app/details/CHRG-119shrg64579/CHRG-119shrg64579",
+    "title": "Sabotage in the Baltic Sea, Implications for European Security, and Lessons for the Indo-Pacific",
+    "isAppropriation": "false",
+    "collectionName": "Congressional Hearings",
+    "granuleClass": "OTHERPART",
+    "granuleId": "CHRG-119shrg64579",
+    "download": {
+        "premisLink": "https://api.govinfo.gov/packages/CHRG-119shrg64579/premis",
+        "txtLink": "https://api.govinfo.gov/packages/CHRG-119shrg64579/granules/CHRG-119shrg64579/htm",
+        "zipLink": "https://api.govinfo.gov/packages/CHRG-119shrg64579/zip",
+        "modsLink": "https://api.govinfo.gov/packages/CHRG-119shrg64579/granules/CHRG-119shrg64579/mods",
+        "pdfLink": "https://api.govinfo.gov/packages/CHRG-119shrg64579/granules/CHRG-119shrg64579/pdf"
+    },
+    "jacketId": "64-579",
+    "relatedLink": "https://api.govinfo.gov/related/CHRG-119shrg64579",
+    "members": [
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "B001261",
+            "name": [{
+                "authority-lnf": "Barrasso, John",
+                "parsed": "JOHN BARRASSO of Wyoming",
+                "authority-fnf": "John Barrasso"
+            }],
+            "memberName": "Barrasso, John",
+            "state": "WY",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "B001288",
+            "name": [{
+                "authority-lnf": "Booker, Cory A.",
+                "authority-other": "Cory Booker",
+                "parsed": "CORY A. BOOKER of New Jersey",
+                "authority-fnf": "Cory A. Booker"
+            }],
+            "memberName": "Booker, Cory A.",
+            "state": "NJ",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "C001056",
+            "name": [{
+                "authority-lnf": "Cornyn, John",
+                "parsed": "JOHN CORNYN of Texas",
+                "authority-fnf": "John Cornyn"
+            }],
+            "memberName": "Cornyn, John",
+            "state": "TX",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "C001088",
+            "name": [{
+                "authority-lnf": "Coons, Christopher A.",
+                "authority-other": "Christopher Coons",
+                "parsed": "CHRISTOPHER A. COONS of Delaware",
+                "authority-fnf": "Christopher A. Coons"
+            }],
+            "memberName": "Coons, Christopher A.",
+            "state": "DE",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "C001098",
+            "name": [{
+                "authority-lnf": "Cruz, Ted",
+                "parsed": "TED CRUZ of Texas",
+                "authority-fnf": "Ted Cruz"
+            }],
+            "memberName": "Cruz, Ted",
+            "state": "TX",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "C001114",
+            "name": [{
+                "authority-lnf": "Curtis, John R.",
+                "authority-other": "John Curtis",
+                "parsed": "JOHN R. CURTIS of Utah",
+                "authority-fnf": "John R. Curtis"
+            }],
+            "memberName": "Curtis, John R.",
+            "state": "UT",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "D000618",
+            "name": [{
+                "authority-lnf": "Daines, Steve",
+                "parsed": "STEVE DAINES of Montana",
+                "authority-fnf": "Steve Daines"
+            }],
+            "memberName": "Daines, Steve",
+            "state": "MT",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "D000622",
+            "name": [{
+                "authority-lnf": "Duckworth, Tammy",
+                "parsed": "TAMMY DUCKWORTH of Illinois",
+                "authority-fnf": "Tammy Duckworth"
+            }],
+            "memberName": "Duckworth, Tammy",
+            "state": "IL",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "H000601",
+            "name": [{
+                "authority-lnf": "Hagerty, Bill",
+                "parsed": "BILL HAGERTY of Tennessee",
+                "authority-fnf": "Bill Hagerty"
+            }],
+            "memberName": "Hagerty, Bill",
+            "state": "TN",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "K000384",
+            "name": [{
+                "authority-lnf": "Kaine, Tim",
+                "authority-other": [
+                    "Timothy Kaine",
+                    "Timothy M. Kaine"
+                ],
+                "parsed": "TIM KAINE of Virginia",
+                "authority-fnf": "Tim Kaine"
+            }],
+            "memberName": "Kaine, Tim",
+            "state": "VA",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "L000577",
+            "name": [{
+                "authority-lnf": "Lee, Mike",
+                "parsed": "MIKE LEE of Utah",
+                "authority-fnf": "Mike Lee"
+            }],
+            "memberName": "Lee, Mike",
+            "state": "UT",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "M001169",
+            "name": [{
+                "authority-lnf": "Murphy, Christopher",
+                "authority-other": "Christopher S. Murphy",
+                "parsed": "CHRISTOPHER MURPHY of Connecticut",
+                "authority-fnf": "Christopher Murphy"
+            }],
+            "memberName": "Murphy, Christopher",
+            "state": "CT",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "M001176",
+            "name": [{
+                "authority-lnf": "Merkley, Jeff",
+                "parsed": "JEFF MERKLEY of Oregon",
+                "authority-fnf": "Jeff Merkley"
+            }],
+            "memberName": "Merkley, Jeff",
+            "state": "OR",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "M001243",
+            "name": [{
+                "authority-lnf": "McCormick, David",
+                "authority-other": "David H. McCormick",
+                "parsed": "DAVID MCCORMICK of Pennsylvania",
+                "authority-fnf": "David McCormick"
+            }],
+            "memberName": "McCormick, David",
+            "state": "PA",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "P000603",
+            "name": [{
+                "authority-lnf": "Paul, Rand",
+                "parsed": "RAND PAUL of Kentucky",
+                "authority-fnf": "Rand Paul"
+            }],
+            "memberName": "Paul, Rand",
+            "state": "KY",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "R000584",
+            "name": [{
+                "authority-lnf": "Risch, James E.",
+                "authority-other": "James Risch",
+                "parsed": "JAMES E. RISCH of Idaho",
+                "authority-fnf": "James E. Risch"
+            }],
+            "memberName": "Risch, James E.",
+            "state": "ID",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "R000608",
+            "name": [{
+                "authority-lnf": "Rosen, Jacky",
+                "parsed": "JACKY ROSEN of Nevada",
+                "authority-fnf": "Jacky Rosen"
+            }],
+            "memberName": "Rosen, Jacky",
+            "state": "NV",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "R000618",
+            "name": [{
+                "authority-lnf": "Ricketts, Pete",
+                "parsed": "PETE RICKETTS of Nebraska",
+                "authority-fnf": "Pete Ricketts"
+            }],
+            "memberName": "Ricketts, Pete",
+            "state": "NE",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "S001181",
+            "name": [{
+                "authority-lnf": "Shaheen, Jeanne",
+                "parsed": "JEANNE SHAHEEN of New Hampshire",
+                "authority-fnf": "Jeanne Shaheen"
+            }],
+            "memberName": "Shaheen, Jeanne",
+            "state": "NH",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "S001194",
+            "name": [{
+                "authority-lnf": "Schatz, Brian",
+                "parsed": "BRIAN SCHATZ of Hawaii",
+                "authority-fnf": "Brian Schatz"
+            }],
+            "memberName": "Schatz, Brian",
+            "state": "HI",
+            "party": "D"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "bioGuideId": "S001217",
+            "name": [{
+                "authority-lnf": "Scott, Rick",
+                "parsed": "RICK SCOTT of Florida",
+                "authority-fnf": "Rick Scott"
+            }],
+            "memberName": "Scott, Rick",
+            "state": "FL",
+            "party": "R"
+        },
+        {
+            "role": "COMMMEMBER",
+            "chamber": "S",
+            "congress": "119",
+            "name": [{"parsed": "CHRIS VAN HOLLEN of Maryland"}],
+            "state": "MD"
+        }
+    ],
+    "docClass": "SHRG",
+    "lastModified": "2026-12-02T00:10:03Z",
+    "category": "Congressional Committee Materials",
+    "granulesLink": "https://api.govinfo.gov/packages/CHRG-119shrg64579/granules?offsetMark=*&pageSize=100",
+    "witnesses": [
+        "Schmitt, Benjamin, Ph.D., Senior Fellow, Department of Physics and Astronomy, Kleinman Center for Energy Policy, and Perry World House, University of Pennsylvania, Philadelphia, PA",
+        "O'Brien, Hon. James C., Distinguished Visiting Fellow, European Council on Foreign Relations, Washington, DC"
+    ]
+}

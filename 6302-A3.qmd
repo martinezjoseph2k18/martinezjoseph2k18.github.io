@@ -1,0 +1,364 @@
+---
+title: "EPPS 6302 Methods of Data Collection and Production | Fall 2026"
+subtitle: "Assignment 3 - Tidycensus: Income and Poverty in Texas Counties | September 29th, 2026"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidycensus)
+library(tigris)
+library(sf)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(readr)
+
+options(tigris_use_cache = TRUE)   # caches map geometry between sessions
+
+# Every Census pull is cached here, so the page re-renders from files, not from the API.
+data_dir <- "data/a3"
+dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Parameters
+state_abbr <- "TX"
+state_name <- "Texas"
+geo_level  <- "county"
+year_acs   <- 2024
+survey     <- "acs5"
+my_vars    <- c(income = "B19013_001",   # median household income
+                pov    = "B17001_002",   # people below poverty
+                povden = "B17001_001")   # poverty universe = denominator
+
+# The key lives in .Renviron (census_api_key(..., install = TRUE), run once in
+# the console). This only checks that it is there; it never prints it.
+have_key <- nzchar(Sys.getenv("CENSUS_API_KEY"))
+
+# Run a pull once and cache it as RDS with a timestamp; every later render
+# reads the cache. Returns NULL if the pull fails.
+cached <- function(name, expr) {
+  path <- file.path(data_dir, paste0(name, ".rds"))
+  if (file.exists(path)) return(readRDS(path))
+  out <- tryCatch(list(value = expr, pulled_at = Sys.time()),
+                  error = function(e) { message(name, ": ", conditionMessage(e)); NULL })
+  if (!is.null(out)) saveRDS(out, path)
+  out
+}
+
+# Inline values: show the value once the data exist, a placeholder before.
+# `x` is only evaluated when `facts` exists.
+v <- function(x) if (is.null(facts)) "*(…)*" else x
+facts <- NULL
+
+# Text helpers for inline answers
+pct        <- function(x, d = 1) paste0(formatC(100 * x, format = "f", digits = d), "%")
+pts        <- function(x, d = 1) formatC(100 * x, format = "f", digits = d)
+num        <- function(x) formatC(x, format = "d", big.mark = ",")
+short_name <- function(x) sub(paste0(" County, ", state_name, "$"), "", x)
+fmt_time   <- function(t) format(t, "%B %d, %Y at %H:%M %Z")
+
+# ACS margins of error are 90% intervals. CV = standard error / estimate.
+cv <- function(est, moe) (moe / 1.645) / est
+
+# The range of ranks an area could hold given every area's 90% interval.
+# Best rank: 1 + areas whose whole interval sits above this one.
+# Worst rank: areas whose interval reaches at least this one's lower bound.
+plausible_ranks <- function(est, moe, highest = TRUE) {
+  if (!highest) est <- -est
+  lo <- est - moe
+  hi <- est + moe
+  best  <- vapply(seq_along(est), function(i) 1 + sum(lo > hi[i], na.rm = TRUE), numeric(1))
+  worst <- vapply(seq_along(est), function(i) sum(hi >= lo[i], na.rm = TRUE), numeric(1))
+  paste0(best, "\u2013", worst)
+}
+
+# Top or bottom n areas by poverty rate, with every MOE beside its estimate
+rank_table <- function(df, n = 10, highest = TRUE) {
+  df |>
+    mutate(rank      = if (highest) min_rank(desc(pov_rate)) else min_rank(pov_rate),
+           plausible = plausible_ranks(pov_rate, pov_moe, highest)) |>
+    arrange(rank) |>
+    slice_head(n = n)
+}
+
+kable_ranks <- function(tab) {
+  tab |>
+    transmute(Rank               = rank,
+              `Plausible rank`   = plausible,
+              County             = short_name(NAME),
+              `Poverty rate (%)` = pts(pov_rate),
+              `± MOE`            = pts(pov_moe),
+              `90% CI`           = paste0(pts(pmax(pov_rate - pov_moe, 0)), "\u2013",
+                                          pts(pmin(pov_rate + pov_moe, 1))),
+              `People below poverty` = num(povE),
+              `± MOE `           = num(povM),
+              CV                 = pct(cv(pov_rate, pov_moe), 0)) |>
+    knitr::kable(align = "rlrrrrrrr")
+}
+```
+
+## Datasheet
+
+Every choice behind the data, so anyone (including me, later) can rebuild these files. The pull time is read from the cached file.
+
+```{r}
+#| label: datasheet
+#| echo: false
+
+acs_pull <- if (file.exists(file.path(data_dir, "acs_pull.rds")))
+  readRDS(file.path(data_dir, "acs_pull.rds"))
+
+tibble(Item  = c("Source", "Survey", "Geography", "Geometry",
+                 "Variables", "Derived", "Cached files", "Pulled at"),
+       Value = c("U.S. Census Bureau API, via `tidycensus::get_acs()`",
+                 paste0("ACS ", year_acs - 4, "\u2013", year_acs, " 5-year estimates (`", survey, "`, year = ", year_acs, ")"),
+                 paste0("All counties in ", state_name, " (`geography = \"", geo_level, "\"`, `state = \"", state_abbr, "\"`)"),
+                 "Cartographic boundary files from TIGER/Line (`geometry = TRUE`)",
+                 paste0("`", my_vars, "` (", names(my_vars), ")", collapse = "; "),
+                 "`pov_rate = povE / povdenE`, with MOE from `moe_prop()`",
+                 paste0("`data/a3/acs_pull.rds` (sf object), `data/a3/acs_", state_abbr, "_", year_acs, ".csv` (no geometry)"),
+                 if (is.null(acs_pull)) "not pulled yet" else fmt_time(acs_pull$pulled_at))) |>
+  knitr::kable()
+```
+
+## 1. Setup
+
+I requested a key at [api.census.gov/data/key_signup.html](https://api.census.gov/data/key_signup.html) and installed it once, from the RStudio console:
+
+```{r}
+#| label: key
+#| eval: false
+#| code-fold: false
+
+# Console only, run once. Never in this file.
+census_api_key("MY_KEY", install = TRUE)
+```
+
+`install = TRUE` writes the key to my `.Renviron`, and every later R session reads it from there, so the key never appears in this page or in the website repository. `.Renviron` is also listed in `.gitignore`. The packages are `tidycensus`, `tigris`, `sf`, `dplyr`, `tidyr`, `ggplot2` and `readr` (see the [appendix](#appendix-helper-functions)).
+
+## 2. Geography and variables
+
+**Geography.** All 254 counties in Texas. Counties cover the whole state in one readable map, and Texas is a good test case for margins of error: it has Harris County with almost five million people and Loving County with under a hundred, so the same survey is very precise in some places and nearly silent in others.
+
+**Variables.** I searched the 2024 5-year variable list for median household income (table B19013) and poverty status (table B17001):
+
+```{r}
+#| label: variables
+
+vars <- cached("acs5_2024_variables", load_variables(year_acs, survey))$value
+
+if (!is.null(vars)) {
+  vars |>
+    filter(name %in% my_vars) |>
+    mutate(name = factor(name, levels = my_vars)) |>
+    arrange(name) |>
+    select(Code = name, Label = label, Concept = concept) |>
+    knitr::kable()
+}
+```
+
+- **Median household income** (`B19013_001`) is what I map.
+- **People below poverty** (`B17001_002`) is a count, and a count map is mostly a population map. So I also pull its denominator, `B17001_001` (everyone for whom poverty status is determined), and rank counties by the **poverty rate**.
+
+## 3. Download, with geometry
+
+```{r}
+#| label: download
+
+acs_pull <- cached("acs_pull", get_acs(
+  geography = geo_level,
+  variables = my_vars,
+  state     = state_abbr,
+  year      = year_acs,
+  survey    = survey,
+  geometry  = TRUE,
+  output    = "wide"     # one row per county; the sf class survives
+))
+
+# Derive the rate and carry its margin of error through
+acs_wide <- if (!is.null(acs_pull)) {
+  acs_pull$value |>
+    mutate(pov_rate = povE / povdenE,
+           pov_moe  = moe_prop(povE, povdenE, povM, povdenM))
+}
+
+# Save a flat copy, without geometry
+csv_path <- file.path(data_dir, paste0("acs_", state_abbr, "_", year_acs, ".csv"))
+if (!is.null(acs_wide) && !file.exists(csv_path)) {
+  write_csv(st_drop_geometry(acs_wide), csv_path)
+}
+
+if (!is.null(acs_wide)) {
+  acs_wide |>
+    st_drop_geometry() |>
+    select(GEOID, NAME, incomeE, incomeM, povE, povM, povdenE, povdenM, pov_rate, pov_moe) |>
+    slice_head(n = 5) |>
+    knitr::kable(digits = 3)
+}
+```
+
+```{r}
+#| label: pull-status
+#| echo: false
+#| results: asis
+
+if (is.null(acs_wide)) {
+  cat("::: {.callout-warning}\n## ACS data not pulled yet\n\n",
+      if (!have_key) "No Census API key was found. Run `census_api_key(\"YOUR_KEY\", install = TRUE)` once in the console, restart R, and re-render. "
+      else "The key is set but the pull failed (see the render log). Re-render to try again. ",
+      "The map, tables and answers below fill in automatically once `data/a3/acs_pull.rds` exists.\n:::\n", sep = "")
+}
+```
+
+Each estimate column (`E`) comes with its margin of error (`M`). The Census Bureau publishes ACS margins at the 90% level, so `estimate ± MOE` is a 90% confidence interval. `moe_prop()` builds the MOE of the poverty rate from the MOEs of its numerator and denominator.
+
+```{r}
+#| label: facts
+#| include: false
+
+facts <- if (!is.null(acs_wide)) {
+  d <- st_drop_geometry(acs_wide) |>
+    mutate(inc_cv = cv(incomeE, incomeM),
+           pov_cv = cv(pov_rate, pov_moe))
+  top10    <- rank_table(d, 10, highest = TRUE)
+  bottom10 <- rank_table(d, 10, highest = FALSE)
+
+  # Uncertainty check: the first adjacent pair in the top ten whose 90% CIs overlap
+  pairs <- tibble(a = head(seq_len(nrow(top10)), -1), b = a + 1) |>
+    mutate(overlap = top10$pov_rate[a] + top10$pov_moe[a] >= top10$pov_rate[b] - top10$pov_moe[b] &
+                     top10$pov_rate[b] + top10$pov_moe[b] >= top10$pov_rate[a] - top10$pov_moe[a]) |>
+    filter(overlap)
+  p <- if (nrow(pairs) > 0) top10[c(pairs$a[1], pairs$b[1]), ]
+  sig <- if (!is.null(p)) significance(p$pov_rate[1], p$pov_rate[2],
+                                       p$pov_moe[1], p$pov_moe[2], clevel = 0.90)
+
+  # Counties outside the top ten that could still belong in it
+  tenth   <- top10[nrow(top10), ]
+  outside <- d |>
+    filter(!GEOID %in% top10$GEOID, pov_rate + pov_moe >= tenth$pov_rate - tenth$pov_moe)
+
+  list(
+    n            = nrow(d),
+    inc_na       = sum(is.na(d$incomeE)),
+    inc_lo       = d |> slice_min(incomeE, n = 1, with_ties = FALSE),
+    inc_hi       = d |> slice_max(incomeE, n = 1, with_ties = FALSE),
+    inc_cv15     = sum(d$inc_cv > 0.15, na.rm = TRUE),
+    pov_cv30     = sum(d$pov_cv > 0.30, na.rm = TRUE),
+    pov_cv_med   = median(d$pov_cv, na.rm = TRUE),
+    top10        = top10,
+    bottom10     = bottom10,
+    pair         = p,
+    pair_sig     = sig,
+    n_outside    = nrow(outside),
+    worst_first  = top10$plausible[1],
+    ext_cv30     = sum(c(top10$pov_cv, bottom10$pov_cv) > 0.30, na.rm = TRUE)
+  )
+}
+```
+
+## 4. Deliverables
+
+### a. Map: median household income
+
+```{r}
+#| label: map
+#| fig-width: 8
+#| fig-height: 7.5
+
+if (!is.null(acs_wide)) {
+  ggplot(acs_wide) +
+    geom_sf(aes(fill = incomeE), color = "white", linewidth = 0.05) +
+    scale_fill_viridis_c(name = "Median household\nincome",
+                         labels = scales::label_dollar(),
+                         na.value = "grey85") +
+    coord_sf(crs = 3083, datum = NA) +   # Texas Centric Albers Equal Area
+    labs(title    = paste0("Median household income by county, ", state_name),
+         subtitle = paste0("ACS ", year_acs - 4, "\u2013", year_acs, " 5-year estimates",
+                           if (facts$inc_na > 0) "; grey = no estimate published" else ""),
+         caption  = "Source: U.S. Census Bureau, ACS table B19013, via tidycensus") +
+    theme_minimal(base_size = 12) +
+    theme(plot.title          = element_text(face = "bold"),
+          plot.title.position = "plot",
+          plot.caption        = element_text(size = 8),
+          legend.position        = "inside",
+          legend.position.inside = c(0.15, 0.2))
+}
+```
+
+Median household income runs from `r v(scales::dollar(facts$inc_lo$incomeE))` (± `r v(scales::dollar(facts$inc_lo$incomeM))`) in `r v(short_name(facts$inc_lo$NAME))` County to `r v(scales::dollar(facts$inc_hi$incomeE))` (± `r v(scales::dollar(facts$inc_hi$incomeM))`) in `r v(short_name(facts$inc_hi$NAME))` County. The highest incomes ring the large metros, especially the suburban counties around Dallas–Fort Worth, Austin and Houston, and the lowest are concentrated along the border. The map hides the margins of error: in `r v(facts$inc_cv15)` of `r v(facts$n)` counties the income estimate has a coefficient of variation above 15%, so their colour is less certain than it looks.
+
+### b. Table: highest and lowest poverty rates
+
+Ranked by poverty rate, with the margin of error beside every estimate. **Plausible rank** is the range of ranks a county could hold once every county's 90% interval is taken into account (see the [appendix](#appendix-helper-functions)). **CV** is the coefficient of variation of the rate; the usual rule of thumb treats anything above 30% as unreliable.
+
+**Highest ten**
+
+```{r}
+#| label: top10
+#| echo: false
+
+if (!is.null(facts)) kable_ranks(facts$top10)
+```
+
+**Lowest ten**
+
+```{r}
+#| label: bottom10
+#| echo: false
+
+if (!is.null(facts)) kable_ranks(facts$bottom10)
+```
+
+```{r}
+#| label: table-code
+#| eval: false
+
+# The two tables above
+top10    <- rank_table(st_drop_geometry(acs_wide), 10, highest = TRUE)
+bottom10 <- rank_table(st_drop_geometry(acs_wide), 10, highest = FALSE)
+kable_ranks(top10)
+kable_ranks(bottom10)
+```
+
+### c. Uncertainty check
+
+```{r}
+#| label: pair-text
+#| include: false
+
+p <- facts$pair
+pair_text <- if (is.null(facts)) "*(ACS data not pulled yet)*" else
+  if (is.null(p)) "No two neighbouring counties in the top ten have overlapping 90% intervals, so I compare the first and tenth instead (see below)." else
+  paste0("**", short_name(p$NAME[1]), "** (rank ", p$rank[1], ", ", pts(p$pov_rate[1]), "% ± ", pts(p$pov_moe[1]),
+         ") and **", short_name(p$NAME[2]), "** (rank ", p$rank[2], ", ", pts(p$pov_rate[2]), "% ± ", pts(p$pov_moe[2]),
+         ") have overlapping 90% confidence intervals. ",
+         if (isTRUE(facts$pair_sig)) "Overlap is a conservative test, and a direct test of the difference with tidycensus's significance() does come out significant at 90%, but only narrowly. "
+         else "A direct test of the difference with tidycensus's significance() confirms it is not significant at the 90% level. ",
+         "The data cannot say which of the two has the higher poverty rate, so their order in my table is a coin flip, not a finding.")
+```
+
+`r pair_text`
+
+The problem is not limited to one pair. The county I list first could plausibly hold any rank from `r v(sub("\u2013", " to ", facts$worst_first))`, and `r v(facts$n_outside)` counties outside my top ten have intervals that reach the tenth county's, so they could belong on the list too. What I published is a defensible list of high-poverty counties, but not a defensible ranking within it. The honest version reports the plausible-rank bands, or groups counties into tiers, instead of numbering them 1 to 10.
+
+### d. Methods note
+
+I used all `r v(facts$n)` Texas counties from the ACS 2020–2024 5-year file. Counties give a complete, readable state map, and the 5-year file is the only ACS release that covers counties under 65,000 people. I mapped median household income (B19013) and ranked counties by poverty rate, people below poverty (B17001_002) over the poverty universe (B17001_001), because a count of poor people mostly tracks population. The rate's margin of error comes from `moe_prop()`, so it carries error from both the numerator and the denominator.
+
+The margins change what I can claim. Large counties are measured precisely, but small rural ones are not: the median CV of the poverty rate is `r v(pct(facts$pov_cv_med, 0))`, and `r v(facts$pov_cv30)` counties exceed 30%. Small samples also produce extreme values, and `r v(facts$ext_cv30)` of the 20 counties in my two tables are above that 30% line. So the map and tables show broad regional patterns reliably, but individual ranks, especially for small counties, should be read as ranges.
+
+## Appendix: helper functions {#appendix-helper-functions}
+
+```{r}
+#| label: appendix
+#| ref.label: setup
+#| eval: false
+```

@@ -1,0 +1,507 @@
+---
+title: "EPPS 6302 Methods of Data Collection and Production | Fall 2026"
+subtitle: "Assignment 4 - Webscraping pt. 1: Scraping a Table, Then Doing It the Right Way | October 7th, 2026"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# One-time install, if needed:
+# install.packages(c("rvest", "httr", "robotstxt", "WDI", "countrycode", "lubridate", "ggrepel"))
+
+library(rvest)
+library(httr)
+library(dplyr)
+library(tidyr)
+library(readr)
+library(stringr)
+library(lubridate)
+library(ggplot2)
+
+# Every page and API pull is cached here, so the site re-renders from files,
+# not from Wikipedia or the World Bank. Delete a file to fetch it again.
+data_dir <- "data/a4"
+dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+log_file <- file.path(data_dir, "fetch_log.csv")
+
+# Wikimedia asks automated clients to identify themselves.
+ua <- "EPPS6302 class assignment (UT Dallas student; R rvest/httr)"
+
+urls <- c(reserves = "https://en.wikipedia.org/wiki/List_of_countries_by_foreign-exchange_reserves",
+          banks    = "https://en.wikipedia.org/wiki/List_of_largest_banks",
+          books    = "https://books.toscrape.com/catalogue/page-%d.html")
+
+# Fetch a page once, save the raw HTML, log when and from where, then pause.
+# Later renders read the saved file. NULL (with a message) if the fetch fails.
+fetch_page <- function(url, file, pause = 2) {
+  path <- file.path(data_dir, file)
+  if (!file.exists(path)) {
+    resp <- tryCatch(GET(url, user_agent(ua), timeout(30)),
+                     error = function(e) { message(file, ": ", conditionMessage(e)); NULL })
+    if (is.null(resp) || http_error(resp)) {
+      if (!is.null(resp)) message(file, ": HTTP ", status_code(resp))
+      return(NULL)
+    }
+    writeBin(content(resp, "raw"), path)
+    write_csv(tibble(file = file, url = url, final_url = resp$url,
+                     status = status_code(resp),
+                     fetched_at = format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")),
+              log_file, append = file.exists(log_file))
+    Sys.sleep(pause)  # be kind to the server
+  }
+  read_html(path, encoding = "UTF-8")
+}
+
+fetched_at <- function(file) {
+  if (!file.exists(log_file)) return(NA_character_)
+  log <- read_csv(log_file, show_col_types = FALSE, col_types = cols(.default = "c"))
+  out <- log$fetched_at[log$file == file]
+  if (length(out) == 0) NA_character_ else tail(out, 1)
+}
+
+# robots.txt answers, cached with the time they were checked
+robots_file <- file.path(data_dir, "robots_check.csv")
+check_robots <- function(targets) {
+  if (file.exists(robots_file)) return(read_csv(robots_file, show_col_types = FALSE))
+  if (!requireNamespace("robotstxt", quietly = TRUE)) return(NULL)
+  out <- targets |>
+    mutate(allowed = vapply(url, function(u) tryCatch(
+      suppressMessages(robotstxt::paths_allowed(u, bot = "*")),
+      error = function(e) NA), logical(1)),
+      checked_at = format(Sys.time(), "%Y-%m-%d %H:%M %Z"))
+  if (all(!is.na(out$allowed))) write_csv(out, robots_file)
+  out
+}
+
+# One WDI call, cached as CSV with the pull time
+wdi_file <- file.path(data_dir, "wdi_reserves.csv")
+get_wdi <- function() {
+  if (file.exists(wdi_file)) return(read_csv(wdi_file, show_col_types = FALSE))
+  if (!requireNamespace("WDI", quietly = TRUE)) return(NULL)
+  # The World Bank API is slow for "all countries" requests, and R's default
+  # download timeout is 60 seconds, so allow 5 minutes and try up to 3 times.
+  old <- options(timeout = 300)
+  on.exit(options(old))
+  w <- NULL
+  for (attempt in 1:3) {
+    w <- tryCatch(WDI::WDI(country = "all", indicator = c(reserves = "FI.RES.TOTL.CD"),
+                           start = 2020, end = as.integer(format(Sys.Date(), "%Y")),
+                           extra = TRUE),
+                  error = function(e) { message("WDI attempt ", attempt, ": ", conditionMessage(e)); NULL },
+                  warning = function(w) { message("WDI attempt ", attempt, ": ", conditionMessage(w)); NULL })
+    if (!is.null(w) && nrow(w) > 0) break
+    Sys.sleep(10)
+  }
+  if (is.null(w) || nrow(w) == 0) return(NULL)
+  w <- w |> mutate(pulled_at = format(Sys.time(), "%Y-%m-%d %H:%M %Z"))
+  write_csv(w, wdi_file)
+  w
+}
+
+# Cleaning helpers for Wikipedia cell text
+fix_text <- function(x) {
+  x |>
+    str_remove_all("\\.mw-parser-output[^}]*\\}") |>       # inline CSS that leaks into cells
+    str_remove_all("\\[[^\\]]*\\]") |>                     # footnote markers [1], [a]
+    str_replace_all("[\u00a0\u2009\u202f\u200b]", " ") |>  # non-breaking and thin spaces
+    str_squish()
+}
+
+to_num <- function(x) {
+  x <- fix_text(x) |> str_replace_all("\u2212", "-")       # Unicode minus sign
+  x[str_detect(x, "N/?[Aa]") | x %in% c("", "\u2014", "\u2013", "-")] <- NA
+  suppressWarnings(parse_number(x))
+}
+
+parse_wiki_date <- function(x) {
+  x <- fix_text(x) |> str_replace(regex("\\bsept\\b", ignore_case = TRUE), "Sep")
+  suppressWarnings(as.Date(dmy(x)))
+}
+
+# Text helpers for inline answers
+pending <- "*(not fetched yet; re-render with an internet connection)*"
+fmt_day <- function(d) paste0(format(d, "%B "), as.integer(format(d, "%d")), format(d, ", %Y"))
+fmt_bn  <- function(musd) paste0("$", format(round(musd / 1000), big.mark = ","), " billion")
+and_list <- function(x) {
+  if (length(x) <= 1) return(paste(x))
+  paste(paste(head(x, -1), collapse = ", "), "and", tail(x, 1))
+}
+```
+
+## Datasheet
+
+Every page and API call behind this assignment, so anyone (including me, later) can rebuild the files. Each source was fetched once and saved to `data/a4/`. The page renders from those files, so the numbers below are the ones I cleaned, not whatever the live page says today.
+
+```{r}
+#| label: datasheet
+#| echo: false
+
+sources <- tribble(
+  ~Source,                                  ~`File in data/a4/`,            ~What,
+  "books.toscrape.com, pages 1-5",          "books_page_1.html ... _5.html", "Warm-up sandbox (A.1)",
+  "Wikipedia: foreign-exchange reserves",   "wiki_fx_reserves.html",         "Main scrape (A.2a, c)",
+  "Wikipedia: largest banks",               "wiki_largest_banks.html",       "My own table (A.2b)",
+  "World Bank WDI, FI.RES.TOTL.CD",         "wdi_reserves.csv",              "API comparison (A.3)"
+)
+sources$`Fetched at` <- c(fetched_at("books_page_1.html"), fetched_at("wiki_fx_reserves.html"),
+                          fetched_at("wiki_largest_banks.html"),
+                          if (file.exists(wdi_file)) read_csv(wdi_file, show_col_types = FALSE, n_max = 1)$pulled_at else NA)
+sources |> mutate(`Fetched at` = replace_na(`Fetched at`, "not fetched yet")) |> knitr::kable()
+```
+
+## 0. Asking permission first
+
+Before the first request I checked each path against the site's `robots.txt` with `robotstxt::paths_allowed()`. The last two rows are for the data plan in section 4.
+
+```{r}
+#| label: robots
+
+targets <- tibble(
+  target = c("Wikipedia: reserves (URL as given)", "Wikipedia: reserves (URL it redirects to)",
+             "Wikipedia: largest banks", "books.toscrape.com catalogue",
+             "Kalshi market pages", "Kalshi site search"),
+  url    = c(urls[["reserves"]],
+             "https://en.wikipedia.org/wiki/List_of_countries_by_foreign_exchange_reserves",
+             urls[["banks"]], sprintf(urls[["books"]], 1),
+             "https://kalshi.com/markets", "https://kalshi.com/search"))
+robots <- check_robots(targets)
+if (!is.null(robots)) knitr::kable(robots)
+```
+
+`r if (is.null(robots)) "*(robotstxt check not run yet)*" else if (anyNA(robots$allowed[1:4])) "At least one check could not reach its robots.txt file; re-render to try again before relying on it." else if (all(robots$allowed[1:4])) "All four scraping targets are allowed for a generic crawler, so I went ahead." else "At least one target is disallowed, so I did not fetch it."` Allowed is not the same as invited. Wikipedia's `robots.txt` permits `/wiki/` pages but blocks most of the `/w/` machinery and dozens of named bots, and the Wikimedia policy asks every automated client to send a descriptive User-Agent, which my fetch function does. I also fetched each page exactly once and saved it, so rendering this page does not touch Wikipedia again. One more thing the check surfaced: the URL in the assignment now redirects, because the article was renamed from "foreign-exchange" to "foreign exchange". Both forms are allowed, but a script that hard-codes the old name depends on a redirect someone could remove.
+
+## 1. Warming up on a page built to be scraped
+
+**a. The first block of `rvest_wiki01.R` against books.toscrape.com.** The first block of the course script reads the page and asks for the first table in the content area. Pointed at the book catalogue, it finds nothing to work with.
+
+```{r}
+#| label: books-first-block
+
+books_p1 <- fetch_page(sprintf(urls[["books"]], 1), "books_page_1.html", pause = 1)
+first_block <- if (!is.null(books_p1)) {
+  books_p1 |> html_elements("table") |> html_table()
+}
+n_tables <- if (is.null(books_p1)) NA else length(first_block)
+```
+
+`r if (is.na(n_tables)) pending else paste0("The catalogue page contains ", n_tables, " HTML table", if (n_tables == 1) "" else "s", ".")` The books are laid out as a grid of `<article class="product_pod">` cards, not as a table, so `html_table()` is the wrong verb here. This is the first lesson of the warm-up: before choosing a function, look at how the page is built (right-click, Inspect) and pick the selector that matches it.
+
+**b. Title, price and rating from five pages.** Each card holds the full title in the `title` attribute of its link (the visible text is cut off with "..."), the price as text, and the rating only as a CSS class name such as `star-rating Three`. That gives one use each of `html_attr()` and `html_text2()`.
+
+```{r}
+#| label: books
+
+parse_books <- function(page) {
+  cards <- html_elements(page, "article.product_pod")
+  tibble(title  = cards |> html_element("h3 a") |> html_attr("title"),
+         price  = cards |> html_element("p.price_color") |> html_text2(),
+         rating = cards |> html_element("p.star-rating") |> html_attr("class"))
+}
+
+books_raw <- bind_rows(lapply(1:5, function(i) {
+  pg <- fetch_page(sprintf(urls[["books"]], i), sprintf("books_page_%d.html", i), pause = 1)
+  if (!is.null(pg)) parse_books(pg) |> mutate(page = i)
+}))
+
+books <- if (nrow(books_raw) > 0) {
+  books_raw |>
+    mutate(price_gbp = parse_number(price),
+           rating    = match(str_remove(rating, "star-rating "),
+                             c("One", "Two", "Three", "Four", "Five"))) |>
+    select(page, title, price_gbp, rating)
+}
+if (!is.null(books)) {
+  write_csv(books, file.path(data_dir, "books_clean.csv"))
+  knitr::kable(head(books, 8))
+}
+```
+
+```{r}
+#| label: books-plot
+#| fig-height: 3
+
+if (!is.null(books)) {
+  ggplot(books, aes(factor(rating), price_gbp)) +
+    geom_boxplot(fill = "grey90", outlier.shape = NA) +
+    geom_jitter(width = 0.15, alpha = 0.5, size = 1.2) +
+    labs(title = "Book price by star rating (books.toscrape.com, pages 1-5)",
+         x = "Stars", y = "Price (\u00a3)") +
+    theme_minimal(base_size = 11) +
+    theme(plot.title.position = "plot")
+}
+```
+
+`r if (is.null(books)) pending else paste0("Five pages gave ", nrow(books), " books, ", n_distinct(books$title), " of them distinct, with prices from \u00a3", min(books$price_gbp), " to \u00a3", max(books$price_gbp), ". Prices on this sandbox are random, so the chart shows no link between rating and price, which is the honest result.")` Paging was just a matter of changing the number in `page-N.html`, which is why I stopped at five: the loop would run the same way for all 50.
+
+## 2. Scraping the Wikipedia table
+
+**a. The foreign-exchange reserves table.**
+
+```{r}
+#| label: reserves-fetch
+
+res_page <- fetch_page(urls[["reserves"]], "wiki_fx_reserves.html")
+
+# The course script's selector: the first table directly under the content div
+course_xpath <- '//*[@id="mw-content-text"]/div/table[1]'
+course_hit   <- if (!is.null(res_page)) html_elements(res_page, xpath = course_xpath)
+
+# What I used instead: the first table with Wikipedia's data-table class
+res_tbl <- if (!is.null(res_page)) html_element(res_page, "table.wikitable")
+res_raw <- if (!is.null(res_tbl)) html_table(res_tbl, header = TRUE)
+if (!is.null(res_raw)) {
+  names(res_raw) <- paste0("X", seq_along(res_raw))
+  knitr::kable(head(res_raw, 6))
+}
+```
+
+`r if (is.null(res_page)) pending else if (length(course_hit) == 0) "The course script's XPath, which asks for the first table sitting *directly* inside the content <code>&lt;div&gt;</code>, matched nothing on today's page. Wikipedia now wraps each section of an article in its own <code>&lt;section&gt;</code> element, so the table is no longer a direct child of that <code>&lt;div&gt;</code>. The script did not error at this step; it just returned an empty list, and the error only shows up later when the code asks for the first element of it." else paste0("The course script's XPath matched a table with class <code>", html_attr(course_hit[[1]], "class"), "</code>. ", if (str_detect(html_attr(course_hit[[1]], "class"), "wikitable")) "That is the data table, so the old selector still works on this page." else "That is not the data table, so the old selector now grabs the wrong thing without any error.")` Selecting `table.wikitable` asks for what I actually want, a data table, instead of a position on the page, so it survives layout changes like that one.
+
+The raw result shows what is wrong with it. `r if (is.null(res_raw)) "" else paste0("It has ", nrow(res_raw), " rows and ", ncol(res_raw), " columns. ")`The table has a three-row header (a group label, then *Including gold* / *Excluding gold*, then *US\$ million* / *Change*), but `html_table()` only treats the first row as the header, so the other two arrive as data rows with the row-spanning labels copied into them. Cells that Wikipedia shows as "N/a" come with a hidden accessibility style sheet baked into the text, and the reference column is all footnote markers.
+
+**b. A different Wikipedia table: the world's largest banks.** I picked the [list of largest banks](https://en.wikipedia.org/wiki/List_of_largest_banks) because banking is my own field. First I pointed the reserves code at it, changing only the URL.
+
+```{r}
+#| label: banks-break
+
+banks_page <- fetch_page(urls[["banks"]], "wiki_largest_banks.html")
+
+# The reserves code, unchanged except for the URL
+broke <- if (!is.null(banks_page)) tryCatch({
+  tbl   <- html_elements(banks_page, xpath = course_xpath) |> html_table()
+  fores <- tbl[[1]][, 1:8]
+  names(fores) <- c("Country", "Continent", "Reserves", "Change",
+                    "ReservesExGold", "ChangeExGold", "Date", "Ref")
+  "ran without an error"
+}, error = function(e) conditionMessage(e))
+```
+
+`r if (is.null(banks_page)) pending else if (broke == "ran without an error") "It ran without an error, which is the worse outcome: the column names it assigned belong to a different table, so every label is wrong." else paste0("It stopped with the error *", broke, "*.")` Three things in the original code are specific to the reserves page, and each one breaks on a new target:
+
+- **Position.** `table[1]` means "the first table here", which is a fact about one page's layout, not about the data. On the banks page the table I want is one of three, and on newer Wikipedia markup the XPath finds no table at all.
+- **Shape.** `[, 1:8]` assumes eight columns. The bank table has three, so asking for columns 4 to 8 fails.
+- **Names.** The `names()` line hard-codes the reserves headers. Even if the shapes happened to match, the labels would silently be wrong.
+
+The fix is to find the table by what it contains rather than where it sits, and to read the column names from the page.
+
+```{r}
+#| label: banks
+
+pick_table <- function(page, pattern) {
+  tbls <- html_elements(page, "table.wikitable")
+  hdrs <- vapply(tbls, function(t) html_text2(html_element(t, "tr")), character(1))
+  hit  <- which(str_detect(hdrs, pattern))
+  if (length(hit) == 0) NULL else tbls[[hit[1]]]
+}
+
+assets_tbl <- if (!is.null(banks_page)) pick_table(banks_page, "Total assets")
+banks <- if (!is.null(assets_tbl)) {
+  raw   <- html_table(assets_tbl)
+  as_of <- str_match(names(raw)[3], "\\(([A-Za-z]+\\.? \\d{4})\\)")[, 2]
+  # The bank's country is only in the flag image, which html_table() throws away
+  flags <- assets_tbl |> html_elements("tr") |> tail(-1) |>
+    html_element("span.flagicon img") |> html_attr("alt")
+  raw |>
+    setNames(c("rank", "bank", "assets")) |>
+    mutate(rank        = as.integer(fix_text(rank)),
+           bank        = fix_text(bank),
+           country     = flags[seq_len(n())],
+           assets_busd = to_num(assets),
+           as_of       = as.Date(my(as_of))) |>
+    filter(!is.na(rank)) |>
+    select(rank, bank, country, assets_busd, as_of)
+}
+if (!is.null(banks)) {
+  write_csv(banks, file.path(data_dir, "banks_clean.csv"))
+  knitr::kable(head(banks, 8))
+}
+```
+
+```{r}
+#| label: banks-plot
+#| fig-height: 3.2
+
+if (!is.null(banks)) {
+  banks |>
+    count(country, name = "banks", sort = TRUE) |>
+    slice_head(n = 10) |>
+    ggplot(aes(banks, reorder(country, banks))) +
+    geom_col(fill = "#1b9e77") +
+    labs(title = paste0("Where the world's 100 largest banks are (by total assets, ",
+                        format(banks$as_of[1], "%B %Y"), ")"),
+         x = "Banks in the top 100", y = NULL) +
+    theme_minimal(base_size = 11) +
+    theme(plot.title.position = "plot")
+}
+```
+
+`r if (is.null(banks)) pending else paste0("The cleaned table has ", nrow(banks), " banks. Here the date is not a column at all: the whole table is dated by its header (\"", format(banks$as_of[1], "%B %Y"), "\"), so I pulled it out with a regular expression and stored it on every row. ", banks$country[1], " holds the top spot with ", banks$bank[1], " at $", format(banks$assets_busd[1], big.mark = ","), " billion.")` The country for each bank exists only as a flag picture, so I read it from the image's `alt` text; `html_table()` keeps only text and would have dropped it.
+
+**c. Cleaning the reserves table.**
+
+```{r}
+#| label: reserves-clean
+
+res_clean <- if (!is.null(res_raw)) {
+  res_raw |>
+    filter(!str_detect(X1, "^Country"),                       # leftover header rows
+           !str_detect(X1, regex("^(World|Total)", ignore_case = TRUE))) |>
+    transmute(country               = fix_text(X1),
+              territory             = str_detect(country, "\\*"),  # * marks non-UN members
+              country               = str_squish(str_remove(country, "\\*")),
+              continent             = fix_text(X2),
+              reserves_musd         = to_num(X3),               # including gold, US$ million
+              reserves_ex_gold_musd = to_num(X5),
+              date_raw              = fix_text(X7),
+              as_of                 = parse_wiki_date(X7)) |>
+    filter(!is.na(reserves_musd))
+}
+
+bad_dates <- if (!is.null(res_clean)) res_clean |> filter(is.na(as_of))
+date_styles <- if (!is.null(res_clean)) {
+  res_clean |>
+    mutate(style = str_replace_all(date_raw, "\\d", "9")) |>
+    distinct(style) |> nrow()
+}
+
+if (!is.null(res_clean)) {
+  res_clean <- res_clean |> select(-date_raw)
+  if (requireNamespace("countrycode", quietly = TRUE)) {
+    res_clean$iso3c <- suppressWarnings(countrycode::countrycode(
+      res_clean$country, "country.name", "iso3c", custom_match = c(Kosovo = "XKX")))
+  }
+  write_csv(res_clean, file.path(data_dir, "reserves_wiki_clean.csv"))
+  knitr::kable(head(res_clean, 8))
+}
+```
+
+What I did, in order:
+
+- **The multi-row header.** Dropped the two header rows that `html_table()` read as data, and named the columns myself, since the original names were a repeated "Foreign exchange reserves".
+- **Unneeded columns.** Dropped the two *Change* columns and the *Ref.* column. The change columns are not documented on the page (change since when?) and mix number formats; `r if (is.null(res_raw)) "" else "one row even uses a decimal point as a thousands separator; "`the reference column is only footnote numbers.
+- **Unneeded rows.** `r if (is.null(res_raw)) "Removed any World or Total row." else if (any(str_detect(res_raw$X1, regex("^(World|Total)", ignore_case = TRUE)))) "Removed the World/Total row, which would double count every country." else "Checked for a World or Total row; today's version of the table has none, but the filter stays in because earlier versions did and a sum would double count every country."`
+- **Footnotes and spaces.** Stripped footnote markers like `[1]`, non-breaking and thin spaces, and the leaked style sheet, and turned "N/a" into a real missing value. The asterisk that marks territories that are not UN members (Hong Kong, Macau, Kosovo and others) became its own `territory` column instead of being part of the name.
+- **The date variable.** `r if (is.null(res_clean)) pending else paste0("The *Last reported date* column is free text typed by many editors, in ", date_styles, " different shapes once digits are masked: full and short month names, \"Sept\", all-caps \"JUN\", and leading zeros. After normalizing \"Sept\", <code>lubridate::dmy()</code> parsed ", nrow(res_clean) - nrow(bad_dates), " of ", nrow(res_clean), " dates.", if (nrow(bad_dates) > 0) paste0(if (nrow(bad_dates) == 1) " The other one failed because it is not a real date: " else " The rest failed because they are not real dates: ", and_list(paste0(bad_dates$country, " (\"", bad_dates$date_raw, "\")")), ". A date that cannot exist stays missing rather than guessed.") else "")`
+
+`r if (is.null(res_clean)) "" else paste0("The cleaned table has ", nrow(res_clean), " countries and territories, with last-reported dates from ", fmt_day(min(res_clean$as_of, na.rm = TRUE)), " to ", fmt_day(max(res_clean$as_of, na.rm = TRUE)), ".")`
+
+## 3. Now doing it the right way
+
+**a. The World Bank indicator in one call.**
+
+```{r}
+#| label: wdi
+
+wdi <- get_wdi()   # WDI::WDI(country = "all", indicator = c(reserves = "FI.RES.TOTL.CD"), extra = TRUE)
+
+wb_latest <- if (!is.null(wdi)) {
+  wdi |>
+    filter(region != "Aggregates", !is.na(reserves)) |>
+    group_by(iso3c) |>
+    slice_max(year, n = 1, with_ties = FALSE) |>
+    ungroup() |>
+    transmute(iso3c, wb_country = country, wb_year = year, wb_musd = reserves / 1e6)
+}
+if (!is.null(wb_latest)) {
+  wb_latest |> arrange(desc(wb_musd)) |> head(8) |>
+    mutate(wb_musd = round(wb_musd)) |> knitr::kable()
+}
+```
+
+That is the whole job: no selectors, no cleaning, one row per country and year with ISO codes attached. The `extra = TRUE` argument adds a region column, which is how I dropped the World Bank's own aggregates ("World", "High income", and so on), the API's version of the Total row.
+
+**b. Comparing the two sources.**
+
+```{r}
+#| label: compare
+
+cmp <- if (!is.null(res_clean) && !is.null(wb_latest) && "iso3c" %in% names(res_clean)) {
+  full_join(res_clean, wb_latest, by = "iso3c", na_matches = "never")
+}
+both <- if (!is.null(cmp)) {
+  cmp |>
+    filter(!is.na(reserves_musd), !is.na(wb_musd)) |>
+    mutate(pct_diff = 100 * (reserves_musd - wb_musd) / wb_musd)
+}
+wiki_only <- if (!is.null(cmp)) cmp |> filter(!is.na(reserves_musd), is.na(wb_musd))
+wb_only   <- if (!is.null(cmp)) cmp |> filter(is.na(reserves_musd), !is.na(wb_musd))
+
+if (!is.null(both)) {
+  both |>
+    filter(wb_musd > 10000) |>                       # countries above $10 billion
+    arrange(desc(abs(pct_diff))) |>
+    head(10) |>
+    transmute(country, `Wikipedia date` = as_of, `Wikipedia (USD bn)` = round(reserves_musd / 1000),
+              `WB year` = wb_year, `World Bank (USD bn)` = round(wb_musd / 1000),
+              `Difference (%)` = round(pct_diff)) |>
+    knitr::kable(caption = "Largest gaps among countries with more than $10 billion in reserves")
+}
+```
+
+```{r}
+#| label: compare-plot
+#| fig-height: 4.5
+
+if (!is.null(both)) {
+  lab <- both |> filter(wb_musd > 10000) |> slice_max(abs(pct_diff), n = 8)
+  ggplot(both, aes(wb_musd / 1000, reserves_musd / 1000)) +
+    geom_abline(linetype = "dashed", colour = "grey60") +
+    geom_point(alpha = 0.6) +
+    ggrepel::geom_text_repel(data = lab, aes(label = country), size = 3, colour = "#d95f02") +
+    scale_x_log10(labels = scales::label_comma()) +
+    scale_y_log10(labels = scales::label_comma()) +
+    labs(title = "Reserves including gold: Wikipedia vs World Bank",
+         subtitle = "US$ billion, log scale. Points on the dashed line agree.",
+         x = "World Bank (latest year)", y = "Wikipedia (last reported date)") +
+    theme_minimal(base_size = 11) +
+    theme(plot.title.position = "plot")
+}
+```
+
+```{r}
+#| label: vintage
+#| include: false
+
+us <- if (!is.null(both)) both |> filter(iso3c == "USA")
+wiki_years <- if (!is.null(res_clean)) table(format(res_clean$as_of, "%Y"))
+wb_years   <- if (!is.null(wb_latest)) table(wb_latest$wb_year)
+```
+
+`r if (is.null(both)) pending else paste0(nrow(both), " countries appear in both sources. ", sum(abs(both$pct_diff) <= 5), " of them agree within 5 percent, and ", sum(abs(both$pct_diff) > 25), " differ by more than 25 percent.")` The gaps have four causes:
+
+- **Different dates (vintage).** `r if (is.null(wiki_years)) pending else paste0("Wikipedia mixes dates row by row: of its ", sum(wiki_years), " dated rows, ", and_list(paste0(wiki_years, " are from ", names(wiki_years))), ". Each number is whatever the last editor to touch that row found.")` `r if (is.null(wb_years)) "" else paste0("The World Bank reports end-of-year stocks, and its latest year is ", max(as.integer(names(wb_years))), " for ", wb_years[[as.character(max(as.integer(names(wb_years))))]], " countries; the rest stop earlier.")` Comparing a June 2026 figure with a December 2025 one picks up six months of real change.
+- **How gold is valued.** `r if (is.null(us) || nrow(us) == 0) "The United States is the clearest case." else paste0("The United States is the clearest case: ", fmt_bn(us$reserves_musd), " on Wikipedia against ", fmt_bn(us$wb_musd), " from the World Bank.")` The U.S. Treasury reports its gold at the old statutory price of \$42.22 an ounce, and the Wikipedia row copies that, so its gold is worth almost nothing. The World Bank, using IMF data, values gold at market prices. With gold at record highs in 2025 and 2026, countries holding a lot of gold (the United States, Germany, Italy, France) show the biggest gaps.
+- **Coverage.** `r if (is.null(wiki_only)) "" else paste0("Wikipedia lists ", nrow(wiki_only), " places that have no recent World Bank value, including ", and_list(head(wiki_only$country, 8)), ".")` Taiwan is not a World Bank member at all, and some countries (North Korea, Cuba, Venezuela) do not report. `r if (is.null(wb_only)) "" else paste0("Going the other way, ", nrow(wb_only), if (nrow(wb_only) == 1) " World Bank economy is" else " World Bank economies are", " missing from the Wikipedia table.")`
+- **Editing errors.** Some differences have no structural explanation. With no schema or review, a mistyped number or a stale source stays on the page until someone notices, and the impossible dates in 2c are a sign of how little checking happens.
+
+**c. When is scraping the right tool?** Scraping is the right tool when the data exist only as a web page: no API, no bulk download, no publisher that will send a file, and the site's `robots.txt` and terms allow it. When an official source publishes the same quantity with documented definitions and vintages, as the World Bank does here, scraping a secondary copy of it is the weaker choice, because I inherit its errors and give up the metadata.
+
+## 4. Data plan: Kalshi prices for the 2026 Senate races
+
+My group project tracks [Kalshi](https://kalshi.com) prediction-market prices for the 2026 U.S. Senate races and chamber control (the [Kalshi dashboard](kalshi_dashboard.qmd)). This is the plan for acquiring that data.
+
+**a. The source, and why.** Kalshi is a CFTC-regulated exchange, so its prices come from real money under federal oversight, and it lists a contract for every Senate race and for chamber control. I use the exchange itself rather than an aggregator or news site that quotes it, because the exchange has the full record (bid, ask, last trade, volume) and the contract rules that define what "Yes" means.
+
+**b. What robots.txt and the Terms permit.** `r if (is.null(robots)) "*(robotstxt check not run yet)*" else paste0("The check in section 0 shows that Kalshi's <code>robots.txt</code> ", if (is.na(robots$allowed[robots$target == "Kalshi market pages"])) "could not be checked for" else if (robots$allowed[robots$target == "Kalshi market pages"]) "allows" else "disallows", " the market pages for a generic crawler but ", if (is.na(robots$allowed[robots$target == "Kalshi site search"])) "could not be checked for" else if (robots$allowed[robots$target == "Kalshi site search"]) "allows" else "disallows", " site search.")` The file also carries separate rules for AI crawlers and points them to a machine-readable `llms.txt`, a sign the company thinks about who reads its site. Kalshi's Terms of Use govern the website. Because I take the data from the developer API instead of the pages, I stay inside the access Kalshi documents for programs, and I only publish derived daily probabilities, not raw order books.
+
+**c. Is there an API?** Yes. Kalshi has a public, documented REST API (`/trade-api/v2`) that returns markets, events and daily price candles as JSON, and the read-only endpoints need no key. So I do not scrape. The only reason I would scrape is for something the API does not carry, such as the explanatory text on a market page, and even then I would first check whether the contract rules PDF linked from the API covers it.
+
+**d. Volume, rate limits and caching.** About 35 Senate races, two chamber-control markets and the related data-center markets, each with one daily candle from January 1 to November 3, 2026: 248 contracts and about 27,000 contract-days in my last pull. My script throttles to 10 requests a second, well under Kalshi's published limit for public reads, and retries with backoff on HTTP 429 (too many requests). Every raw response is saved once to an `.rds` file with its retrieval time, and the CSV panels are built from that file, so re-running the analysis never calls the API again.
+
+**e. What breaks, and how I will notice.** With an API the risks are version changes (a renamed field or a retired endpoint), markets that are delisted or renamed mid-season, and Kalshi moving older data to a separate historical endpoint (my script already has to ask the API where that cutoff is). The checks I am building in: stop if an expected field is missing instead of filling it with `NA`; compare the number of contracts and days pulled against the last run and warn on a drop; and flag a market whose price goes flat at exactly 0 or 1 before its close date, which usually means an empty order book, not certainty. If I ever did scrape a page, I would also save each raw HTML file with its date and check that the table I select still has the column names I expect, which is exactly the check that would have caught the problems in section 2b.
+
+## Appendix: helper functions {#appendix-helper-functions}
+
+```{r}
+#| label: appendix
+#| ref.label: setup
+#| eval: false
+```

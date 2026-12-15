@@ -1,0 +1,3173 @@
+{
+  "kind": "youtube#commentThreadListResponse",
+  "etag": "VQbowGXV21b3JRoN3xvvB4AhZys",
+  "pageInfo": {
+    "totalResults": 93,
+    "resultsPerPage": 100
+  },
+  "items": [
+    {
+      "kind": "youtube#commentThread",
+      "etag": "SOiYgXi4xoHyzRXZ6yTKDSOpQeM",
+      "id": "UgzXMQfvWXlFkM2o6l54AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "wRC3-LNbWN3UuZb-AV8JtoaLUl8",
+          "id": "UgzXMQfvWXlFkM2o6l54AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "I noticed that Trump gently slapped his right thigh with his right hand. Usually, when people finish a task they consider extremely important and feel relieved that everything has gone smoothly, they tend to make such a gesture of slapping their thighs as the tension suddenly subsides.",
+            "textOriginal": "I noticed that Trump gently slapped his right thigh with his right hand. Usually, when people finish a task they consider extremely important and feel relieved that everything has gone smoothly, they tend to make such a gesture of slapping their thighs as the tension suddenly subsides.",
+            "authorDisplayName": "@ziensun-i7b",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/bxZhZl-ohumDJdE9LzqbUw2OGx2fl2avS9Xse1xddWdvapxO23NTt3327_O2VgHmFLKKH3D5bQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@ziensun-i7b",
+            "authorChannelId": {
+              "value": "UCvn-WnSqZ7_KFXIL4hOOuEQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 102,
+            "publishedAt": "2025-10-30T05:15:08Z",
+            "updatedAt": "2025-10-30T05:15:08Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 26,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "Zx3O3MTfCWejFO6YQqHF4I9gXZI",
+      "id": "Ugx-zMbSjXlXRO9_zs14AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "pFqN3uHhAfGSNidIWBX82zkhB7w",
+          "id": "Ugx-zMbSjXlXRO9_zs14AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump whispered \"See you in Beijing\" 😮\u200d💨😮\u200d💨😮\u200d💨",
+            "textOriginal": "Trump whispered \"See you in Beijing\" 😮\u200d💨😮\u200d💨😮\u200d💨",
+            "authorDisplayName": "@eklim65",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mGYtAG478oKRuXxNk7xhP_7yq4MPuA85rg2Q1UotM=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@eklim65",
+            "authorChannelId": {
+              "value": "UCpAqe54ACGZgS93QV-UKszg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 53,
+            "publishedAt": "2025-10-30T05:34:09Z",
+            "updatedAt": "2025-10-30T05:34:09Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 5,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "i3b9nv8NNxaiyD0urcH2k6q6c20",
+      "id": "Ugx5cHSD5ud3S0jjBud4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "fce1jtMeylv_W0y_-LADbBqh7rc",
+          "id": "Ugx5cHSD5ud3S0jjBud4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Chinese bodyguards r professional n so cool",
+            "textOriginal": "Chinese bodyguards r professional n so cool",
+            "authorDisplayName": "@RhythemX",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/BYopO9aIlEker8k0K3HO9A9EqW8qahTpmX1Is6i4R92NypJTEctRcchYd6Y2zQuXf-nEaFLQRw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@RhythemX",
+            "authorChannelId": {
+              "value": "UCGMpZs7z6EjzI5v-5vRR0XQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 57,
+            "publishedAt": "2025-10-30T05:31:38Z",
+            "updatedAt": "2025-10-30T05:31:38Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 4,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "zO6Aw7PBqoogseLAJhVYZ9w-uM8",
+      "id": "Ugz3YFvnRJ_mDVP1kvh4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "jbp0mkbfdnnG5ro8rYwKoQP8z00",
+          "id": "Ugz3YFvnRJ_mDVP1kvh4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Ayyyyy yaaaaaaa. Top guys shake hands and smile to each others while lower guys shoot and fight each others to death. This is the world we live in folks.",
+            "textOriginal": "Ayyyyy yaaaaaaa. Top guys shake hands and smile to each others while lower guys shoot and fight each others to death. This is the world we live in folks.",
+            "authorDisplayName": "@phenlam9994",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nvXafAO5JGLhlzMHJ38WhRZff4tkJ4g_UItvI4DP8=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@phenlam9994",
+            "authorChannelId": {
+              "value": "UC5IxjJeIF9eZC2GM8j8iklQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 111,
+            "publishedAt": "2025-10-30T05:14:45Z",
+            "updatedAt": "2025-10-30T05:14:45Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 4,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "-NqBh-KRZ5jjuOuOugOtB8ebYYg",
+      "id": "UgxL7TrCrSDoYuPN_NV4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "RbXZT_aHpSoUsrBsG0xubJxLQOc",
+          "id": "UgxL7TrCrSDoYuPN_NV4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "The Orange Man feels like the new PM of Japan at that moment. Pheeew, it could have been much worse! You just wait and see the WH press release…..",
+            "textOriginal": "The Orange Man feels like the new PM of Japan at that moment. Pheeew, it could have been much worse! You just wait and see the WH press release…..",
+            "authorDisplayName": "@HansWeissmanXIX",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/cRbqEMG_99BNygh6bIO7zUee5_Kryv3W8GNj9Gm_BQRzOJUHU3v5B6c9-OeKHzvkboi8-ld-zw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@HansWeissmanXIX",
+            "authorChannelId": {
+              "value": "UCilPrqHVkyezI-LfvX5okkg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 8,
+            "publishedAt": "2025-10-30T12:00:35Z",
+            "updatedAt": "2025-10-30T12:00:35Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "YomxES5w8U1dgJaELuXK36sx5CQ",
+      "id": "UgzISv3izv4xvtk7j3B4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "RWlf5ptup-YJjZSElDl6N4Bs00s",
+          "id": "UgzISv3izv4xvtk7j3B4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Xi smiling , trump looks bummed",
+            "textOriginal": "Xi smiling , trump looks bummed",
+            "authorDisplayName": "@mountainlion4396",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/TpCua_74Re04QS0BEW0-zMAS0BE7_CBrLtmt59eej2Co4dDLMPcft-EgoSfXTy_kDL4OB7Lw6Q=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@mountainlion4396",
+            "authorChannelId": {
+              "value": "UCMAo48-OYmue0Ig0byqhHPQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 9,
+            "publishedAt": "2025-10-30T08:58:42Z",
+            "updatedAt": "2025-10-30T08:58:42Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "AK9wTic0iiXki-lrr6Nx2QGzYeg",
+      "id": "UgwvfS38XMPftYBOoy94AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "eoCok1m9i0VIVETdo2rm0Alys-I",
+          "id": "UgwvfS38XMPftYBOoy94AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump beg for rare earth and told Si Taiwan is yours. Win win situation for both of us lol😂",
+            "textOriginal": "Trump beg for rare earth and told Si Taiwan is yours. Win win situation for both of us lol😂",
+            "authorDisplayName": "@Peaceful-e8y",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mimC9VbaEtPyRCUL55_Vduus-POLQbK2d7hopubLvgA-UFiK0RjYIlhwdeLV7yKNeYJA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Peaceful-e8y",
+            "authorChannelId": {
+              "value": "UCw1c7MEJ8l3cbASA7m9dzdQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 6,
+            "publishedAt": "2025-10-30T10:17:53Z",
+            "updatedAt": "2025-10-30T10:17:53Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "MgrRHqPGdNzoiCTFH-q6LAsbw1E",
+      "id": "UgzWTbWlQSbijxUpI-B4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "jebBTP2jYF8fHuG4ym78uT9GGqU",
+          "id": "UgzWTbWlQSbijxUpI-B4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Finally both meet good gesture ❤",
+            "textOriginal": "Finally both meet good gesture ❤",
+            "authorDisplayName": "@fghfgu2778",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_ncEJrujiqqwzsZHKP302-CO7Adbb79KR6qnW89RNo=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@fghfgu2778",
+            "authorChannelId": {
+              "value": "UCP0jPRaX4b30xn9LbqJ4Wmg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T10:54:02Z",
+            "updatedAt": "2025-10-30T10:54:02Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "H129ykx0Lem_M4zoWmdmUbwKNQs",
+      "id": "UgzoF3qRaZ48rcdWrYt4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "GY2N4W1fYmNs4mS45oVy2bX1kxA",
+          "id": "UgzoF3qRaZ48rcdWrYt4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump Facial Expressions didn't look like he won over President Xi😂😂",
+            "textOriginal": "Trump Facial Expressions didn't look like he won over President Xi😂😂",
+            "authorDisplayName": "@stevenliew2507",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_lxzj5pRe4vNfj3gyhx6yp1FMTFnJeBxraj6EkBYgE=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@stevenliew2507",
+            "authorChannelId": {
+              "value": "UCc7gkJ4SnzxzevoEqjdMLOQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 31,
+            "publishedAt": "2025-10-30T09:57:57Z",
+            "updatedAt": "2025-10-30T09:57:57Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "HIiJhOHVy-hXn-g3WL-cR2sbZ4I",
+      "id": "Ugze3F8IRU3PXSQ6qNV4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "Rw4uwkeeERJ6z2ejEY72qBUxJHE",
+          "id": "Ugze3F8IRU3PXSQ6qNV4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "No deal. Will talk again",
+            "textOriginal": "No deal. Will talk again",
+            "authorDisplayName": "@NickNguyen172",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/Rx43Wy0WinZ_GRBlj0N8V8CAogJ46osg11-flkZJt1Ilc5EZdgL0MIqlO-w-Vn0QdPyVLZHmSg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@NickNguyen172",
+            "authorChannelId": {
+              "value": "UCJHkBwToljq6c1Yl9bVwFpQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 4,
+            "publishedAt": "2025-10-30T05:08:15Z",
+            "updatedAt": "2025-10-30T05:08:15Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "L3mLbhAzSbvhWpMA2gWJlLcAL5E",
+      "id": "UgzTljp-frNxK2b1qZx4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "TDNKCJGHNSJUZN4hyGhLupweTVU",
+          "id": "UgzTljp-frNxK2b1qZx4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Two most powerful men in the world, reach a truce at least, could be worse otherwise",
+            "textOriginal": "Two most powerful men in the world, reach a truce at least, could be worse otherwise",
+            "authorDisplayName": "@Cl458ed",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_ko1bohorF43L7N2__iJfOUyGv9D49vh-by5RaRd0cxtbmO0Gkh_JsO8dPHhC3VE0oMug=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Cl458ed",
+            "authorChannelId": {
+              "value": "UCk7i-jWudGdQBnCNjiwNG-Q"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-31T00:46:21Z",
+            "updatedAt": "2025-10-31T00:46:21Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "Htav2yHU8MM7TobbeO3fugsiBv0",
+      "id": "Ugwi73axoeZG_2MAsHZ4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "ARL83i7HZKKM8Ep7WaII5frQxM4",
+          "id": "Ugwi73axoeZG_2MAsHZ4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "🙏🏻🙏🏻🙏🏻🙏🏻🙏🏻",
+            "textOriginal": "🙏🏻🙏🏻🙏🏻🙏🏻🙏🏻",
+            "authorDisplayName": "@sitinur2616",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/INJqBCrScf3LDCgWUsayjL9ER2cO0Ru8Dj6Ohwh57BZ8XlL_DbLkQmCwlKvCvJfn8C6HBgZNog=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@sitinur2616",
+            "authorChannelId": {
+              "value": "UCj6-riEyj-JW9c6bRcYqqwA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T10:54:30Z",
+            "updatedAt": "2025-10-30T10:54:30Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "w6hB71-gYHIaXUrUN4JQ369JnDw",
+      "id": "UgwlJuaCLR3diBEBB6N4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "QhWRHOVyXNiM5Gl3C2xAhblRgq4",
+          "id": "UgwlJuaCLR3diBEBB6N4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Hope Mr. DT just whispered 'I love U' to Mr. X ear, just like a new couple, so that the whole world will have a long lasting peace. 😍🤣😂",
+            "textOriginal": "Hope Mr. DT just whispered 'I love U' to Mr. X ear, just like a new couple, so that the whole world will have a long lasting peace. 😍🤣😂",
+            "authorDisplayName": "@MVO-x9z",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nQnix-VeJ6EdB4XIG9FFgrkb8_vpSDP2Ft1Cp8cNbPAPogyXsBLaYw96po1fV2IWNUFw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@MVO-x9z",
+            "authorChannelId": {
+              "value": "UCKi2gKMMTBfvQ4ATUasy9kw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T08:58:22Z",
+            "updatedAt": "2025-10-30T08:59:01Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "h_x26o9qZFVo1tATG-OCkBY0zsw",
+      "id": "UgwZ91_HVPPWh-LPtbp4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "4avZR-WuLXC5sI3N5UjjxSFMqNU",
+          "id": "UgwZ91_HVPPWh-LPtbp4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Really suspicious 😂😂😂",
+            "textOriginal": "Really suspicious 😂😂😂",
+            "authorDisplayName": "@liar-liar",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_lW6kWOZxd-wuYRGXLOnuKuooDBVSzuL1PPCzQs0CPDtO8f38Ugtp55Kp4r4yPYkCoZ2A=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@liar-liar",
+            "authorChannelId": {
+              "value": "UCnTkVDiN3zLSYqELOTpOEBw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T04:44:32Z",
+            "updatedAt": "2025-10-30T04:44:32Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "vsRAQ9AUGowXnkdtCS_Wz1cvc-I",
+      "id": "UgzOPd8d122SQ6IVA954AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "T9CMvHjMytA3bR4YztIkmuMcbh4",
+          "id": "UgzOPd8d122SQ6IVA954AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Where are the lip readers",
+            "textOriginal": "Where are the lip readers",
+            "authorDisplayName": "@Sonyhamster",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kQVGOP-B3KBixkz4KLhGGr_Uvm6PVyU6b2UNr0Ku4=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Sonyhamster",
+            "authorChannelId": {
+              "value": "UC2iZDH34nt89HjSKbaBN0eg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 8,
+            "publishedAt": "2025-10-30T05:31:54Z",
+            "updatedAt": "2025-10-30T05:31:54Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "D-e_uEL5kOZmNzAm1olHG4SGt8Y",
+      "id": "UgzL1WX3hViu6k72Yad4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "0CPdg0faQt2xw4Ds4bs9yyZFW6c",
+          "id": "UgzL1WX3hViu6k72Yad4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "I would have died laughing if they started blasting I Wanna Hold Your Hand by the Beatles 😂",
+            "textOriginal": "I would have died laughing if they started blasting I Wanna Hold Your Hand by the Beatles 😂",
+            "authorDisplayName": "@The_Joyrider",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/F4kGCyqXt_CzJluYuNk5Xc8ynlL-h0TGfj27s2oLrmeGonhW2q_TkR8fFEHC3FiQjYQ-AEl2dA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@The_Joyrider",
+            "authorChannelId": {
+              "value": "UC9iBKrB25HNAvcqCYvkOdwg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T14:19:20Z",
+            "updatedAt": "2025-10-30T14:19:20Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "JbTOAVmQBHwGekOQPzrBeqCINQQ",
+      "id": "Ugxq-jR0wMwN-y8P-Md4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "IF7q3MmVWPrCOig4dXl6W9aF_MU",
+          "id": "Ugxq-jR0wMwN-y8P-Md4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump said Xi, Taiwan is yours, let's have win 2 exchange...",
+            "textOriginal": "Trump said Xi, Taiwan is yours, let's have win 2 exchange...",
+            "authorDisplayName": "@tanck5046",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_ltGlb3_7X3ZrEVI0dp-wUXaYlREqiCrEqkY4NCx2S_MpG4NsIz1P3T3t04Uxz3vKkEjA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@tanck5046",
+            "authorChannelId": {
+              "value": "UC6utvbn0EvQ_gth_5ncNonQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T11:22:31Z",
+            "updatedAt": "2025-10-30T11:22:31Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "byQcL0ZQBMtOf1q5gTx16buJ-q4",
+      "id": "UgywKRzRZPny10PBLiB4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "CaNAH2WbtPeWEUNMN_KGRZ3QFP4",
+          "id": "UgywKRzRZPny10PBLiB4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "❤",
+            "textOriginal": "❤",
+            "authorDisplayName": "@AdrianaLengyelova-x9y",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_lE-2v4pt1Am5Vt4Pedf4xjFjaVCExlg_cJVl7OY2xcwvV1BhXRzUSHIHLwFa5dONFuTw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@AdrianaLengyelova-x9y",
+            "authorChannelId": {
+              "value": "UCqbqrKNR43rjWZLem49fnLA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2026-11-20T21:36:05Z",
+            "updatedAt": "2026-11-20T21:36:05Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "JRnUH06wW_Y3mHt_Rt9i8CPRjpk",
+      "id": "Ugw2r_dVg-NbPVfBTcl4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "upMeyUbk24zLkH2u1mUlz99dZPg",
+          "id": "Ugw2r_dVg-NbPVfBTcl4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "🙏🙏🙏🙏🙏",
+            "textOriginal": "🙏🙏🙏🙏🙏",
+            "authorDisplayName": "@sitinur2616",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/INJqBCrScf3LDCgWUsayjL9ER2cO0Ru8Dj6Ohwh57BZ8XlL_DbLkQmCwlKvCvJfn8C6HBgZNog=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@sitinur2616",
+            "authorChannelId": {
+              "value": "UCj6-riEyj-JW9c6bRcYqqwA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T10:54:25Z",
+            "updatedAt": "2025-10-30T10:54:25Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "RuHeGt2SEM8-EyGMnoclFtWdK1o",
+      "id": "UgwXdn-GL3hWD2okyQ14AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "xwz0PFkD53n3HfxxAg_2tJB1DzM",
+          "id": "UgwXdn-GL3hWD2okyQ14AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Xi can understand Trump English?",
+            "textOriginal": "Xi can understand Trump English?",
+            "authorDisplayName": "@Ivanbu",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kio-t15isrbBIeAkvH-KeHhyVnemH3a50lcpKE4ObgrivQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Ivanbu",
+            "authorChannelId": {
+              "value": "UCyf9QmqftAG0AdyOBHmASmg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 5,
+            "publishedAt": "2025-10-30T05:04:13Z",
+            "updatedAt": "2025-10-30T05:04:13Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 4,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "SljBg7V1l7JKCejXvFX2isESZQM",
+      "id": "UgzpcCBgfXQxnL6qG914AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "GgAwIbDb181jLhiFfZ380JYHhHA",
+          "id": "UgzpcCBgfXQxnL6qG914AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "happy happy. 🎉🎉🎉",
+            "textOriginal": "happy happy. 🎉🎉🎉",
+            "authorDisplayName": "@ดารณีเหมือนเชตุ",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mjQf6fsBM_k2yKqYx8vKT58g_YaLzE5d2Uu7qlPYw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%93%E0%B8%B5%E0%B9%80%E0%B8%AB%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%8A%E0%B8%95%E0%B8%B8",
+            "authorChannelId": {
+              "value": "UCxNCCjkqxYdEKTq6FuD1KUQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T12:04:55Z",
+            "updatedAt": "2025-10-30T12:04:55Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "oLJjRQJXtRPJrS9tqqylKknuP8o",
+      "id": "Ugzoh08GWmFEf11QlNR4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "aHF1_AeQDchnvnTpAw_LSqrSNLA",
+          "id": "Ugzoh08GWmFEf11QlNR4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Xì chum găp ai xong cũng khen \" tuyệt vời\" để rồi sau đó lại chê trách và áp thuế.",
+            "textOriginal": "Xì chum găp ai xong cũng khen \" tuyệt vời\" để rồi sau đó lại chê trách và áp thuế.",
+            "authorDisplayName": "@huanphamvan3585",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_ll22f6BQJJ-5z5DbVGEBFMF5M_5O34Hqk3Um2gwbylHS0=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@huanphamvan3585",
+            "authorChannelId": {
+              "value": "UCDeAkW0YSjITM0AXaEf7QLw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T12:19:56Z",
+            "updatedAt": "2025-10-30T12:19:56Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "sLIlU8TJjEfC6arBwaaHKdN6bEo",
+      "id": "Ugwhgr4XLtmTf0Kg6f54AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "YYg8pFfbaOEihMuLohhyR88haEE",
+          "id": "Ugwhgr4XLtmTf0Kg6f54AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "А кто эти люди",
+            "textOriginal": "А кто эти люди",
+            "authorDisplayName": "@РпН-о5ч",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nI_uPKySYDZDPgRYsbIMua9Tm6IXy0DGhMce4-emCmdz7Xwt9miiUnDRduhe-OROS1ick=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@%D0%A0%D0%BF%D0%9D-%D0%BE5%D1%87",
+            "authorChannelId": {
+              "value": "UCXLxGaF-T8jp0pSO13EfwgA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T16:04:48Z",
+            "updatedAt": "2025-10-30T16:04:48Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "v6gXcsBfxOvPRl4qigVJvQjw0gw",
+      "id": "UgxzjdsygBIlCr73ILd4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "mcndXlU1EgheC0eRZwZi6_izwcY",
+          "id": "UgxzjdsygBIlCr73ILd4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump said to Xi don't worry i will give Taiwan to you. Please vote me for nobel peace prize. Win win solution😂",
+            "textOriginal": "Trump said to Xi don't worry i will give Taiwan to you. Please vote me for nobel peace prize. Win win solution😂",
+            "authorDisplayName": "@smileylowe8343",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_neAWLH7sZOed0nxggmhltv1elkeHlOQumeJrdVd-uJprIR_0tQYDxrh34wywukW1kbeQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@smileylowe8343",
+            "authorChannelId": {
+              "value": "UClnYWnFaYbk3gm1gEhdQY_A"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 55,
+            "publishedAt": "2025-10-30T05:24:31Z",
+            "updatedAt": "2025-10-30T05:27:15Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 12,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "6LMBW7muTqUpTxJLB4ZhZyQNbOM",
+      "id": "UgwYWcP3-Wsf1PTBeJR4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "3CgHF7mddctVlHCklPtaRP6s0pc",
+          "id": "UgwYWcP3-Wsf1PTBeJR4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Chilling moment",
+            "textOriginal": "Chilling moment",
+            "authorDisplayName": "@mikestraveldiary",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/t12aCIcVMcw_EPQBpD2cm8I714NDSAapBIazaxa0nijXjgmLJruEOUocGkCxFnDk7UF3gE34HQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@mikestraveldiary",
+            "authorChannelId": {
+              "value": "UCZUp_pOuKCO_ejfH_AJUahw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 12,
+            "publishedAt": "2025-10-30T05:48:59Z",
+            "updatedAt": "2025-10-30T05:48:59Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "crGvX2byaSxMbDLrBv76akKlaOE",
+      "id": "UgwrmsyFxRHU25LhKw14AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "W9R9MsmOuve0KN2OZbYt4CL4K54",
+          "id": "UgwrmsyFxRHU25LhKw14AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Chuyện của thế giới bàn luận tại sao lại nói chuyện riêng 😂",
+            "textOriginal": "Chuyện của thế giới bàn luận tại sao lại nói chuyện riêng 😂",
+            "authorDisplayName": "@DungHoang-pc5pf",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/KNDrrCOjNTuDT8aCFxP--tjchktxzJEQrrEUSn9x7j79bNwA8UB6E72tjR7fwwajGwDFUFiUpA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@DungHoang-pc5pf",
+            "authorChannelId": {
+              "value": "UCW1f55TO5McZSXYvf3f8GwA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-11-01T23:10:25Z",
+            "updatedAt": "2025-11-01T23:10:25Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "a6P4ifhbH6LKZWwDxnFIZRlqG_Y",
+      "id": "UgwcCeOV02_bjGsdzJx4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "0dR0NEzDYAQvbgfuyD8eDLFD6dk",
+          "id": "UgwcCeOV02_bjGsdzJx4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Did Xi understand that in English without translator?",
+            "textOriginal": "Did Xi understand that in English without translator?",
+            "authorDisplayName": "@ls-dn9sm",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_m6D0eliiCr3d3rwGqdrKddhBFzEufn6_pTEe5Vnlg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@ls-dn9sm",
+            "authorChannelId": {
+              "value": "UCiPmDTeuv86-5iNmi1MUy7A"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-31T00:34:19Z",
+            "updatedAt": "2025-10-31T00:34:19Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "HYcJKA8JNBOe37EFX17fAVVi7Vw",
+      "id": "UgxA7XTm5dAxBTFPhI54AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "LgBcbo3UOdNq00aeW459bcW_uvI",
+          "id": "UgxA7XTm5dAxBTFPhI54AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "BEST 1",
+            "textOriginal": "BEST 1",
+            "authorDisplayName": "@SALIMKHAN-rg5ph",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/1hXvcoWRa73CNiLB-zbCut9UpLvRMstPzm-7XI6gWoKKqfcogQuIWEqXhUxrF9f6J-a9qX3z=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@SALIMKHAN-rg5ph",
+            "authorChannelId": {
+              "value": "UCn6NRtWTim2bCAH8PNICt-A"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T07:05:38Z",
+            "updatedAt": "2025-10-30T07:05:38Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "C95OgfCv-7ySBOnpt22n3ki0eaM",
+      "id": "Ugz_9s-VcfCVEZZp8S94AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "ldJ9KY23g2iHAJi69_NoNaDCzm0",
+          "id": "Ugz_9s-VcfCVEZZp8S94AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Two men who don't trust each other whisper in front of the cameras",
+            "textOriginal": "Two men who don't trust each other whisper in front of the cameras",
+            "authorDisplayName": "@genç-12",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/MPxyAAk8ins2sVrzE0ETuoK5iqcZ0qFJIgNHfohhImIV3dHJFlFciHHZYylO-uIxpX9NPYrIDN0=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@gen%C3%A7-12",
+            "authorChannelId": {
+              "value": "UCf0-eABlBSE9wR4OvBXj6aQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-31T14:08:49Z",
+            "updatedAt": "2025-10-31T14:08:49Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "sG5cOCOL6Dpg2SGoMjhnKiS38OA",
+      "id": "UgyLmvpBaxpv9Fm0vlJ4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "vn7tgIVdQTaNN9mkCQbPQ7HFx2c",
+          "id": "UgyLmvpBaxpv9Fm0vlJ4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "No big deal, just agreeing on comon ground. See you next two months.",
+            "textOriginal": "No big deal, just agreeing on comon ground. See you next two months.",
+            "authorDisplayName": "@gideonsoegiarto2583",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_np4PvCVZC3B-oyB0DShBDdG-RUMi9t-4WVqKBNWAoOWno=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@gideonsoegiarto2583",
+            "authorChannelId": {
+              "value": "UCkhWL-74X0-6dv-_WiMQ9Sw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T06:57:21Z",
+            "updatedAt": "2025-10-30T06:57:21Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "O7T03a8dTbDIHYUyCQ4DIwhKp54",
+      "id": "UgztR1nRy9AIIoRZkih4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "2DhTKK7GP3EXRgwVgrZv7Qmbs7Q",
+          "id": "UgztR1nRy9AIIoRZkih4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Did they at least agree on a concept of another framework of a framework of a framework?",
+            "textOriginal": "Did they at least agree on a concept of another framework of a framework of a framework?",
+            "authorDisplayName": "@dingbhatty",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kXlbIj8ZPnDdAybW-wly6ngaT_qf6dPcpXC8HGyKUTT_QrmygR3tfgn_0GtQ3pFsf9LA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@dingbhatty",
+            "authorChannelId": {
+              "value": "UC2C0PQFC8dQDVhIw7KsButQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T08:23:35Z",
+            "updatedAt": "2025-10-30T08:23:35Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "qpMiDKgxs-4bdlqG99WRWFM8tiU",
+      "id": "Ugxp4GgG1lozGKCF3_x4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "NNlbo9CVqIYv3GRRcmQvrXSPBmo",
+          "id": "Ugxp4GgG1lozGKCF3_x4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Did they converse in Mandarin? Nxt donnie will boast his relationshp with Xii.",
+            "textOriginal": "Did they converse in Mandarin? Nxt donnie will boast his relationshp with Xii.",
+            "authorDisplayName": "@u2ber888",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/osnB7PKwZEQp-J-6_Mlg39otfvn7PEb3RTTWB3nW2AiG554cEJNCiUg6gDOxMPbQNaDM5ZkQIQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@u2ber888",
+            "authorChannelId": {
+              "value": "UC9usZpN7IZHQhFE7yyWOSMw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 5,
+            "publishedAt": "2025-10-30T05:10:39Z",
+            "updatedAt": "2025-10-30T05:11:47Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 3,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "c0cRAXXaJAg9avxxuoCGixwxuaM",
+      "id": "UgyrfoaucF4DkzcfNdp4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "KVcGnINVdPFcSSOk1IWUnL8Zx3A",
+          "id": "UgyrfoaucF4DkzcfNdp4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump whispere to xi,  next event we go fishing in Hawaii. ❤",
+            "textOriginal": "Trump whispere to xi,  next event we go fishing in Hawaii. ❤",
+            "authorDisplayName": "@GintingSosno",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nORgDWtrf2txhOkzmJm4nyVpQ97OjiMtjv8kfhUkGPSWI=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@GintingSosno",
+            "authorChannelId": {
+              "value": "UC_5QHBdMZdc1raHzhvR0n0g"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T10:33:02Z",
+            "updatedAt": "2025-10-30T10:33:02Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "aMZo0Fq_Lul5OUdtfkpsdUKLASA",
+      "id": "UgxJHmNXK8FBjanf8JV4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "g4GwQ5TBDa7UqhRwo8aqiXKXY70",
+          "id": "UgxJHmNXK8FBjanf8JV4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "I remembered US press secretary once said the US don't need China, China needs the US. Now the US President has come begging for China. 😂😂😂.",
+            "textOriginal": "I remembered US press secretary once said the US don't need China, China needs the US. Now the US President has come begging for China. 😂😂😂.",
+            "authorDisplayName": "@妹-sporegirl",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/GeRJTRs09rhMGRuAf3AOB_mK6TxM9dAqgES2I0kU8N3haxaXoTnLL73y2hC8deHTkTXRnfdU=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@%E5%A6%B9-sporegirl",
+            "authorChannelId": {
+              "value": "UCXsnhwaW-sRfyeVM-7K6bIg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 29,
+            "publishedAt": "2025-10-30T06:57:54Z",
+            "updatedAt": "2025-10-30T23:51:45Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 2,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "suxB0VsmoVW6WeK-Z0IVL0-3KnY",
+      "id": "UgytnuWUGYphEvnXkDh4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "95sapQcJusikKnVX6p6m5Wq8FPs",
+          "id": "UgytnuWUGYphEvnXkDh4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "They must be talking in English since Trump cannot speak Chinese while many Chinese leaders speaks English privately but only speak Chinese publicly",
+            "textOriginal": "They must be talking in English since Trump cannot speak Chinese while many Chinese leaders speaks English privately but only speak Chinese publicly",
+            "authorDisplayName": "@benjamintaine4476",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_lhdhDvkC7bjp2WasxgCEU_4Aiexcw4MakKU3NyOUKHTlY=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@benjamintaine4476",
+            "authorChannelId": {
+              "value": "UCD9GDrOEwxWriIc39XgP1tg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 4,
+            "publishedAt": "2025-10-30T06:10:46Z",
+            "updatedAt": "2025-10-30T06:10:46Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 3,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "5SctXWCiWk560y-odc7Ka_qGRy8",
+      "id": "UgwEmOX0uUuYLgsVt9B4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "VERiy4uEwJ_HR7ieR1531bo4g5k",
+          "id": "UgwEmOX0uUuYLgsVt9B4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump whispered into xi's ear , bro let's go to singapore to eat durians.",
+            "textOriginal": "Trump whispered into xi's ear , bro let's go to singapore to eat durians.",
+            "authorDisplayName": "@awalbros974",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_laowbR60Lv85DaL-1gkW1CI1Ge8ed3cejEr3plrfWmaFd8UJx0FOv7bqO0B0l7qqkXLg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@awalbros974",
+            "authorChannelId": {
+              "value": "UCzQv-yo7cVJE6_OtlU09bjA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T12:03:12Z",
+            "updatedAt": "2025-10-30T12:07:49Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "FE8cPuv5knmLWX4gKLN8aCKAKwg",
+      "id": "Ugz42LpKe1iPesdZR6R4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "whc5p5CZ9QhxUkZ8xIKIiRbebkU",
+          "id": "Ugz42LpKe1iPesdZR6R4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "👍💯💯🌹🌷🌹💰",
+            "textOriginal": "👍💯💯🌹🌷🌹💰",
+            "authorDisplayName": "@GheCa-r4i6f",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nORjyYIWeImlv59lRgvisV2wPTNRvaz6BPN6eJqOLH6WLF56Ie3Pd9ifSOmICck_CnBA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@GheCa-r4i6f",
+            "authorChannelId": {
+              "value": "UC99maKWrNkruh7w5-izmCdA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2026-11-21T02:41:53Z",
+            "updatedAt": "2026-11-21T02:41:53Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "X01-ZBhDnPmZCerUIHRsHdw_0GY",
+      "id": "Ugxu44YCU-3nyJftggp4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "qvUfUEYSgaL1y7AFhPNeic7YQnc",
+          "id": "Ugxu44YCU-3nyJftggp4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Can not trust backstabbers",
+            "textOriginal": "Can not trust backstabbers",
+            "authorDisplayName": "@mugennsxrr",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_lPbFkYO3SU6GQLaFFO4uNBDYLtvkQ9MsuhUv25lHk=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@mugennsxrr",
+            "authorChannelId": {
+              "value": "UCM1--hCCkjmGrT3xpDJyVqQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T15:42:53Z",
+            "updatedAt": "2025-10-30T15:42:53Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "K1u3mSfY7OC2F4V7tQa9eDLyWgg",
+      "id": "Ugzn5N5bjFrIHW3mLAF4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "MFGpMpOTgo4cyxloYzV9L7QQ3Co",
+          "id": "Ugzn5N5bjFrIHW3mLAF4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "I love this 😊",
+            "textOriginal": "I love this 😊",
+            "authorDisplayName": "@rianatobing3447",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mM5w4Gp_HztqUzmnfYCiIVAlXeQld2sGFMSrW_P3GpIg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@rianatobing3447",
+            "authorChannelId": {
+              "value": "UC8z70JzMV79wGWfJcmNU5YA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T09:39:03Z",
+            "updatedAt": "2025-10-30T09:39:03Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "aA0jqa3xWHmbq5uVpU5UVGy85MU",
+      "id": "Ugznd3duycmmN8pOmfx4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "Onqm-RnW63_md5aHDxUuz2inxVE",
+          "id": "Ugznd3duycmmN8pOmfx4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "❤❤❤",
+            "textOriginal": "❤❤❤",
+            "authorDisplayName": "@MADANIpmx",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/Qr4djQ7ZAv_P3iZW6mbEeC0jKDZlg6OOuSREpp-gZRqfGTjJp_aalmcGq8sbdGw7m4QdIU7gkJk=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@MADANIpmx",
+            "authorChannelId": {
+              "value": "UCURIUQW7HgZaxzJqrDERTwg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T14:02:26Z",
+            "updatedAt": "2025-10-30T14:02:26Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "q8aWpk9Yt8Lx5HJ9vopNM7JppS4",
+      "id": "UgwQPyYlF3U_QEUnbP14AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "LFdd0G7qNFE_Nx6WXOhdUyHFb_A",
+          "id": "UgwQPyYlF3U_QEUnbP14AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Tom &  Jerry version",
+            "textOriginal": "Tom &  Jerry version",
+            "authorDisplayName": "@thetzawsbg",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mbioCcMWsXgeKLb5E8jrxDNl3ZEI3a6hYOueVNCfnkgnV-esa-y1Cm24N2RdsOlW8VWw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@thetzawsbg",
+            "authorChannelId": {
+              "value": "UCB4Bt77VL21V6bmDlDQ4S-Q"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-11-03T20:28:27Z",
+            "updatedAt": "2025-11-03T20:28:27Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "vwV624hClgYSBGg7iNigFYtVzBQ",
+      "id": "UgyDSevG_Az4QVxWetB4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "O-gCEQpmajp4bPt8Bg80PXCtq3Y",
+          "id": "UgyDSevG_Az4QVxWetB4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump to Xi: I plan to invest in China after I stepped down. Help me a bit.",
+            "textOriginal": "Trump to Xi: I plan to invest in China after I stepped down. Help me a bit.",
+            "authorDisplayName": "@gliu13",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_lsVE1_XikidOQ_evy45xYjgM2WjueRp1AyDRShhDtBoScqLLIMkwgV1mp-befwAKFjTQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@gliu13",
+            "authorChannelId": {
+              "value": "UCb-YTSs9kOwqsqKPj38fWAg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T13:20:12Z",
+            "updatedAt": "2025-10-30T13:20:12Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "ifiN8p7Sh09xwuWTax2qn0v8268",
+      "id": "Ugw95VFgHBB1DjKhyst4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "3hzvEjeQOQBqd52Zvl3scklaEAw",
+          "id": "Ugw95VFgHBB1DjKhyst4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "到底是川普变矮了还是习近平变高了？上一次差距还很明显，这次两人一样高了。",
+            "textOriginal": "到底是川普变矮了还是习近平变高了？上一次差距还很明显，这次两人一样高了。",
+            "authorDisplayName": "@17face",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kkupsLLqkY1HbLyEKtA8ClzmAVwRJJgaEN6655sHSdHw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@17face",
+            "authorChannelId": {
+              "value": "UCY4hCpooJeQl3X_-XRiKLNw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T10:02:10Z",
+            "updatedAt": "2025-10-30T10:02:10Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "SYfGxtzmmSWfuu49YN2y-tD2eio",
+      "id": "UgyUfzcqSH3QdhbjXkR4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "wy2M-f7AQrEHJkgrNF1QPijxAwU",
+          "id": "UgyUfzcqSH3QdhbjXkR4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "总是有一言 ！\n反共人士发表乱七八糟的言论。难道中美两国关系會大干一场？",
+            "textOriginal": "总是有一言 ！\n反共人士发表乱七八糟的言论。难道中美两国关系會大干一场？",
+            "authorDisplayName": "@LimhewchoonLimhewchoon",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/fpl7kZCU8SaQjzmpcXp14jI4YXV25zHVsBT1dTMT5N3-PNtZgV5Oz0BQk5UxDtiO4QyLARNH=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@LimhewchoonLimhewchoon",
+            "authorChannelId": {
+              "value": "UCb_Lyx7uZDVWEbZyCqlXjQw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T05:10:49Z",
+            "updatedAt": "2025-10-30T05:10:49Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "cdLCdp8qCel2BDcTl0hMziUaEoM",
+      "id": "UgzVOq6-JVnR3o39D-F4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "yB8D0gXRebHdCZJNlHGK-1vmokU",
+          "id": "UgzVOq6-JVnR3o39D-F4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "2 bahasa yg berbeda, tapi tetap mengangguk dan tersenyum😅",
+            "textOriginal": "2 bahasa yg berbeda, tapi tetap mengangguk dan tersenyum😅",
+            "authorDisplayName": "@braydaily",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/0hRcdUyLGgcXfSRLpAp0FSFc-URtOSXJt5AY2aihMSvLM1D3slvkFfWkuvnV33yBSVd4VM86=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@braydaily",
+            "authorChannelId": {
+              "value": "UCepeoqh_IYVg9G9hl_gl_zw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T08:26:21Z",
+            "updatedAt": "2025-10-30T08:26:21Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "y6_FVhLSUw8BzZULb4hsXqWPpGY",
+      "id": "UgwXxkTJUzQXcsRCtj54AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "mzna35GFmGQk2T7CGwE5iG21eeU",
+          "id": "UgwXxkTJUzQXcsRCtj54AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "大豆記得馬上就裝船，農民已撐不住\n台灣我沒看見",
+            "textOriginal": "大豆記得馬上就裝船，農民已撐不住\n台灣我沒看見",
+            "authorDisplayName": "@聶r",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nHIZFR1NzzpPGlK5TZv2WukA0diEawsKFkhvR7QX0MAHH2dQA1NNotFReumjYLicqOxW75Kw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@%E8%81%B6r",
+            "authorChannelId": {
+              "value": "UCExSpqnLHZZc-Y4BovL6vVg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 14,
+            "publishedAt": "2025-10-30T06:26:59Z",
+            "updatedAt": "2025-10-30T06:26:59Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 4,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "wrjhtkyklQBrmNHFgGkdTZwGf4s",
+      "id": "UgylU4W1Z9xaUiHio2R4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "OLT97gcQmyTrjelmGRbqqkTy7y0",
+          "id": "UgylU4W1Z9xaUiHio2R4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump was begging to him look at him reaching to xi jinping at the end saying thank you Xi",
+            "textOriginal": "Trump was begging to him look at him reaching to xi jinping at the end saying thank you Xi",
+            "authorDisplayName": "@matrixisreal2023",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/kyg8YIWArXY7KBI-kOhRNBztiz_42MROU3jmV44AWjT1_wIlw7ZJghiUSWDUl673pbUtZmMBBA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@matrixisreal2023",
+            "authorChannelId": {
+              "value": "UC-R3YL5tPs3lWS92-1qFstw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T08:08:43Z",
+            "updatedAt": "2025-10-30T08:09:01Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "f_I_hY_mSl0SgNEFZRnMmUtk2Wo",
+      "id": "Ugy9fv-1LVV2fqptbKx4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "hodCecB5NMCP8pcR0R8gjLNXNRs",
+          "id": "Ugy9fv-1LVV2fqptbKx4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Its over. Renegotiate.",
+            "textOriginal": "Its over. Renegotiate.",
+            "authorDisplayName": "@kunasekaranranoo1793",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kpu89zNe43-yHDz_X-RPCLTjWVyNv8791EAAbPSOk=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@kunasekaranranoo1793",
+            "authorChannelId": {
+              "value": "UCDQl-F56lDl0wuY2SN1MYJA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T05:19:49Z",
+            "updatedAt": "2025-10-30T05:19:49Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "JoQMV-wqK8-7gdqNHNZsX5LdQyk",
+      "id": "UgxZwP1NsXG9_5s_pSZ4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "pwW74blxhYBOxhkcV0ltzgirvBQ",
+          "id": "UgxZwP1NsXG9_5s_pSZ4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Xi Jinping's last exchange to Trump before Trump walked away....... Sorry.... *No Deal* .",
+            "textOriginal": "Xi Jinping's last exchange to Trump before Trump walked away....... Sorry.... *No Deal* .",
+            "authorDisplayName": "@Mark-Bradley-Jensen",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/DSlD9jNeUO59ef2An0SdHnXpMaZsX-6QCV299dolDv_qC-rGmuEaE1TWTJDLvT-QWamOMCHi=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Mark-Bradley-Jensen",
+            "authorChannelId": {
+              "value": "UCc248sb3xDD5UVv6YJP3EAQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T08:04:29Z",
+            "updatedAt": "2025-10-30T09:25:31Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 2,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "0x79UxxPaCYcN1x0wpa7ACEoeUk",
+      "id": "Ugx-d2-cyR6-QRfbLn14AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "lNdnT-hOmr96TuHTkRkomSIqhEA",
+          "id": "Ugx-d2-cyR6-QRfbLn14AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Both must be together then the country will be Properly n united n Stronger Trump n Xi  business keep the world's  better Future  .🤗🤔🫡🫵👍🏻",
+            "textOriginal": "Both must be together then the country will be Properly n united n Stronger Trump n Xi  business keep the world's  better Future  .🤗🤔🫡🫵👍🏻",
+            "authorDisplayName": "@allanlim2712",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_l73CBh3ZycgcJvY9v5EDnddtJN73ny8426i1m-pSI=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@allanlim2712",
+            "authorChannelId": {
+              "value": "UC7uhxffTfHtTyRR_th0pHww"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T07:01:17Z",
+            "updatedAt": "2025-10-30T07:01:17Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "7HLAm8YmjGBBpCTsDOkBkMy-o00",
+      "id": "UgwRYAXaajscPKLWpWB4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "O7vFUU_kebrCvo_YXMtYlQyY3K4",
+          "id": "UgwRYAXaajscPKLWpWB4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Two greatest leaders🎉🎉🎉🎉",
+            "textOriginal": "Two greatest leaders🎉🎉🎉🎉",
+            "authorDisplayName": "@michellechuah37",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_khnIcXQU1UgSznLagR1Yb34wc7kogLXSO4heaI3V8=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@michellechuah37",
+            "authorChannelId": {
+              "value": "UCGaAHai7FOOb_Vcbm4HgKNQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T06:29:40Z",
+            "updatedAt": "2025-10-30T06:29:40Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "zhjvm6nuwx6_6gdTv-Mc5J9-x_g",
+      "id": "UgwSgKvUe9WfGizPP_Z4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "I8pWLudrrvYWS3gmg1_whYYo5bk",
+          "id": "UgwSgKvUe9WfGizPP_Z4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "No lo soporto",
+            "textOriginal": "No lo soporto",
+            "authorDisplayName": "@anamaria-df3pn",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kc9aWsb57NsQOQsgMj521meJnoJB030T3I0FR6XJXE21E=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@anamaria-df3pn",
+            "authorChannelId": {
+              "value": "UCMDqI2AnUWYZRoll6BZLbYg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2026-11-21T02:56:47Z",
+            "updatedAt": "2026-11-21T02:56:47Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "wsBRoqaOOQnl6qmE97dbujHd5KA",
+      "id": "UgxwxcSZrIVZBZnxAQl4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "HL47eDeyArgRYHnmtQIvyxhD1to",
+          "id": "UgxwxcSZrIVZBZnxAQl4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Wonderful \n.two greatest world leaders Mr. PRESIDENT TRUMP and Mr. PRESIDENT XI..",
+            "textOriginal": "Wonderful \n.two greatest world leaders Mr. PRESIDENT TRUMP and Mr. PRESIDENT XI..",
+            "authorDisplayName": "@BluePepper2303",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/Ig7kCnfjbjCCfbOj6G7_4oi4IuHnhO7ktK5m-LTFxpFOcWuIETwtijpH9ID81bSfiDUHYrTlsg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@BluePepper2303",
+            "authorChannelId": {
+              "value": "UCIe1RqlVXm9c3syF9lWbcqQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-11-03T05:57:13Z",
+            "updatedAt": "2025-11-03T05:57:13Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "A9D0A4wA_T6Ycrgyw1Te_HZLQy8",
+      "id": "UgzfDT6ws-OAgp6eJXV4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "HQT0iwFbB-dtsuUZZF8DDIBjUz8",
+          "id": "UgzfDT6ws-OAgp6eJXV4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "💪💪💪💪💪 Respect  China !",
+            "textOriginal": "💪💪💪💪💪 Respect  China !",
+            "authorDisplayName": "@FallSidi007",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nT9EgttIveWpe0wP5UIHdf0H5n9S8XcHRX_H9TX-peiQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@FallSidi007",
+            "authorChannelId": {
+              "value": "UCfhATZGraY3Cb99igzRO7QA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T23:16:37Z",
+            "updatedAt": "2025-10-30T23:16:37Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "6G9SKq4CeloXtZe-JCp5n5YwwQ0",
+      "id": "Ugwu24zsgrYl8d6UEhh4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "HT0b-ai0ujBwCtqNmi3VEb9WmZM",
+          "id": "Ugwu24zsgrYl8d6UEhh4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "U.S. President Trump does not speak any Putonghua and PRCHINA President Xi Jinping speaks no English .. the two men are recorded speaking to each other without any interpreter present and observed nodding heads, with even Trump whispering into Xi's ear .. As CNA is a Singapore Channel, and having worked in Singapore, opine, most appropriate description of the scene captured/recorded as :\"\"Wayang-Wayang\"\".",
+            "textOriginal": "U.S. President Trump does not speak any Putonghua and PRCHINA President Xi Jinping speaks no English .. the two men are recorded speaking to each other without any interpreter present and observed nodding heads, with even Trump whispering into Xi's ear .. As CNA is a Singapore Channel, and having worked in Singapore, opine, most appropriate description of the scene captured/recorded as :\"\"Wayang-Wayang\"\".",
+            "authorDisplayName": "@Fr.VeniceLAI",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/qkNc8U_D1TCTN4MA1E5DfyYs2FfLh11UGhckrXbU3KhJyp9U9lWShmedG-9_NZ7_lBV0x55rVM0=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Fr.VeniceLAI",
+            "authorChannelId": {
+              "value": "UCSJ6AbjgUZSa7E_lkC5R9Rg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 7,
+            "publishedAt": "2025-10-30T05:45:12Z",
+            "updatedAt": "2025-10-30T05:45:12Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 19,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "XqlnraioiZ8bybgxNM9NjCaSJtA",
+      "id": "Ugx1wnX0e-8gKt4ZeJt4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "yy9h2MONfZeQD1Zou93cewZvP8U",
+          "id": "Ugx1wnX0e-8gKt4ZeJt4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Xi not comfortable..",
+            "textOriginal": "Xi not comfortable..",
+            "authorDisplayName": "@widodo7403",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mPZBol5Wp0mENDo9vGTx1HJKT2HimsxQFbFkXyONg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@widodo7403",
+            "authorChannelId": {
+              "value": "UCcf4IUt5SMt2QIMooUtxYBA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T05:47:21Z",
+            "updatedAt": "2025-10-30T05:47:21Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "yjQXdy7oUJx9_C-PcFWVXps_IWo",
+      "id": "UgxUeK7mWp4SyXva3Ft4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "jgrmwkGNAUKUF7v0BTpfOuKo5t4",
+          "id": "UgxUeK7mWp4SyXva3Ft4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "No pomp, artificial props or pageantary....",
+            "textOriginal": "No pomp, artificial props or pageantary....",
+            "authorDisplayName": "@siewkonsum7291",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mBno6NUXvr8ZjUjKhUv88cNuAnPIodYX578euLwYM=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@siewkonsum7291",
+            "authorChannelId": {
+              "value": "UCAjQh21aIwumD5Mgej1kYkQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T05:44:21Z",
+            "updatedAt": "2025-10-30T05:44:21Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "dqgD9sNLTupwblJxd48iOU89Lb8",
+      "id": "UgzERftUAOrHkm3Cc814AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "O1dyv_UEXh4DSwic8PXGqA4aZgQ",
+          "id": "UgzERftUAOrHkm3Cc814AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "🇨🇳🇨🇳🇨🇳🇨🇳🇨🇳🇨🇳🇨🇳",
+            "textOriginal": "🇨🇳🇨🇳🇨🇳🇨🇳🇨🇳🇨🇳🇨🇳",
+            "authorDisplayName": "@楚添阔",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mHEKR5Vj9laEhptFm4GIDuidT6v4G259GxiSxuF2g=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@%E6%A5%9A%E6%B7%BB%E9%98%94",
+            "authorChannelId": {
+              "value": "UCE5kV1lcHzr1rFqmIIXG7aw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T23:28:45Z",
+            "updatedAt": "2025-10-30T23:28:45Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "SswHzEuMQjdAqBaIc48KsZMGs7M",
+      "id": "Ugyw_YMhD8Cvz_m4tnR4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "MQAqGnc5oM1BRDKQoX1nDhCYXbo",
+          "id": "Ugyw_YMhD8Cvz_m4tnR4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump:\"Hey!Art of the deal Xi!! See? I hold all the cards!\"\nXi:\"...Your cards that say Made In China?\"  🤣from🇦🇺",
+            "textOriginal": "Trump:\"Hey!Art of the deal Xi!! See? I hold all the cards!\"\nXi:\"...Your cards that say Made In China?\"  🤣from🇦🇺",
+            "authorDisplayName": "@cherylmccloud8709",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kzkDRdP1jPzFLcKvDtzYA9dLHbN0vxUSmQDHwibiIDwB4=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@cherylmccloud8709",
+            "authorChannelId": {
+              "value": "UCMD0WmEkKFG6LoAT4YHgLFw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 8,
+            "publishedAt": "2025-10-30T05:25:34Z",
+            "updatedAt": "2025-10-30T06:17:33Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "KEqwkonbe8g2GGt5mTL3Yv6Vp-g",
+      "id": "UgxD-a9doEE9FWeGepN4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "VxnNgeSt-WWbVttsfg7lc0jN9zY",
+          "id": "UgxD-a9doEE9FWeGepN4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "川普：请总书记放心，保证完成任务！",
+            "textOriginal": "川普：请总书记放心，保证完成任务！",
+            "authorDisplayName": "@swensteven2466",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nqQnzumyPy_BZTTtlKDfYSrjRdxVGBe3vH4QBdwSeZTDCnul6MuzquL5YdDa3IsXpbbQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@swensteven2466",
+            "authorChannelId": {
+              "value": "UCwtWcAZ_vWqcYDhJh4zJi5A"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-31T11:18:42Z",
+            "updatedAt": "2025-10-31T11:18:42Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "YIQUD4d7DjPCikxi-GvWfMaBoAo",
+      "id": "UgyDRIiiGinQmYjTe2x4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "81Y7EqqGwEXXK0TbkSf3Y8X2HFo",
+          "id": "UgyDRIiiGinQmYjTe2x4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "川普說的..他悪習裝模作樣示意，其實他根本有聽沒有懂。😮😅",
+            "textOriginal": "川普說的..他悪習裝模作樣示意，其實他根本有聽沒有懂。😮😅",
+            "authorDisplayName": "@光勝陳",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nJcEDcr38Q0KjSJL5pfRfVjF7ZgvVghIfq2LfLG8ZgL_PJsmY=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@%E5%85%89%E5%8B%9D%E9%99%B3",
+            "authorChannelId": {
+              "value": "UCpk0rW43Yj1mnKosQDxqpHA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-11-30T11:39:18Z",
+            "updatedAt": "2025-11-30T11:39:18Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "Z-6J8EWMGgBXcGsdpsXDgs87FuU",
+      "id": "UgxrroWC0JAeFYe7ydl4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "8dVLhqExUdsSQzEL85-8oo5GA-g",
+          "id": "UgxrroWC0JAeFYe7ydl4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Nhìn mũi của tập thấy ngộ ngộ.",
+            "textOriginal": "Nhìn mũi của tập thấy ngộ ngộ.",
+            "authorDisplayName": "@Noquan60",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/8S6TpLzP28IcOOVAL6OVa1ix4p15Z8moMXFQrIOCS3gU3UylvDsgeWlMxakeSDBG6ylijOyLoQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Noquan60",
+            "authorChannelId": {
+              "value": "UC3yxKC7MKZkmmbJvMgmrZNQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T13:23:17Z",
+            "updatedAt": "2025-10-30T13:23:17Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "0B1QYeHCwe1dJy-IAZe04BSPr0A",
+      "id": "Ugz2QoCQywgar8MgDvl4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "NNyhsuNN9m7UtXBmoLE_MrZSls8",
+          "id": "Ugz2QoCQywgar8MgDvl4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "به ترامپ نگاه کنید چقدر در مقابل رهبر چین رفتارش فرق میکنه بسیار محتاط ومواظب چی میگه حالا مقیاس کنید در برخورد با رهبرا ن اروپا و عربها",
+            "textOriginal": "به ترامپ نگاه کنید چقدر در مقابل رهبر چین رفتارش فرق میکنه بسیار محتاط ومواظب چی میگه حالا مقیاس کنید در برخورد با رهبرا ن اروپا و عربها",
+            "authorDisplayName": "@Dbsgwsf",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_n_xxfm6_vrG59vky8ooeH4fonyvrqX2dZdAb5YEHnDWQkB1u_El5vKApzpBqDSIL5sLw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Dbsgwsf",
+            "authorChannelId": {
+              "value": "UCDP00OWtjHVnI6bsSBrnHUw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-11-01T20:33:59Z",
+            "updatedAt": "2025-11-01T20:33:59Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "BYCDjjYf6awT0qHVi9Wsl4Jx0gA",
+      "id": "Ugw3aCt27Z5uvK1icl54AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "_61qaXdVCBXq1jqT_9fM8wsPAek",
+          "id": "Ugw3aCt27Z5uvK1icl54AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump whispered to Xi Jinping, “Buy Bitcoin now....”",
+            "textOriginal": "Trump whispered to Xi Jinping, “Buy Bitcoin now....”",
+            "authorDisplayName": "@phinos8282",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_migRNoHMjLAlgB8BblXBarrOMLXC1_KswE4mEaD6XFUZs=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@phinos8282",
+            "authorChannelId": {
+              "value": "UCzFvvQ03vDtyWWgGIUeOFUA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 17,
+            "publishedAt": "2025-10-30T08:46:51Z",
+            "updatedAt": "2025-10-30T08:46:51Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 5,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "ydxfJE_-hzV-TqVvo-h1Qz5LVeo",
+      "id": "UgzLPuVbixJYq2TaPCN4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "qxkBGiilchQMOsULsieIVO5NZ-Y",
+          "id": "UgzLPuVbixJYq2TaPCN4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "2 Gemini😂",
+            "textOriginal": "2 Gemini😂",
+            "authorDisplayName": "@rianjoseph_29",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/23BlS85BBIn2nX-s55xV3SbURCFJbko4kGg6JtZfrKhTX97SFAd-e9Ozk3PwiJR0bA6lMSAmAw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@rianjoseph_29",
+            "authorChannelId": {
+              "value": "UCaKNm7bD55zcTzxrHDlYtkQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T11:54:45Z",
+            "updatedAt": "2025-10-30T11:54:45Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "mLfDKeYqg0rEOcU9oGUJyq64V80",
+      "id": "UgzZgr02QzGc3NrFg194AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "N4P3dm6Lgwvv5kP2-W-4lW8KCEQ",
+          "id": "UgzZgr02QzGc3NrFg194AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "He’s such a small man",
+            "textOriginal": "He’s such a small man",
+            "authorDisplayName": "@marcis2cents",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/jPr8ti453qVW3NVANxVC1j6SzMQENQ1Fs1QHMMtxkEWtjhOfiBmLRaoGqnmjwUNNGqgG9Ap2Sfk=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@marcis2cents",
+            "authorChannelId": {
+              "value": "UC7Mji58bdEwIFrtiRSKKpWg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T05:27:31Z",
+            "updatedAt": "2025-10-30T05:27:31Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "ZvOtiJnUa00HUwmDCm2FFoHmga0",
+      "id": "UgzDC5NlQQjttylUFpB4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "pCU00n2UQHDgeJFsE9DGjcv6Y1Y",
+          "id": "UgzDC5NlQQjttylUFpB4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "I SUPPORT MR.TRUMP AMERICAS PRESIDENT AND ALL HIS ADMINISTRATION THANKS \n🇺🇲 💯 🇺🇸 \nGOD BLESS AMERICA \n🇺🇸 🙏 🇺🇲",
+            "textOriginal": "I SUPPORT MR.TRUMP AMERICAS PRESIDENT AND ALL HIS ADMINISTRATION THANKS \n🇺🇲 💯 🇺🇸 \nGOD BLESS AMERICA \n🇺🇸 🙏 🇺🇲",
+            "authorDisplayName": "@richardrodriguez2706",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mwISRbPXLoMQx5hneB50RxrnCVf08WtjqYZ4pGysk=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@richardrodriguez2706",
+            "authorChannelId": {
+              "value": "UC5hCp0Pasp4s9V9tN4f31YQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-31T05:13:34Z",
+            "updatedAt": "2025-10-31T05:13:34Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "_4tcrPvdkQRMKU40IiLoq31iyQY",
+      "id": "UgxgRohFnH6FtUtF_MV4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "P3hoIWwOTDyoQJzuWQuIlVvRY4I",
+          "id": "UgxgRohFnH6FtUtF_MV4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "🇨🇳🇨🇳💪",
+            "textOriginal": "🇨🇳🇨🇳💪",
+            "authorDisplayName": "@Bongsachdom",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/FDSt6Mk3qFxU1imL2Bwaa7TjnTetrVjA2cBmUa75_j5sBbPqSscDQYQsN6SONCap98F1sCS3JQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Bongsachdom",
+            "authorChannelId": {
+              "value": "UCqG1yLhuKlnhlOqZoax_RRw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2026-02-26T18:07:44Z",
+            "updatedAt": "2026-02-26T18:07:44Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "fFq77V-A_ho89DQ2kQPtlaKz_Ms",
+      "id": "UgwngPLTSnhg2WsqDfZ4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "zoxmWc7qql3lskEI4StSXI2jQZ8",
+          "id": "UgwngPLTSnhg2WsqDfZ4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "所以是特朗普总统的中文很不错，还是习近平总书记的英语很好？😮",
+            "textOriginal": "所以是特朗普总统的中文很不错，还是习近平总书记的英语很好？😮",
+            "authorDisplayName": "@xiliang2214",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mL5ncqgkyS9gZ6giXLV-7t8y8cRZOLodjq3k5PysZozg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@xiliang2214",
+            "authorChannelId": {
+              "value": "UCfHUadlmhCJJRjf-XkLCrPg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T06:35:31Z",
+            "updatedAt": "2025-10-30T06:35:31Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 2,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "s6Eb_2dFVNiKAjuS6IkCwC1Skj4",
+      "id": "UgzsrQgIGaTzgp06ssV4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "EcI5j5gfI-D6B91-2EV3YU39YGA",
+          "id": "UgzsrQgIGaTzgp06ssV4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump's leadership is 👍 👍.",
+            "textOriginal": "Trump's leadership is 👍 👍.",
+            "authorDisplayName": "@adeleneng4970",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nzf_38osY0eh7aPQbfKu6wRof-DTAs7pSaNm9ZMqGPUJFfWyS5SFzzSHFBOz2qGsV8gw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@adeleneng4970",
+            "authorChannelId": {
+              "value": "UCrPj3y8euBkM7bv94zVZ4RQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T11:08:10Z",
+            "updatedAt": "2025-10-30T11:08:10Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "SdENw2l3LzITYvSmqzbfulhtlc0",
+      "id": "UgyxDBYPNuRZhbbFm0N4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "hPFSKEIkYNNF_lJLRb7RdVC9JFA",
+          "id": "UgyxDBYPNuRZhbbFm0N4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Jupiter and Saturn",
+            "textOriginal": "Jupiter and Saturn",
+            "authorDisplayName": "@meghanvasant",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/I5FMzIdC2IZiN-T3YD90T87-jD6ttnHBn7QmolNecRU1WwGhNOGFgT9_xM3hh1SlwbAVR9c9og=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@meghanvasant",
+            "authorChannelId": {
+              "value": "UCwunI0N1vjXsNi2XsdlQkXQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T05:50:53Z",
+            "updatedAt": "2025-10-30T05:50:53Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "7rIUvq0MDYEg0K_TrwpkQ4DLPp0",
+      "id": "UgxipxkVq5ZuS0xdBPl4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "9xgyho5wtULukdXJa07yTQnBQZE",
+          "id": "UgxipxkVq5ZuS0xdBPl4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Why is Trump harasing Xi? 😂😂😂",
+            "textOriginal": "Why is Trump harasing Xi? 😂😂😂",
+            "authorDisplayName": "@Maldonado93",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_loarI9cC0bgeXggsGjZm3460SKNpYd2tKbBFTPasLpa9m2VxD7XOPyyxiaGLm6MxSzWg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Maldonado93",
+            "authorChannelId": {
+              "value": "UC0A19Hvj4EqL47sObwZ5YLg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T11:48:43Z",
+            "updatedAt": "2025-10-30T11:48:43Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "YenRPNM4_hoRnwzHpfT1ZyU7aXA",
+      "id": "Ugw_teRNZQZ5QGEyn7R4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "Ji8JQApZEur_zxX4dNIrD3gI0HQ",
+          "id": "Ugw_teRNZQZ5QGEyn7R4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "预计这次会面会影响世界很多年",
+            "textOriginal": "预计这次会面会影响世界很多年",
+            "authorDisplayName": "@kingswordsc",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mFg8xIdNIC6osX4QVuoSsfmBsgkYC2d2R_FmB1YCI=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@kingswordsc",
+            "authorChannelId": {
+              "value": "UCgiMvZiTo9WPblIodipDBdQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 8,
+            "publishedAt": "2025-10-30T05:18:08Z",
+            "updatedAt": "2025-10-30T05:18:08Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "fr4TLx0V7CyTuaXO9bcRid6XsOY",
+      "id": "Ugz1jWwqMiabs0KiljR4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "J9jkRDSkExyG6gIcgO9CswT97wg",
+          "id": "Ugz1jWwqMiabs0KiljR4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump screw it up again",
+            "textOriginal": "Trump screw it up again",
+            "authorDisplayName": "@fatihtugral7582",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_n3tiQgOBVJhPm-f4fBQGMkfzIbJ3LggBzgCWIQ6wBxn0U=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@fatihtugral7582",
+            "authorChannelId": {
+              "value": "UClGBhzokzNGnZSFkY2SSGaQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2026-05-16T01:42:28Z",
+            "updatedAt": "2026-05-16T01:42:28Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "nYkCtoG0a2Dn1Sie-Duv6deoGcM",
+      "id": "UgyY7T6d95OFw6XEL1N4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "asj7NDpyQtWchuth_iK_CIpzpdo",
+          "id": "UgyY7T6d95OFw6XEL1N4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "特朗普今天带上了红领巾",
+            "textOriginal": "特朗普今天带上了红领巾",
+            "authorDisplayName": "@梨子不好吃",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kLAR5qJgus986wbH2t2jW7TcqQVb1QlPYg0AY4hNKx24nX5Ac=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@%E6%A2%A8%E5%AD%90%E4%B8%8D%E5%A5%BD%E5%90%83",
+            "authorChannelId": {
+              "value": "UCIbzBAUP1Vn1OFM30OGuayA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T12:44:33Z",
+            "updatedAt": "2025-10-30T12:44:33Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "hN5mlTAKQs--s0fPvIhy6fzwjx0",
+      "id": "UgyqNvVN24VIaNy3jAZ4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "OhHVHdQ4tWXpobb3qopnbpJvNvY",
+          "id": "UgyqNvVN24VIaNy3jAZ4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump respects all leaders!!!",
+            "textOriginal": "Trump respects all leaders!!!",
+            "authorDisplayName": "@AlwaysAMarine-r4p",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kSGfJDEc-ehaGCvwnyuNBr8kfhML-Yew76Nj8hUUSrrke4-fZIU5cLYjQMy1xZcxRHzA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@AlwaysAMarine-r4p",
+            "authorChannelId": {
+              "value": "UCq-s1tNjwGyvQJ96EjzgdXA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 20,
+            "publishedAt": "2025-10-30T05:32:19Z",
+            "updatedAt": "2025-10-30T05:32:19Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 5,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "tAvBc-GPG1mjlJaZgw4fT7nl0GE",
+      "id": "Ugx0K3EKyevv2tqlYR94AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "XZEXVTWSNPnA1yU6YP7Hnw3VNUk",
+          "id": "Ugx0K3EKyevv2tqlYR94AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Some how all the Chinese loved Trump more than other US presidents",
+            "textOriginal": "Some how all the Chinese loved Trump more than other US presidents",
+            "authorDisplayName": "@clovertechdev4243",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_ljw2yoCJRuc-y5CDJx3Wed55sPIB3k6DBrlsRErBq1lT8=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@clovertechdev4243",
+            "authorChannelId": {
+              "value": "UCXv0dhxnZX4lBtADRTyzu4w"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T05:46:28Z",
+            "updatedAt": "2025-10-30T05:46:28Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 2,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "9upYzXVOiDT863_hC74nJ6l4e_4",
+      "id": "UgxzsirJg3aByXl-3fF4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "h13kbcirBFReyafYrM23Mgra02g",
+          "id": "UgxzsirJg3aByXl-3fF4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump rocks !",
+            "textOriginal": "Trump rocks !",
+            "authorDisplayName": "@flyboy7739",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kl-EK1jpm8wGoqlKpZTqXvm9RJdTttsi-4D5-ooE5AWNI=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@flyboy7739",
+            "authorChannelId": {
+              "value": "UCiZvxMGKJ1i88z7A9aUq6NA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T06:07:22Z",
+            "updatedAt": "2025-10-30T06:07:22Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "_XDuvtKuqDS-OQtZJD21F6FVDNk",
+      "id": "Ugy5jVRjdEMvAe_6ONN4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "wkG52RosBLbMRUZO2lCPQl1e4as",
+          "id": "Ugy5jVRjdEMvAe_6ONN4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "I hope Trump did not sell out the Philippines to Xi",
+            "textOriginal": "I hope Trump did not sell out the Philippines to Xi",
+            "authorDisplayName": "@ronaldbaron9790",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_lyiFu1-ho0eOTmKajUEoNsPlytxoDV-IBYyoMT7JG9Y0s=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@ronaldbaron9790",
+            "authorChannelId": {
+              "value": "UCndVFym0iLcDb3qPL7xs27w"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T14:46:12Z",
+            "updatedAt": "2025-10-30T14:46:12Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "0gWnaNtui9EF_Z5Ai-evFBnQrRE",
+      "id": "UgzBGYwWmpMCraQ-uKp4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "C0Zbw5KBBGtvSPHj_-QcnSU_ncA",
+          "id": "UgzBGYwWmpMCraQ-uKp4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "TRUMP 總統先生非常有風頭✊💪👍💯🌻🗽🇺🇲🌎♥️",
+            "textOriginal": "TRUMP 總統先生非常有風頭✊💪👍💯🌻🗽🇺🇲🌎♥️",
+            "authorDisplayName": "@YuksinChua-vg5bv",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_khI__jSWMpIF7Bjx96atY8DYlol3aQvV8w-iX5FFYEB7vRhG2u36tx40rADKGEQHqJEA=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@YuksinChua-vg5bv",
+            "authorChannelId": {
+              "value": "UCVRadRa9cZoaBwY1-z2oQpw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 9,
+            "publishedAt": "2025-10-30T05:17:54Z",
+            "updatedAt": "2025-10-30T05:17:54Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "KzIptFZdki3vVvXhHtG1ak1axCI",
+      "id": "Ugxch2cxLTiZjeHj7aF4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "3rnp85SQwZIh100bg01RFrpGutE",
+          "id": "Ugxch2cxLTiZjeHj7aF4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "2 most powerful man on earth.",
+            "textOriginal": "2 most powerful man on earth.",
+            "authorDisplayName": "@starmartini8972",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/7RS3othJdlh6Kf_dwynxbRja3MBr2QvC4Yo-8MU5l3iyMiwJcn61LHi0ez-RHykJk5zyfKSRkw=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@starmartini8972",
+            "authorChannelId": {
+              "value": "UCH5XzVIlcSJsDWWZLS25-NQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 13,
+            "publishedAt": "2025-10-30T05:19:05Z",
+            "updatedAt": "2025-10-30T05:19:05Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 4,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "ngoBLN5mXpwlHbJUODBGt1BfCvw",
+      "id": "UgxY7mcx-En2HwxUgmJ4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "eFZl8IIOXtAMh0sSeqTGV8wel5g",
+          "id": "UgxY7mcx-En2HwxUgmJ4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "THANK YOU to our President Mr Trump for your hard work!!!🇺🇸🇺🇸🇺🇸🫡🫡🫡\n\n🇺🇸🇨🇳✅✅PEACE AND PROSPEROUS🕊️🕊️ \n\nI can’t imagine Kamala or Biden will be able to handle this😵\u200d💫🫠\nPeople will continue hate with all their fogy mind and to feed their own agenda. Most are DemocRAT, but they have forgotten that almost 4 years this country has been living on Autopilot like no leader under Biden!!!\nMadness☝️😅",
+            "textOriginal": "THANK YOU to our President Mr Trump for your hard work!!!🇺🇸🇺🇸🇺🇸🫡🫡🫡\n\n🇺🇸🇨🇳✅✅PEACE AND PROSPEROUS🕊️🕊️ \n\nI can’t imagine Kamala or Biden will be able to handle this😵\u200d💫🫠\nPeople will continue hate with all their fogy mind and to feed their own agenda. Most are DemocRAT, but they have forgotten that almost 4 years this country has been living on Autopilot like no leader under Biden!!!\nMadness☝️😅",
+            "authorDisplayName": "@CR-sj6px",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_ntC2o_xtjdBrrKts7_vqPuyimW13klb6T2CMWR-3Dks_47WmdkFaBd6-y9U-JzWfGWc9g=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@CR-sj6px",
+            "authorChannelId": {
+              "value": "UCZIjT3DjqgSob7Vi951QriQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T12:42:56Z",
+            "updatedAt": "2025-10-30T12:43:13Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "9lua69EptuUDb4uQh2WX6t3um6o",
+      "id": "Ugx_SL-GxqBRxgCIIvZ4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "dQ6ofHWMRftUfKlb3XCgpleEkWI",
+          "id": "Ugx_SL-GxqBRxgCIIvZ4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "😎 Trump is the best President in USA history 🎉🎉🎉🎉",
+            "textOriginal": "😎 Trump is the best President in USA history 🎉🎉🎉🎉",
+            "authorDisplayName": "@SheilaHaws",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nuNlfceTDiBSTQUhxQ56YDJFbBu1DjRfTpJMFP6ck9D0x3tsglom8eMUA2blBLpRVU8w=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@SheilaHaws",
+            "authorChannelId": {
+              "value": "UCgj0Qdt2e2Ehlg09Z8XXRiA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T08:41:39Z",
+            "updatedAt": "2025-10-30T08:41:39Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "K1YvAwWBw4IEt_yyX6yqPvMAD7s",
+      "id": "Ugx5wC0l9NI3-5D7G2J4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "3x4fUpI6RkttB3GxpO9eTVV3TYQ",
+          "id": "Ugx5wC0l9NI3-5D7G2J4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "😂 looks like happy endings... LoL 😆😆😆",
+            "textOriginal": "😂 looks like happy endings... LoL 😆😆😆",
+            "authorDisplayName": "@Lycan39",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/oZsQVCe0rUNDCJ0r25avFYtpbXShaLJpVqMnfNneSUUhroJF_CVwisZvk4vXiVI-NDWdNyiBut0=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@Lycan39",
+            "authorChannelId": {
+              "value": "UCtTsbcAOmToaqMi5x8fW6jQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T04:45:43Z",
+            "updatedAt": "2025-10-30T04:45:43Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "1bM_ajT6_Z4SD0S99fpoVhCKABk",
+      "id": "UgyQH47pvbmo52PXnlB4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "rNZKNaI33mnNiu1BiNNab_EL38g",
+          "id": "UgyQH47pvbmo52PXnlB4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "中共应感恩美國几十年投资，優惠，援助中國。",
+            "textOriginal": "中共应感恩美國几十年投资，優惠，援助中國。",
+            "authorDisplayName": "@christinechew773",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_mDKKNtgCLNMjtf4lbi-KjrChX2d3ZaQoL7IC-KvNs=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@christinechew773",
+            "authorChannelId": {
+              "value": "UCWeuglc3wZy1oyV7AoxF_jA"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T06:58:21Z",
+            "updatedAt": "2025-10-30T06:58:21Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "TKCQXkY65rBYpXmENakKxwL1JCc",
+      "id": "Ugx34EQgURcaIe-4n2p4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "Eyvzsjql3Kb0292O6-Unae2_kZI",
+          "id": "Ugx34EQgURcaIe-4n2p4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "All this talk and meeting are truly meaningless and wasting tax payer money \n\nAnd result are nothing",
+            "textOriginal": "All this talk and meeting are truly meaningless and wasting tax payer money \n\nAnd result are nothing",
+            "authorDisplayName": "@arvobrendon4267",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_kXusT6PtVf66Vi_L62nvYvJEpxN_Pc9LGtXGY8wqI=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@arvobrendon4267",
+            "authorChannelId": {
+              "value": "UC-B6u08MIWu0oYdFI-6pWUw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2025-10-30T05:59:15Z",
+            "updatedAt": "2025-10-30T05:59:15Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "vJt9ZMh6-aLanq5RjrNrPxA6e0o",
+      "id": "Ugz3H-OfAAJ1DMTTT6x4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "GTIb4VqVA5JifIGxr0t5_Xk1O1I",
+          "id": "Ugz3H-OfAAJ1DMTTT6x4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Both fat ✅\nBoth Corrupt ✅\nBoth want to be Dictators ✅\nBoth over 70 ✅",
+            "textOriginal": "Both fat ✅\nBoth Corrupt ✅\nBoth want to be Dictators ✅\nBoth over 70 ✅",
+            "authorDisplayName": "@mateosalazarny",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/-9oaLwhcFYpVzCNivKgTjzNo5nYBtxJCOcbx3c0OA15vJD9XjWNtTpvuQYZU3fDSOmLS8ZGuGg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@mateosalazarny",
+            "authorChannelId": {
+              "value": "UCaAII8sBEUTkSVNLgm5Rdgw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-12-25T09:16:11Z",
+            "updatedAt": "2025-12-25T09:16:11Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "vxN-A9IuNpxERrZcNz5ZrH5bF7k",
+      "id": "Ugx5yig8rk6Mw4Hkn1l4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "Sy6MsTwC2sIIASmbXj2t9tOanMQ",
+          "id": "Ugx5yig8rk6Mw4Hkn1l4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Xi is right the worldis big enough for us all to progress and respect eachother",
+            "textOriginal": "Xi is right the worldis big enough for us all to progress and respect eachother",
+            "authorDisplayName": "@ruthjilani4760",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_khFl2Zpx6dWm6Gt0QaeSendpcQ9xfQizxE-Dmgc2U=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@ruthjilani4760",
+            "authorChannelId": {
+              "value": "UCZJKIy2GUcyshxMzoZCAlag"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T05:43:15Z",
+            "updatedAt": "2025-10-30T05:43:15Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "WtW7x7mLLzkxq1RZl4Fp-Z68T5g",
+      "id": "UgzUPlUb6doUMOxhax94AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "znd69GXPw2-tdRVPYxiUt-42RzQ",
+          "id": "UgzUPlUb6doUMOxhax94AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Xi looks clueless.  Is he real or AI made. No smile on face and he  can't talk much",
+            "textOriginal": "Xi looks clueless.  Is he real or AI made. No smile on face and he  can't talk much",
+            "authorDisplayName": "@tenzchd971",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/W_vSmX5_fan7xMXUiSl4TX2s-YZ7cTuIAYPPgz5a-l5ITynvXE6AJX__jRjxbZR8vKoYGqC6kg=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@tenzchd971",
+            "authorChannelId": {
+              "value": "UCHLeUkBSLWEn2WCXivs42Lg"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T05:30:19Z",
+            "updatedAt": "2025-10-30T05:30:19Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 2,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "IBPh_PK7OgM8IvxCgkdW1FSHlmI",
+      "id": "UgwljQLHljgxo9TEcTB4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "228k-uCpw47PQMKCBU2ILuZ_74w",
+          "id": "UgwljQLHljgxo9TEcTB4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "boxing vs kung fu",
+            "textOriginal": "boxing vs kung fu",
+            "authorDisplayName": "@asrulahmad5862",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_ntULbnkOIKQAyQgI80Vqcf2ufnQRyk5FSRbjFmcHjQog=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@asrulahmad5862",
+            "authorChannelId": {
+              "value": "UCfuIGxV_KKAJpFgYlWhmNww"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-11-03T19:34:50Z",
+            "updatedAt": "2025-11-03T19:34:50Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "xYl9-d7btlOx8qiMUhEcGijyLho",
+      "id": "UgysxLKrpfaeKDfDowR4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "c4kxAO4AtproRMC-cIL8oqHrq5c",
+          "id": "UgysxLKrpfaeKDfDowR4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Trump must stand up to Xi and China, in the case they take over Taiwan, US must defend the democracy.",
+            "textOriginal": "Trump must stand up to Xi and China, in the case they take over Taiwan, US must defend the democracy.",
+            "authorDisplayName": "@fion3943",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_lkwj8i92w6VlKy-YVI6EPoL51A-I9Mau7Mr94wDZQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@fion3943",
+            "authorChannelId": {
+              "value": "UCC98eO7pEuaAJG54qNzArIQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T06:17:49Z",
+            "updatedAt": "2025-10-30T06:17:49Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 3,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "JtB7qTBhJmtpTF51vlLebXzxLgs",
+      "id": "Ugz-D8WuhEVcpQZ5Lnx4AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "4GktOEjfaUhh1I5Hq74lmNoznq4",
+          "id": "Ugz-D8WuhEVcpQZ5Lnx4AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "Xi jinping looked nervous😂",
+            "textOriginal": "Xi jinping looked nervous😂",
+            "authorDisplayName": "@father9",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_nRm-xqfLJJWynoHGMhyHMwYUsNZJiWKxev5sYnIaf7KvGvXFXY-L9EqaMrhr3VzoI0SQ=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@father9",
+            "authorChannelId": {
+              "value": "UCnYt9VHXUbAn6DNJ3uOQxZw"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2025-10-30T12:22:31Z",
+            "updatedAt": "2025-10-30T12:22:31Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 1,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "i85PfsgzZ7FExzESan3y1-fPqY4",
+      "id": "Ugx10QBiVq_toR25pY54AaABAg",
+      "snippet": {
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "videoId": "vt6VHWp33F0",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "omGA50KkVHhM0HwB3eWQQvoTUrQ",
+          "id": "Ugx10QBiVq_toR25pY54AaABAg",
+          "snippet": {
+            "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+            "videoId": "vt6VHWp33F0",
+            "textDisplay": "THANK YOU to our President Mr Trump for your hard work!!!🇺🇸🇺🇸🇺🇸🫡🫡🫡\n🇺🇸🇨🇳✅✅PEACE AND PROSPEROUS🕊️🕊️ \n\nI can’t imagine Kamala or Biden will be able to handle this😵\u200d💫🫠\nPeople will continue hate with all their fogy mind and to feed their own agenda. Most are DemocRAT, but they have forgotten that almost 4 years this country has been living on Autopilot like no leader under Biden!!!\nMadness☝️😅",
+            "textOriginal": "THANK YOU to our President Mr Trump for your hard work!!!🇺🇸🇺🇸🇺🇸🫡🫡🫡\n🇺🇸🇨🇳✅✅PEACE AND PROSPEROUS🕊️🕊️ \n\nI can’t imagine Kamala or Biden will be able to handle this😵\u200d💫🫠\nPeople will continue hate with all their fogy mind and to feed their own agenda. Most are DemocRAT, but they have forgotten that almost 4 years this country has been living on Autopilot like no leader under Biden!!!\nMadness☝️😅",
+            "authorDisplayName": "@CR-sj6px",
+            "authorProfileImageUrl": "https://yt3.ggpht.com/ytc/AIdro_ntC2o_xtjdBrrKts7_vqPuyimW13klb6T2CMWR-3Dks_47WmdkFaBd6-y9U-JzWfGWc9g=s48-c-k-c0x00ffffff-no-rj",
+            "authorChannelUrl": "http://www.youtube.com/@CR-sj6px",
+            "authorChannelId": {
+              "value": "UCZIjT3DjqgSob7Vi951QriQ"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2025-10-30T12:43:53Z",
+            "updatedAt": "2025-10-30T12:43:53Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    }
+  ]
+}
+

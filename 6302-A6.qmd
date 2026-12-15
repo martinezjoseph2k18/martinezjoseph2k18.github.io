@@ -1,0 +1,728 @@
+---
+title: "EPPS 6302 Methods of Data Collection and Production | Fall 2026"
+subtitle: "Assignment 6 - Text Analytics w/ Quanteda: One Summit, Two Kinds of Text | October 20th, 2026"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+resources:
+  - data/a6/download_log.csv
+  - data/a6/cpd_manifest.csv
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(purrr)
+library(stringr)
+library(ggplot2)
+library(httr2)
+library(jsonlite)
+library(quanteda)
+library(quanteda.textstats)
+library(quanteda.textplots)
+library(quanteda.textmodels)
+
+# Every pull is cached here, so the page re-renders from files, not from the
+# network. The texts themselves go in folders listed in .gitignore; only the
+# log and the manifest are posted.
+data_dir      <- "data/a6"
+api_dir       <- file.path(data_dir, "api")
+cpd_dir       <- file.path(data_dir, "cpd")      # in .gitignore: CPD documents
+tweet_dir     <- file.path(data_dir, "tweets")   # in .gitignore: archived tweets
+yt_dir        <- file.path(data_dir, "youtube")  # in .gitignore: YouTube comments
+log_file      <- file.path(data_dir, "download_log.csv")
+manifest_file <- file.path(data_dir, "cpd_manifest.csv")
+for (d in c(api_dir, cpd_dir, tweet_dir, yt_dir)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+
+# Part 1: the archived summit tweets, from the course's public data repository
+summit_url  <- "https://raw.githubusercontent.com/datageneration/datamethods/master/textanalytics/summit_11162021.csv"
+summit_file <- file.path(tweet_dir, "summit_11162021.csv")
+
+# Part 2: GovInfo, same key as Assignment 5. It lives in my user .Renviron
+# (GOVINFO_API_KEY=...), never in this file.
+api_key   <- Sys.getenv("GOVINFO_API_KEY")
+key_found <- nzchar(api_key)
+if (!key_found) api_key <- "DEMO_KEY"
+base_url  <- "https://api.govinfo.gov"
+start_day <- as.Date("2021-01-20")   # Biden's inauguration
+trump_day <- as.Date("2025-01-20")   # Trump's second inauguration
+cpd_query <- 'collection:(CPD) AND "Xi Jinping" AND publishdate:range(2021-01-20,2026-12-31)'
+max_pages <- if (key_found) 20 else 1  # DEMO_KEY cannot afford the full pull
+
+# Part 2 (optional): YouTube comments on coverage of the Busan meeting.
+# Leave yt_video_ids empty to let the API search pick the top news videos.
+yt_key        <- Sys.getenv("YOUTUBE_KEY", Sys.getenv("YOUTUBE_API_KEY"))  # same key as Assignment 7
+yt_query      <- "Trump Xi meeting Busan"
+yt_video_ids  <- character(0)
+yt_n_videos   <- 3
+yt_max_pages  <- 5                   # up to 500 comments per video
+
+# Part 3 and Wordfish: the anchors that fix the direction of the scale.
+# dir = c(a, b) makes the first address score lower than the second.
+wf_dir_docs <- c("1965-Johnson", "1981-Reagan")
+
+party_cols <- c(Democratic = "#2166ac", Republican = "#b2182b")
+admin_cols <- c(Biden = "#2166ac", Trump = "#b2182b")
+
+`%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
+
+# ---- Network helpers -------------------------------------------------------
+
+# One GovInfo request. Time out after a minute and retry 429/503 a few times,
+# but give up rather than wait out a long rate-limit window.
+gov_request <- function(path_or_url) {
+  url <- if (startsWith(path_or_url, "http")) path_or_url else paste0(base_url, path_or_url)
+  request(url) |>
+    req_url_query(api_key = api_key) |>
+    req_user_agent("EPPS 6302 class assignment (httr2)") |>
+    req_timeout(60) |>
+    req_retry(max_tries = 3, max_seconds = 60)
+}
+
+# Perform a request once and cache the JSON body, with the key scrubbed out.
+api_cached <- function(name, req) {
+  path <- file.path(api_dir, paste0(name, ".json"))
+  if (!file.exists(path)) {
+    if (is.null(req)) return(NULL)
+    resp <- tryCatch(req_perform(req),
+                     error = function(e) { message(name, ": ", conditionMessage(e)); NULL })
+    if (is.null(resp)) return(NULL)
+    txt <- gsub(api_key, "REDACTED", resp_body_string(resp), fixed = TRUE)
+    if (nzchar(yt_key)) txt <- gsub(yt_key, "REDACTED", txt, fixed = TRUE)
+    writeLines(txt, path, useBytes = TRUE)
+    Sys.sleep(0.5)
+  }
+  out <- fromJSON(path, simplifyVector = FALSE)
+  attr(out, "pulled_at") <- file.mtime(path)
+  out
+}
+
+gov_search <- function(name, query, offset_mark = "*", page_size = 100) {
+  body <- list(query = query, pageSize = page_size, offsetMark = offset_mark,
+               sorts = list(list(field = "publishdate", sortOrder = "ASC")))
+  api_cached(name, gov_request("/search") |> req_body_json(body))
+}
+
+results_tbl <- function(res) {
+  if (is.null(res) || length(res$results) == 0) return(NULL)
+  map_dfr(res$results, function(x) tibble(
+    packageId  = x$packageId,
+    title      = x$title %||% NA_character_,
+    dateIssued = as.Date(x$dateIssued %||% NA),
+    txtLink    = x$download$txtLink %||% NA_character_))
+}
+
+# Download one file, with a log row per real download. Files already on disk
+# are skipped, so the log records what was actually fetched and when.
+download_one <- function(id, url, dest, source = "GovInfo CPD", req = gov_request(url)) {
+  if (file.exists(dest) || is.na(url)) return(invisible(NULL))
+  t0   <- Sys.time()
+  resp <- tryCatch(req |> req_error(is_error = \(r) FALSE) |> req_perform(path = dest),
+                   error = function(e) e)
+  failed <- inherits(resp, "error")
+  status <- if (failed) NA_integer_ else resp_status(resp)
+  ok     <- !failed && status == 200
+  if (!ok && file.exists(dest)) file.remove(dest)
+  row <- tibble(downloaded_at = format(t0, "%Y-%m-%d %H:%M:%S %Z"), source = source,
+                id = id, url = url, file = dest, http_status = status,
+                bytes = if (ok) file.size(dest) else 0,
+                seconds = round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1),
+                result = if (ok) "ok" else if (failed) conditionMessage(resp) else paste("HTTP", status))
+  write_csv(row, log_file, append = file.exists(log_file))
+  Sys.sleep(1)
+  invisible(row)
+}
+
+# ---- Text helpers ----------------------------------------------------------
+
+unescape_html <- function(x) {
+  x <- gsub("&lt;", "<", gsub("&gt;", ">", x, fixed = TRUE), fixed = TRUE)
+  x <- gsub("&quot;", "\"", gsub("&#39;", "'", x, fixed = TRUE), fixed = TRUE)
+  gsub("&amp;", "&", x, fixed = TRUE)
+}
+
+# GovInfo htm files hold the text inside <pre>
+htm_text <- function(path) {
+  x <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  unescape_html(gsub("<[^>]+>", "", x))
+}
+
+# A CPD document has three layers: the President's words, the editor's NOTE,
+# and an index (Categories, Names, Subjects, DCPD Number) added by the Office
+# of the Federal Register. Split them so each can be searched on its own.
+meta_fields <- c("Categories", "Locations", "Names", "Subjects", "DCPD Number", "Filed")
+cpd_split <- function(x) {
+  x <- gsub("\r", "", x)
+  x <- sub("^\\s*(\\[[^]\n]*\\]\\s*)+", "", x)          # bracketed header lines
+  x <- sub("^\\s*DCPD-[0-9]+\\s*", "", x)                # document number line
+  idx_at  <- regexpr(paste0("\n\\s*(", paste(meta_fields, collapse = "|"), "):"), x)
+  index   <- if (idx_at > 0) substring(x, idx_at) else ""
+  rest    <- if (idx_at > 0) substr(x, 1, idx_at - 1) else x
+  note_at <- regexpr("\n\\s*NOTE:", rest)
+  note    <- if (note_at > 0) substring(rest, note_at) else ""
+  body    <- if (note_at > 0) substr(rest, 1, note_at - 1) else rest
+  field   <- function(f) {
+    m <- regmatches(index, regexec(paste0(f, ":\\s*([^\n]*(\n\\s+[^A-Z\n][^\n]*)*)"), index))[[1]]
+    if (length(m) > 1) str_squish(m[2]) else NA_character_
+  }
+  tibble(body = str_squish(body), note = str_squish(note),
+         categories = field("Categories"), names = field("Names"), subjects = field("Subjects"))
+}
+
+# The kind of document, from the first index category or else from the title
+doc_kind <- function(categories, title) {
+  k <- str_squish(sub(":.*$", "", categories))
+  from_title <- case_when(
+    str_detect(title, regex("joint statement", TRUE))            ~ "Joint Statements",
+    str_detect(title, regex("news conference|interview", TRUE))  ~ "Interviews and News Conferences",
+    str_detect(title, regex("^remarks|exchange with", TRUE))     ~ "Addresses and Remarks",
+    str_detect(title, regex("^statement", TRUE))                 ~ "Statements by the President",
+    str_detect(title, regex("^message|^letter", TRUE))           ~ "Communications to Congress",
+    str_detect(title, regex("order|memorandum|proclamation", TRUE)) ~ "Executive Orders and Memorandums",
+    TRUE ~ "Other")
+  if_else(is.na(k) | k == "", from_title, k)
+}
+
+xi_pattern <- regex("\\bXi\\b|Xi Jinping", ignore_case = FALSE)
+
+# Text helpers for inline answers
+pending     <- function(what) paste0("*(", what, " not pulled yet)*")
+tick        <- function(x) paste0("\x60", x, "\x60")
+fmt_n       <- function(x) format(x, big.mark = ",")
+pct         <- function(x) paste0(round(100 * x), "%")
+fmt_day     <- function(d) paste0(format(d, "%B "), as.integer(format(d, "%d")), format(d, ", %Y"))
+top_words   <- function(k, n = 5) paste(tick(head(k$feature, n)), collapse = ", ")
+theme_a6    <- function() theme_minimal(base_size = 10) + theme(plot.title.position = "plot", legend.position = "top")
+```
+
+## Datasheet
+
+Three corpora, three ways in. The tweets are an archive I can only re-download, the presidential documents I collected myself from GovInfo, and the inaugural addresses ship inside quanteda. Every network pull is cached in `data/a6/`, and the time of each pull is the file's timestamp. The texts themselves sit in folders listed in `.gitignore`. What is posted with this page is the [download log](data/a6/download_log.csv) and the [CPD manifest](data/a6/cpd_manifest.csv).
+
+```{r}
+#| label: key-status
+#| echo: false
+#| results: asis
+
+ignored_dirs <- paste0(c(cpd_dir, tweet_dir, yt_dir), "/")
+gitignored <- file.exists(".gitignore") && all(ignored_dirs %in% trimws(readLines(".gitignore", warn = FALSE)))
+
+cat("- **quanteda:** version ", as.character(packageVersion("quanteda")), "\n", sep = "")
+cat("- **GovInfo key:** ",
+    if (key_found) "read from `.Renviron` (`GOVINFO_API_KEY`); it is not printed anywhere on this page."
+    else "no `GOVINFO_API_KEY` found, so any new pull uses the shared `DEMO_KEY` and stops after one page.", "\n", sep = "")
+cat("- **YouTube key:** ", if (nzchar(yt_key)) "found (`YOUTUBE_KEY`)" else "not found, so the optional part is skipped", "\n", sep = "")
+cat("- **Text folders in `.gitignore`:** ", if (gitignored) "yes" else paste0("**no, add ", paste(tick(ignored_dirs), collapse = ", "), "**"), "\n", sep = "")
+cat("- **CPD query:** `", cpd_query, "`\n", sep = "")
+```
+
+```{r}
+#| label: datasheet
+#| echo: false
+
+sheet <- tibble(
+  Corpus = c("Summit tweets", "Compilation of Presidential Documents", "Inaugural addresses"),
+  Source = c("Course archive on GitHub (collected with the Twitter API in 2021)",
+             "GovInfo API, collection CPD", "`quanteda::data_corpus_inaugural`"),
+  File   = c(summit_file, paste0(cpd_dir, "/*.htm"), "inside the package"),
+  Pulled = c(if (file.exists(summit_file)) format(file.mtime(summit_file), "%b %d, %Y %H:%M") else "not yet",
+             if (file.exists(manifest_file)) format(file.mtime(manifest_file), "%b %d, %Y %H:%M") else "not yet",
+             paste("quanteda", packageVersion("quanteda"))))
+knitr::kable(sheet)
+```
+
+## 0. Set up
+
+The four quanteda packages and the tidyverse were a one-time `install.packages()` in the Console. The pipeline is the same for all three corpora: text goes into a `corpus` (texts plus document variables), the corpus is split into `tokens`, and the tokens are counted into a document-feature matrix (`dfm`) that the statistics and models work on. The instructor's `quanteda_textanalytics01.R` wasn't something I could use as-is here, so the code below is my own version of its three parts, and the GovInfo helpers are carried over from [Assignment 5](6302-A5.qmd).
+
+## 1. Read
+
+From the [quanteda tutorials](https://tutorials.quanteda.io), the things that mattered most for this assignment: chapter 3 on `kwic()` (keywords in context are the cheapest way to check that a word means what you think it means), chapter 4 on `textstat_keyness()` (a chi-squared test of whether a word is over-used in a target group relative to a reference group), and chapter 6 on scaling models, Wordfish in particular.
+
+## 2. Analyze
+
+### a. One summit, two kinds of text
+
+On November 15, 2021 (the evening of the 15th in Washington, the morning of the 16th in Beijing), Presidents Biden and Xi met by video for about three and a half hours.
+
+#### i. The public: tweets during the summit
+
+```{r}
+#| label: tweets-read
+
+# The archive is about 17 MB. Download it once, with a timeout and retries,
+# and read the cached copy on every later render.
+if (!file.exists(summit_file)) {
+  download_one("summit_11162021", summit_url, summit_file, source = "Course GitHub archive",
+               req = request(summit_url) |> req_timeout(120) |> req_retry(max_tries = 3, max_seconds = 120))
+}
+tw <- if (file.exists(summit_file)) {
+  read_csv(summit_file, show_col_types = FALSE, col_types = cols(.default = "c")) |>
+    mutate(created_at = as.POSIXct(created_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+           is_retweet = is_retweet == "TRUE",
+           text = unescape_html(text))
+}
+tw_corp <- if (!is.null(tw)) corpus(tw, docid_field = "status_id", text_field = "text")
+tw_toks <- if (!is.null(tw)) {
+  tokens(tw_corp, remove_punct = TRUE, remove_url = TRUE, remove_symbols = TRUE, remove_numbers = TRUE) |>
+    tokens_tolower() |>
+    tokens_remove(c(stopwords("en"), "amp", "rt"))
+}
+tw_dfm <- if (!is.null(tw)) dfm(tw_toks)
+if (!is.null(tw)) {
+  tw |> summarise(Tweets = fmt_n(n()), Accounts = fmt_n(n_distinct(screen_name)),
+                  Retweets = pct(mean(is_retweet)),
+                  English = pct(mean(lang == "en", na.rm = TRUE)),
+                  First = format(min(created_at), "%b %d %H:%M UTC"),
+                  Last  = format(max(created_at), "%b %d %H:%M UTC")) |>
+    knitr::kable()
+}
+```
+
+```{r}
+#| label: tweets-timeline
+#| fig-height: 3
+
+# The call ran from 7:46 p.m. to about 11:15 p.m. Eastern on November 15,
+# which is 00:46 to 04:15 UTC on November 16.
+summit_start <- as.POSIXct("2021-11-16 00:46", tz = "UTC")
+summit_end   <- as.POSIXct("2021-11-16 04:15", tz = "UTC")
+if (!is.null(tw)) {
+  tw |> count(hour = as.POSIXct(format(created_at, "%Y-%m-%d %H:00"), tz = "UTC")) |>
+    ggplot(aes(hour, n)) +
+    annotate("rect", xmin = summit_start, xmax = summit_end, ymin = -Inf, ymax = Inf, fill = "#b2182b", alpha = 0.15) +
+    geom_line(colour = "grey30") +
+    labs(title = "Tweets per hour in the archive (shaded: the video call)", x = "UTC", y = NULL) +
+    theme_a6()
+}
+tw_share_16 <- if (!is.null(tw)) mean(tw$created_at >= summit_start)
+```
+
+`r if (is.null(tw)) pending("The tweet archive") else paste0("The archive holds ", fmt_n(nrow(tw)), " tweets from ", fmt_n(n_distinct(tw$screen_name)), " accounts, posted between ", fmt_day(as.Date(min(tw$created_at))), " and ", format(max(tw$created_at), "%H:%M"), " UTC on ", fmt_day(as.Date(max(tw$created_at))), ". That shape is the signature of the old standard search endpoint, which looked back about a week from the moment it was run: the collection was run on the afternoon of the 16th, and ", pct(tw_share_16), " of the tweets were posted after the call started. The rest is the build-up over the week before. ", pct(mean(tw$is_retweet)), " are retweets, so most of what gets counted below is amplification, not original writing.")`
+
+```{r}
+#| label: tweets-words
+#| fig-height: 4.5
+
+tw_words <- if (!is.null(tw)) textstat_frequency(dfm_remove(tw_dfm, c("#*", "@*")), n = 25)
+if (!is.null(tw_words)) {
+  ggplot(tw_words, aes(x = frequency, y = reorder(feature, frequency))) +
+    geom_col(fill = "grey40") +
+    labs(title = "The 25 most frequent words in the summit tweets",
+         subtitle = "Stopwords, hashtags and @mentions removed", x = "Occurrences", y = NULL) +
+    theme_a6()
+}
+```
+
+`r if (is.null(tw_words)) "" else paste0("The top of the list is mostly the search itself: ", top_words(tw_words, 6), ". Below that the vocabulary turns to what people thought the summit was *about*, which is where the tweets are informative.")`
+
+```{r}
+#| label: tweets-networks
+#| layout-ncol: 2
+#| fig-height: 5
+
+tw_tag_dfm <- if (!is.null(tw)) dfm_select(tw_dfm, pattern = "#*")
+tw_at_dfm  <- if (!is.null(tw)) dfm_select(tw_dfm, pattern = "@*")
+co_net <- function(d, n = 40, title) {
+  top <- names(topfeatures(d, n))
+  fcm(dfm_select(d, top)) |>
+    textplot_network(min_freq = 0.1, edge_alpha = 0.5, edge_size = 2, vertex_labelsize = 3) +
+    labs(title = title)
+}
+if (!is.null(tw)) {
+  print(co_net(tw_tag_dfm, 40, "Hashtags used together"))
+  print(co_net(tw_at_dfm, 40, "Accounts mentioned together"))
+}
+```
+
+`r if (is.null(tw)) "" else paste0("Only ", pct(mean(ntoken(tw_tag_dfm) > 0)), " of tweets carry a hashtag. The most common are ", paste(tick(names(topfeatures(tw_tag_dfm, 5))), collapse = ", "), ", and the mention network is organized around ", paste(tick(names(topfeatures(tw_at_dfm, 4))), collapse = ", "), ". In a retweet the first mention is the account being retweeted, so the mention network is as much a map of who got amplified as of who was being talked to.")`
+
+**Latent semantic analysis.** LSA takes the tweet-by-word matrix and compresses it into a few dimensions of words that tend to appear together. I ran it on the distinct tweet texts, so a message retweeted a thousand times counts once, and kept words used at least ten times.
+
+```{r}
+#| label: tweets-lsa
+
+tw_lsa_dfm <- if (!is.null(tw)) {
+  keep <- !duplicated(tolower(str_squish(as.character(tw_corp))))
+  d <- dfm_subset(tw_dfm, keep) |> dfm_trim(min_termfreq = 10)
+  dfm_subset(d, ntoken(d) > 0)
+}
+tw_lsa <- if (!is.null(tw_lsa_dfm)) textmodel_lsa(tw_lsa_dfm, nd = 10)
+lsa_top <- if (!is.null(tw_lsa)) {
+  map_dfr(2:5, function(k) {
+    v <- tw_lsa$features[, k]
+    tibble(Dimension = k,
+           `Words at one end`   = paste(names(sort(v))[1:8], collapse = ", "),
+           `Words at the other` = paste(names(sort(v, decreasing = TRUE))[1:8], collapse = ", "))
+  })
+}
+if (!is.null(lsa_top)) knitr::kable(lsa_top, caption = paste0("LSA on ", fmt_n(ndoc(tw_lsa_dfm)), " distinct tweets. Dimension 1 mostly tracks tweet length, so it is left out."))
+```
+
+`r if (is.null(lsa_top)) "" else "Each dimension sets one cluster of co-occurring words against another. A dimension is a pattern of co-occurrence, not a topic, and its sign is arbitrary, so reading these means checking the tweets that score highest on each one rather than trusting the word lists."`
+
+#### ii. The government: the Compilation of Presidential Documents
+
+The Compilation of Presidential Documents (CPD) is the official record of what the President said and signed in public, edited by the Office of the Federal Register. I searched it through the GovInfo API for every document since January 20, 2021 that mentions "Xi Jinping", paging through the results with the cursor from Assignment 5 and downloading the text version of each.
+
+```{r}
+#| label: cpd-search
+
+pages <- list(gov_search("cpd_search_p01", cpd_query))
+mark  <- pages[[1]]$offsetMark
+while (!is.null(pages[[1]]) && !is.null(mark) && length(pages) < max_pages) {
+  nxt <- gov_search(sprintf("cpd_search_p%02d", length(pages) + 1), cpd_query, offset_mark = mark)
+  if (is.null(nxt) || length(nxt$results) == 0) break
+  pages[[length(pages) + 1]] <- nxt
+  mark <- nxt$offsetMark
+}
+cpd_found <- map_dfr(pages, results_tbl)
+if (nrow(cpd_found) > 0) cpd_found <- distinct(cpd_found, packageId, .keep_all = TRUE)
+cpd_count <- pages[[1]]$count %||% NA
+if (nrow(cpd_found) > 0) {
+  cpd_found <- cpd_found |>
+    filter(dateIssued >= start_day) |>
+    mutate(file = file.path(cpd_dir, paste0(packageId, ".htm")))
+  for (i in seq_len(nrow(cpd_found))) with(cpd_found[i, ], download_one(packageId, txtLink, file))
+}
+```
+
+```{r}
+#| label: cpd-corpus
+
+cpd <- if (nrow(cpd_found) > 0) {
+  cpd_found |>
+    filter(file.exists(file)) |>
+    mutate(parts = map(file, \(f) cpd_split(htm_text(f)))) |>
+    unnest(parts) |>
+    mutate(administration = if_else(dateIssued >= trump_day, "Trump", "Biden"),
+           kind     = doc_kind(categories, title),
+           words    = ntoken(tokens(body, remove_punct = TRUE)),
+           xi_body  = str_count(body, xi_pattern),
+           xi_where = case_when(xi_body > 0 ~ "In the President's words",
+                                str_detect(note, xi_pattern) ~ "Only in the editor's note",
+                                str_detect(coalesce(names, ""), xi_pattern) |
+                                  str_detect(coalesce(subjects, ""), xi_pattern) ~ "Only in the index",
+                                TRUE ~ "Not found in the text"))
+}
+
+# The manifest: one row per document, everything but the text
+if (!is.null(cpd) && nrow(cpd) > 0) {
+  cpd |>
+    transmute(packageId, dateIssued, administration, kind, title, words, xi_body, xi_where,
+              url = txtLink, file, bytes = file.size(file), md5 = unname(tools::md5sum(file))) |>
+    write_csv(manifest_file)
+}
+
+cpd_corp <- if (!is.null(cpd) && nrow(cpd) > 0) {
+  corpus(cpd |> select(packageId, body, dateIssued, administration, kind, title),
+         docid_field = "packageId", text_field = "body")
+}
+if (!is.null(cpd_corp)) {
+  cpd |> count(administration, kind) |>
+    pivot_wider(names_from = administration, values_from = n, values_fill = 0) |>
+    arrange(desc(rowSums(across(where(is.numeric))))) |>
+    knitr::kable(col.names = c("Kind of document", names(table(cpd$administration))))
+}
+```
+
+`r if (is.null(cpd_corp)) pending("The CPD collection") else paste0("The search returned ", fmt_n(cpd_count), " documents", if (nrow(cpd_found) < cpd_count) paste0(", of which ", fmt_n(nrow(cpd_found)), " were paged in") else "", ", and ", fmt_n(nrow(cpd)), " downloaded: ", sum(cpd$administration == "Biden"), " from the Biden administration and ", sum(cpd$administration == "Trump"), " from the Trump administration since ", fmt_day(trump_day), ". Together they hold ", fmt_n(sum(cpd$words)), " words of presidential text.")`
+
+**Where does "Xi Jinping" actually appear?** A CPD document has three layers: what the President said or signed, an editor's `NOTE:` at the end (which explains, for instance, that "in his remarks, he referred to President Xi Jinping of China"), and an index of names and subjects that the Office of the Federal Register adds. GovInfo's full-text search reads all three.
+
+```{r}
+#| label: cpd-where
+
+if (!is.null(cpd) && nrow(cpd) > 0) {
+  cpd |> count(xi_where, administration) |>
+    pivot_wider(names_from = administration, values_from = n, values_fill = 0) |>
+    knitr::kable(col.names = c("Xi appears", names(table(cpd$administration))))
+}
+xi_only_meta <- if (!is.null(cpd)) mean(cpd$xi_where != "In the President's words")
+```
+
+`r if (is.null(xi_only_meta)) "" else paste0("In ", pct(xi_only_meta), " of the documents, Xi does not appear in the President's own words at all. The President spoke about \"President Xi\", \"the President of China\", or just \"he\", and the full name is there because an editor wrote it into the note or the index. The query I ran is partly a query on the editor's work.")`
+
+**Xi in context.** `kwic()` shows each mention with ten words on either side. I count how each President refers to him, then show a sample of mentions.
+
+```{r}
+#| label: cpd-kwic
+
+cpd_toks <- if (!is.null(cpd_corp)) tokens(cpd_corp)
+xi_kwic  <- if (!is.null(cpd_toks)) kwic(cpd_toks, pattern = "Xi", window = 10, case_insensitive = FALSE)
+if (!is.null(xi_kwic) && nrow(xi_kwic) > 0) {
+  xk <- as_tibble(xi_kwic) |>
+    left_join(cpd |> select(docname = packageId, administration, dateIssued), by = "docname") |>
+    mutate(form = case_when(str_detect(pre, "President\\s*$") ~ "President Xi",
+                            str_detect(post, "^Jinping") ~ "Xi Jinping",
+                            str_detect(pre, "Chairman\\s*$") ~ "Chairman Xi",
+                            TRUE ~ "Xi, other"))
+  set.seed(6302)
+  xk |> group_by(administration) |> slice_sample(n = 6) |> ungroup() |> arrange(dateIssued) |>
+    transmute(Date = dateIssued, Pre = str_trunc(pre, 70, "left"), Keyword = keyword, Post = str_trunc(post, 70)) |>
+    knitr::kable(align = c("l", "r", "c", "l"), caption = "Six mentions from each administration")
+}
+```
+
+```{r}
+#| label: cpd-kwic-forms
+#| echo: false
+
+if (exists("xk")) {
+  xk |> count(form, administration) |>
+    pivot_wider(names_from = administration, values_from = n, values_fill = 0) |>
+    knitr::kable(col.names = c("How he is named", names(table(xk$administration))))
+}
+```
+
+**Keyness: Biden against Trump.** The target is the Trump administration's documents, the reference is Biden's. Words to the right are used unusually often by Trump relative to Biden, words to the left unusually often by Biden.
+
+```{r}
+#| label: cpd-keyness
+#| fig-height: 5.5
+
+cpd_dfm <- if (!is.null(cpd_toks)) {
+  tokens(cpd_corp, remove_punct = TRUE, remove_numbers = TRUE, remove_symbols = TRUE) |>
+    tokens_tolower() |>
+    tokens_remove(c(stopwords("en"), "applause", "laughter", "inaudible", "q")) |>
+    dfm() |>
+    dfm_group(groups = administration)
+}
+cpd_key <- if (!is.null(cpd_dfm) && ndoc(cpd_dfm) == 2) textstat_keyness(cpd_dfm, target = "Trump")
+if (!is.null(cpd_key)) {
+  textplot_keyness(cpd_key, n = 20, color = rev(unname(admin_cols)), labelsize = 3) +
+    labs(title = "Presidential documents mentioning Xi: Trump vs. Biden") +
+    theme(plot.title.position = "plot", legend.position = "top")
+}
+```
+
+`r if (is.null(cpd_key)) pending("The CPD keyness") else paste0("Trump's key words are ", top_words(cpd_key, 8), ". Biden's are ", paste(tick(head(cpd_key$feature[order(cpd_key$chi2)], 8)), collapse = ", "), ". Some of this is substance and some is genre: the two administrations put different kinds of documents into the record (the table above), and an interview transcript sounds nothing like a signed joint statement.")`
+
+#### iii. Comparing the two sources
+
+The tweets and the CPD answer different questions, and they were produced by different people for different audiences. The tweets were written by whoever was online, for their followers, in the week around the call, and then selected by a keyword search and a collection window chosen by someone else. They can tell me what parts of the summit traveled on Twitter that night and which accounts were amplified, but almost nothing about the summit itself: no tweet in the archive was in the room. The CPD was produced by the White House for the public record and edited by the Office of the Federal Register for anyone who needs the official text later. It is the closest thing to what the President actually said about Xi, but it is curated: readouts and background briefings are not in it, and the editor's index decides what counts as "about" Xi. Neither one is public opinion about US-China relations. The tweets are a reaction from a self-selected, English-heavy slice of Twitter, and the CPD is a performance of policy, written to be read.
+
+#### iv. Optional: YouTube comments on the Busan meeting
+
+```{r}
+#| label: youtube
+
+yt_ok <- nzchar(yt_key)
+yt_req <- function(endpoint, ...) {
+  request(paste0("https://www.googleapis.com/youtube/v3/", endpoint)) |>
+    req_url_query(key = yt_key, ...) |>
+    req_timeout(60) |> req_retry(max_tries = 3, max_seconds = 60)
+}
+yt_videos <- if (yt_ok || file.exists(file.path(api_dir, "yt_search.json"))) {
+  if (length(yt_video_ids) > 0) tibble(videoId = yt_video_ids, title = NA_character_, channel = NA_character_)
+  else {
+    s <- api_cached("yt_search", yt_req("search", part = "snippet", q = yt_query, type = "video",
+                                        publishedAfter = "2025-10-29T00:00:00Z", publishedBefore = "2025-11-07T00:00:00Z",
+                                        order = "relevance", maxResults = yt_n_videos, relevanceLanguage = "en"))
+    if (!is.null(s)) map_dfr(s$items, \(x) tibble(videoId = x$id$videoId, title = unescape_html(x$snippet$title),
+                                                 channel = x$snippet$channelTitle))
+  }
+}
+yt <- if (!is.null(yt_videos) && nrow(yt_videos) > 0) {
+  map_dfr(yt_videos$videoId, function(v) {
+    out <- list(); token <- NULL
+    for (p in seq_len(yt_max_pages)) {
+      r <- api_cached(sprintf("yt_comments_%s_p%02d", v, p),
+                      if (yt_ok) yt_req("commentThreads", part = "snippet", videoId = v, maxResults = 100,
+                                        textFormat = "plainText", order = "relevance", pageToken = token))
+      if (is.null(r)) break
+      out[[p]] <- map_dfr(r$items, \(x) tibble(videoId = v, text = x$snippet$topLevelComment$snippet$textDisplay,
+                                               likes = x$snippet$topLevelComment$snippet$likeCount))
+      token <- r$nextPageToken
+      if (is.null(token)) break
+    }
+    bind_rows(out)
+  })
+}
+if (!is.null(yt) && nrow(yt) > 0) {
+  yt_dfm <- tokens(corpus(yt, text_field = "text"), remove_punct = TRUE, remove_url = TRUE,
+                   remove_symbols = TRUE, remove_numbers = TRUE) |>
+    tokens_tolower() |> tokens_remove(stopwords("en")) |> dfm()
+  both <- rbind(dfm_group(dfm_remove(tw_dfm, c("#*", "@*")), groups = rep("Tweets 2021", ndoc(tw_dfm))),
+                dfm_group(yt_dfm, groups = rep("YouTube 2025", ndoc(yt_dfm))))
+  textstat_keyness(both, target = "YouTube 2025") |>
+    textplot_keyness(n = 15, labelsize = 3) +
+    labs(title = "Keyness: YouTube comments on Busan (2025) vs. summit tweets (2021)")
+}
+```
+
+`r if (is.null(yt) || nrow(yt) == 0) "*(Not run: this part needs a YouTube key in .Renviron as YOUTUBE_KEY, the same one Assignment 7 uses.)*" else paste0(fmt_n(nrow(yt)), " top-level comments from ", nrow(yt_videos), " videos", if (!all(is.na(yt_videos$channel))) paste0(" (", paste(unique(yt_videos$channel), collapse = ", "), ")") else "", ". Comments are a different public again: people who chose to watch a particular outlet's coverage and then chose to write, sorted by YouTube's own relevance ranking.")`
+
+### b. US presidential inaugural addresses, 1945 onward
+
+```{r}
+#| label: inaugural
+
+inaug_latest <- tail(docnames(data_corpus_inaugural), 1)
+has_2025     <- any(docvars(data_corpus_inaugural, "Year") == 2025)
+inaug <- corpus_subset(data_corpus_inaugural, Year >= 1945)
+
+# If this quanteda version stops before 2025, add Trump's second address from
+# the same source as Part 2: the CPD on GovInfo.
+if (!has_2025) {
+  s <- gov_search("cpd_inaugural_2025",
+                  'collection:(CPD) AND title:("Inaugural Address") AND publishdate:range(2025-01-20,2025-01-21)')
+  hit <- results_tbl(s)
+  if (!is.null(hit)) {
+    f <- file.path(cpd_dir, paste0(hit$packageId[1], ".htm"))
+    download_one(hit$packageId[1], hit$txtLink[1], f)
+    if (file.exists(f)) {
+      add <- corpus(cpd_split(htm_text(f))$body, docnames = "2025-Trump")
+      docvars(add) <- data.frame(Year = 2025L, President = "Trump", FirstName = "Donald J.", Party = "Republican")
+      inaug <- inaug + add
+    }
+  }
+}
+docvars(inaug, "Party") <- as.character(docvars(inaug, "Party"))
+inaug_toks <- tokens(inaug, remove_punct = TRUE, remove_numbers = TRUE, remove_symbols = TRUE)
+inaug_dfm  <- inaug_toks |> tokens_tolower() |> tokens_remove(stopwords("en")) |> dfm()
+
+inaug_stats <- tibble(doc = docnames(inaug), docvars(inaug)) |>
+  mutate(Words = ntoken(inaug_toks),
+         MATTR = textstat_lexdiv(inaug_toks, measure = "MATTR", MATTR_window = 100)$MATTR,
+         Grade = textstat_readability(inaug, measure = "Flesch.Kincaid")$Flesch.Kincaid)
+```
+
+`r paste0("The latest address in this version of ", tick("data_corpus_inaugural"), " (quanteda ", packageVersion("quanteda"), ") is ", tick(inaug_latest), ". ", if (has_2025) "The 2025 address is included, so nothing had to be added. On an older quanteda that stops at 2021, the code above adds it from the CPD on GovInfo, the official text of everything the President says in public, and the same source as Part 2. The American Presidency Project at UC Santa Barbara would be the second choice; whitehouse.gov is the worst, since each administration's site is replaced when the next one arrives." else if (ndoc(inaug) > sum(docvars(data_corpus_inaugural, 'Year') >= 1945)) "It stops before 2025, so I added Trump's second address from the CPD on GovInfo, the official text of everything the President says in public and the same source as Part 2." else "It stops before 2025. The code above adds the 2025 address from the CPD on GovInfo once the pull runs; the American Presidency Project at UC Santa Barbara would be the second choice.")`
+
+```{r}
+#| label: inaugural-plot
+#| fig-height: 6
+
+inaug_stats |>
+  pivot_longer(c(Words, MATTR, Grade), names_to = "measure") |>
+  mutate(measure = factor(measure, c("Words", "MATTR", "Grade"),
+                          c("Words", "Lexical diversity (MATTR, 100-word window)", "Reading grade (Flesch-Kincaid)"))) |>
+  ggplot(aes(Year, value)) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "grey75", linewidth = 0.7) +
+  geom_point(aes(colour = Party), size = 2) +
+  geom_text(aes(label = President), size = 2.4, vjust = -0.8, check_overlap = TRUE) +
+  facet_wrap(~ measure, ncol = 1, scales = "free_y") +
+  scale_y_continuous(expand = expansion(mult = c(0.08, 0.18))) +
+  scale_colour_manual(values = party_cols) +
+  labs(title = "Inaugural addresses since 1945", x = NULL, y = NULL, colour = NULL) +
+  theme_a6()
+```
+
+```{r}
+#| label: inaugural-summary
+#| echo: false
+
+by_party <- inaug_stats |> group_by(Party) |>
+  summarise(Addresses = n(), Words = round(mean(Words)),
+            MATTR = round(mean(MATTR), 3), Grade = round(mean(Grade), 1))
+grade_cor <- cor(inaug_stats$Year, inaug_stats$Grade)
+knitr::kable(by_party, col.names = c("Party", "Addresses", "Mean words", "Mean MATTR", "Mean grade level"))
+```
+
+`r longest <- slice_max(inaug_stats, Words, n = 1); shortest <- slice_min(inaug_stats, Words, n = 1); hardest <- slice_max(inaug_stats, Grade, n = 1); easiest <- slice_min(inaug_stats, Grade, n = 1); describe_cor <- function(r) if (abs(r) < 0.3) "barely moves with time" else if (r > 0) "rises over time" else "falls over time"; paste0("Length runs from ", fmt_n(shortest$Words), " words (", shortest$doc, ", a wartime fourth term) to ", fmt_n(longest$Words), " (", longest$doc, "), and ", describe_cor(cor(inaug_stats$Year, inaug_stats$Words)), " (correlation with year ", round(cor(inaug_stats$Year, inaug_stats$Words), 2), "). The reading grade ", describe_cor(grade_cor), " (", round(grade_cor, 2), "): it swings from ", round(hardest$Grade, 1), " for ", hardest$doc, " to ", round(easiest$Grade, 1), " for ", easiest$doc, ", which says more about individual speechwriters than about an era. Lexical diversity ", describe_cor(cor(inaug_stats$Year, inaug_stats$MATTR)), " (", round(cor(inaug_stats$Year, inaug_stats$MATTR), 2), "). I used the moving-average type-token ratio over 100-word windows for it, because the plain type-token ratio falls mechanically as a speech gets longer, which would have made the long speeches look repetitive. By party the differences are small (table above); the variation is mostly between individual presidents.")`
+
+**Cosine similarity.** Each address becomes a vector of word proportions (stopwords removed), and cosine similarity compares the angle between two vectors: 1 means the same mix of words, 0 means no words in common.
+
+```{r}
+#| label: inaugural-cosine
+#| fig-height: 6.5
+
+cos_m <- as.matrix(textstat_simil(dfm_weight(inaug_dfm, scheme = "prop"), method = "cosine", margin = "documents"))
+cos_long <- as_tibble(cos_m, rownames = "a") |> pivot_longer(-a, names_to = "b", values_to = "cosine") |>
+  mutate(cosine = if_else(a == b, NA_real_, cosine),
+         a = factor(a, docnames(inaug)), b = factor(b, rev(docnames(inaug))))
+ggplot(cos_long, aes(a, b, fill = cosine)) +
+  geom_tile(colour = "white") +
+  scale_fill_distiller(palette = "Purples", direction = 1, na.value = "grey95") +
+  labs(title = "Cosine similarity between inaugural addresses", x = NULL, y = NULL, fill = "Cosine") +
+  theme_minimal(base_size = 8) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5), plot.title.position = "plot")
+
+pairs <- cos_long |> mutate(a = as.character(a), b = as.character(b)) |> filter(a < b, !is.na(cosine))
+nearest <- pairs |> bind_rows(rename(pairs, a = b, b = a)) |> group_by(a) |> slice_max(cosine, n = 1) |> ungroup()
+pres_of   <- function(d) docvars(inaug, "President")[match(d, docnames(inaug))]
+two_terms <- names(which(table(paste(docvars(inaug, "FirstName"), docvars(inaug, "President"))) > 1))
+nearest   <- nearest |> mutate(full = paste(docvars(inaug, "FirstName"), docvars(inaug, "President"))[match(a, docnames(inaug))]) |>
+  filter(full %in% two_terms)
+same_pres <- mean(pres_of(nearest$a) == pres_of(nearest$b))
+```
+
+`r top_pair <- slice_max(pairs, cosine, n = 1); low_pair <- slice_min(pairs, cosine, n = 1); paste0("The most similar pair is ", top_pair$a, " and ", top_pair$b, " (", round(top_pair$cosine, 2), "), the least similar ", low_pair$a, " and ", low_pair$b, " (", round(low_pair$cosine, 2), "). The block along the diagonal is the main pattern: addresses are most like their neighbours in time. For the ", nrow(nearest), " addresses by presidents who gave two, the closest other address is the same president's other one ", pct(same_pres), " of the time, so the speaker shows up in the vocabulary as well as the era.")`
+
+**Keyness by party.** Republican addresses as the target, Democratic as the reference.
+
+```{r}
+#| label: inaugural-keyness
+#| fig-height: 5
+
+party_key <- textstat_keyness(dfm_group(inaug_dfm, groups = Party), target = "Republican")
+textplot_keyness(party_key, n = 15, color = rev(unname(party_cols)), labelsize = 3) +
+  labs(title = "Inaugural addresses since 1945: Republican vs. Democratic") +
+  theme(plot.title.position = "plot", legend.position = "top")
+```
+
+`r paste0("Republican addresses lean on ", top_words(party_key, 8), "; Democratic ones on ", paste(tick(head(party_key$feature[order(party_key$chi2)], 8)), collapse = ", "), ". With about a dozen addresses per party, one president's vocabulary can carry a whole party: a word used heavily in one or two speeches will show up as \"partisan\". Party here is confounded with the particular presidents and their years.")`
+
+## 3. What is Wordfish?
+
+Wordfish ([`textmodel_wordfish()`](https://quanteda.io/reference/textmodel_wordfish.html); Slapin and Proksch 2008) places documents on a single dimension using nothing but word counts. It assumes that the count of word *j* in document *i* is drawn from a Poisson distribution whose (log) rate is a document fixed effect (some documents are longer), plus a word fixed effect (some words are common everywhere), plus the document's position θ times a word weight β. Words with large positive or negative β are the ones that discriminate along the dimension. Nothing in the model says what the dimension *is*: it finds whatever single direction best explains the variation in word use.
+
+```{r}
+#| label: wordfish
+#| fig-height: 6
+
+wf_dfm <- dfm_trim(inaug_dfm, min_termfreq = 5, min_docfreq = 2)
+wf <- textmodel_wordfish(wf_dfm, dir = match(wf_dir_docs, docnames(wf_dfm)))
+textplot_scale1d(wf, groups = docvars(wf_dfm, "Party")) +
+  labs(title = "Wordfish positions of inaugural addresses, with 95% intervals") +
+  theme(plot.title.position = "plot")
+wf_docs  <- tibble(doc = docnames(wf_dfm), Year = docvars(wf_dfm, "Year"), Party = docvars(wf_dfm, "Party"), theta = wf$theta)
+wf_words <- tibble(word = wf$features, beta = wf$beta)
+wf_year  <- cor(wf_docs$theta, wf_docs$Year)
+wf_party <- wf_docs |> group_by(Party) |> summarise(theta = mean(theta))
+```
+
+```{r}
+#| label: wordfish-words
+#| fig-height: 4.5
+
+highlight <- c(slice_min(wf_words, beta, n = 10)$word, slice_max(wf_words, beta, n = 10)$word)
+textplot_scale1d(wf, margin = "features", highlighted = highlight, highlighted_color = "#b2182b") +
+  labs(title = "Word weights (beta) and frequencies (psi)", subtitle = "The 20 most discriminating words in red") +
+  theme(plot.title.position = "plot")
+```
+
+`r paste0("I set ", tick(paste0("dir = c(", paste(match(wf_dir_docs, docnames(wf_dfm)), collapse = ", "), ")")), ", which tells the model that ", wf_dir_docs[1], " should score lower than ", wf_dir_docs[2], ". The likelihood is the same if every θ and β flips sign, so without ", tick("dir"), " the model cannot tell left from right, and the direction could flip between runs or quanteda versions. Setting it does not change the scale, only which end is which. The positions found here correlate ", round(wf_year, 2), " with the year of the address, and the party means are ", paste0(wf_party$Party, " ", round(wf_party$theta, 2), collapse = " and "), ". The words at the low end are ", paste(tick(slice_min(wf_words, beta, n = 6)$word), collapse = ", "), " and at the high end ", paste(tick(slice_max(wf_words, beta, n = 6)$word), collapse = ", "), ". ", if (abs(wf_year) > 0.6) "So the dimension looks much more like *time* (how the language of the office has changed) than like left and right." else "So the dimension is not simply time; it mixes era with each president's style.", " To show that it measures ideology, or anything else, I would need outside validation: correlate the positions with an independent measure such as DW-NOMINATE scores of each president or expert placements, check that the high-β words are substantively about the concept and not about the decade, and see whether the ordering survives dropping a few influential words or addresses.")`
+
+**The data-generating process decides what this means.** Inaugural addresses are chosen by a tradition: one speech every four years, written for a ceremony, by speechwriters, under strong genre conventions. So Wordfish on them mostly recovers how the genre drifted over 80 years, which is a fine finding but not a measure of partisanship. The CPD documents were chosen by my query and by the Federal Register's editors, who decide what goes in the record and write the index the search matched. And the tweets were chosen by whoever ran the keyword search and picked the collection window. A keyness result on any of them is a statement about that selection before it is a statement about the world.
+
+## 4. Report
+
+**What each source says.** `r if (is.null(tw) || is.null(cpd_corp)) "*(The comparison fills in once both corpora are pulled.)*" else paste0("The summit tweets are a nine-day snapshot of chatter, ", pct(1 - tw_share_16), " of it from before the call even started: ", pct(mean(tw$is_retweet)), " retweets, dominated by a few amplified accounts and the search words themselves. The CPD gives me ", fmt_n(nrow(cpd)), " official documents over almost six years in which Xi comes up, and the keyness comparison shows the two administrations talking about China in visibly different terms. The tweets tell me what was loud that week; the CPD tells me what each White House chose to say on the record.")` For US-China relations, I would trust the CPD for what the US government said and when, and the tweets for nothing beyond what was circulating in English on Twitter that week.
+
+**Data note for the CPD collection.**
+
+- *Source:* the Compilation of Presidential Documents (`collection:(CPD)`), published by the Office of the Federal Register through GPO's GovInfo, retrieved with the GovInfo API.
+- *Permission:* works of the US government are in the public domain. The API requires a free api.data.gov key and limits request rates; my key is in my user `.Renviron` and is scrubbed from every cached response.
+- *Query:* `r tick(cpd_query)`, sorted by `publishdate` oldest first, paged with `offsetMark`, then filtered to documents issued on or after January 20, 2021.
+- *Selection:* `r if (is.null(cpd)) "*(pending)*" else paste0(fmt_n(cpd_count), " matches, ", fmt_n(nrow(cpd)), " downloaded as text. Each document is split into the President's words, the editor's note, and the index; only the President's words go into the corpus. ", pct(xi_only_meta), " of documents mention Xi only in the note or index, and I kept them because the President was still talking about China in them.")` The [manifest](data/a6/cpd_manifest.csv) lists every document, its date, administration, kind, word count and an MD5 checksum of the file; the [log](data/a6/download_log.csv) records each download.
+- *Gaps:* the CPD is not everything the White House says. Readouts of calls (including the readout of the November 2021 summit itself), press secretary briefings, fact sheets and background calls are not in it. Documents appear with a lag of days to weeks, so the last few weeks before the pull may be missing. The full-text search matches the phrase "Xi Jinping", so a document that says only "President Xi" or "China's leader" is found only if the editor indexed the name. And the split between administrations is lopsided in time: four years of Biden against under two of Trump.
+
+**Difficulties.** Honestly, the quanteda part was the easy part, the functions do what the tutorials say. What took time was figuring out what each corpus actually is. I assumed the summit tweets were from the night of the call, and then the timeline showed most of them are from the week before, because the old search endpoint just looked back about seven days from whenever you ran it. The CPD was the big one. I went in assuming "documents mentioning Xi Jinping" meant the President said his name, and then the kwic output kept coming back thinner than the search count. That's when I noticed the editor's note and the index at the bottom of each document, and that GovInfo's search reads those too. I thought that was kind of interesting, because it means the query is partly measuring the Federal Register's indexing and not the President. The tweets were the opposite problem: there's nothing to collect, it's an archive, so the only real decision was what to do with all the retweets. And Wordfish was a good lesson in not trusting a nice-looking plot, since I anchored it on a Democrat and a Republican and it still came back lining up with the calendar far more than with party.
+
+## Appendix: helper functions {#appendix-helper-functions}
+
+```{r}
+#| label: appendix
+#| ref.label: setup
+#| eval: false
+```

@@ -7,13 +7,58 @@ format:
 
 ## Group Project
 
-- [Kalshi 2026 Senate prediction markets dashboard](kalshi_dashboard.qmd)
+#### Project Proposal
+
+<details>
+
+<summary><strong>Or Click to Show/Hide Proposal</strong></summary>
+
+<iframe src="6302_proposalpresentation.pdf" width="100%" height="800px" style="border: none; margin-top: 1em;">
+
+</iframe>
+
+</details>
+
+#### Final Presentation
+
+<details>
+
+<summary><strong>Or Click to Show/Hide Pitch Deck</strong></summary>
+
+<iframe src="6302_finalpresentation.pdf" width="100%" height="800px" style="border: none; margin-top: 1em;">
+
+</iframe>
+
+</details>
+
+#### Final Paper
+
+<details>
+
+<summary><strong>Or Click to Show/Hide Pitch Deck</strong></summary>
+
+<iframe src="6302_finalproject.pdf" width="100%" height="800px" style="border: none; margin-top: 1em;">
+
+</iframe>
+
+</details>
+
+#### Kalshi Market Dashboard
+
+[Kalshi 2026 Senate prediction markets dashboard](kalshi_dashboard.qmd)
 
 ## Individual Assignments
 
 - [Assignment 1 - Webdesign \| September 8th, 2026](6302-A1.qmd)
+- [Assignment 2 - Google Trends \| September 15th, 2026](6302-A2.qmd)
+- [Assignment 3 - Tidycensus \| September 29th, 2026](6302-A3.qmd)
+- [Assignment 4 - Webscraping \| October 7th, 2026](6302-A4.qmd)
+- [Assignment 5 - Government Data API \| October 13th, 2026](6302-A5.qmd)
+- [Assignment 6 - Text Analytics w/ Quanteda \| October 20th, 2026](6302-A6.qmd)
+- [Assignment 7 - Social Media & YouTube API \| November 10th, 2026](6302-A7.qmd)
+- [Assignment 8 - Linking Records w/ Deterministic & Problilistic Methods \| November 17th, 2026](6302-A8.qmd)
 
-## Reflections
+## Begin of Class Reflection
 
 ### Data \| September 1st, 2026
 

@@ -1,0 +1,527 @@
+---
+title: "EPPS 6302 Methods of Data Collection and Production | Fall 2026"
+subtitle: "Assignment 2 - Google Trends: Two Ways to Get the Same Data | September 15th, 2026"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(ggplot2)
+
+# Every raw pull is cached here, so the page re-renders from files, not from Google.
+data_dir <- "data/a2"
+dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+
+# The term of my own that is currently in the news (A.1.d)
+my_term <- "Kalshi"
+
+# Files downloaded by hand from trends.google.com
+web_files <- c(five_year   = "web_trump_harris_election.csv",
+               two_terms   = "web_trump_election.csv",
+               own_term    = "web_my_term.csv",
+               trump_7y    = "web_trump_2020_2026.csv",
+               harris_7y   = "web_kamala_harris_2020_2026.csv",
+               election_7y = "web_election_2020_2026.csv",
+               phrase_3    = "web_phrase_trump_harris_election.csv",
+               phrase_2    = "web_phrase_trump_election.csv")
+web_7y_pulled <- as.Date("2026-12-14")  # day the single-term files were downloaded
+
+to_hits <- function(x) suppressWarnings(as.numeric(ifelse(x == "<1", 0.5, x)))
+
+# Dates come as "2021-12-19", "2021-12-19T05" or "Dec 19, 2021",
+# depending on the export version.
+parse_trends_date <- function(x) {
+  d <- as.Date(substr(x, 1, 10), format = "%Y-%m-%d")
+  d[is.na(d)] <- as.Date(x[is.na(d)], format = "%b %d, %Y")
+  d
+}
+
+# Read a website CSV. Handles the old export ("Category:" line, blank line,
+# then "Week,Trump: (United States),...") and the newer one (header first).
+read_trends_csv <- function(file) {
+  path <- file.path(data_dir, file)
+  if (!file.exists(path)) return(NULL)
+  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+  lines[1] <- sub("^﻿", "", lines[1])
+  hdr <- grep('^"?(Week|Day|Month|Time|Date)"?,', lines)[1]
+  if (is.na(hdr)) stop("No header row found in ", path)
+  raw <- utils::read.csv(text = paste(lines[hdr:length(lines)], collapse = "\n"),
+                         check.names = FALSE, colClasses = "character")
+  names(raw)[1] <- "date"
+  raw |>
+    pivot_longer(-date, names_to = "keyword", values_to = "hits_raw") |>
+    mutate(keyword = trimws(sub(":.*$", "", keyword)),
+           date    = parse_trends_date(date),
+           hits    = to_hits(hits_raw),
+           source  = "Website")
+}
+
+# A thin wrapper around gtrendsR::gtrends(). The first successful pull is
+# cached (RDS with a timestamp, plus a dated CSV like the course script's
+# write_csv line); every later render reads the cache. NULL if a pull fails.
+pull_trends <- function(name, ...) {
+  path <- file.path(data_dir, paste0(name, ".rds"))
+  if (file.exists(path)) return(readRDS(path))
+  if (!requireNamespace("gtrendsR", quietly = TRUE)) return(NULL)
+  res <- tryCatch(gtrendsR::gtrends(...),
+                  error = function(e) { message(name, ": ", conditionMessage(e)); NULL })
+  if (!is.null(res)) {
+    attr(res, "pulled_at") <- Sys.time()
+    saveRDS(res, path)
+    if (!is.null(res$interest_over_time))
+      write_csv(res$interest_over_time,
+                file.path(data_dir, paste0(name, "_", Sys.Date(), ".csv")))
+  }
+  Sys.sleep(5)  # be kind to the endpoint
+  res
+}
+
+tidy_iot <- function(res) {
+  if (is.null(res) || is.null(res$interest_over_time)) return(NULL)
+  res$interest_over_time |>
+    mutate(date = as.Date(date), hits = to_hits(hits),
+           keyword = as.character(keyword), geo = as.character(geo),
+           source = "gtrendsR")
+}
+
+plot_trends <- function(df, title, colour = keyword, base_size = 12) {
+  ggplot(df, aes(date, hits, colour = {{ colour }})) +
+    geom_line(linewidth = 0.6) +
+    scale_colour_brewer(palette = "Dark2") +
+    scale_y_continuous(limits = c(0, 100)) +
+    labs(title = title, x = NULL, y = "Search interest (0-100)", colour = NULL) +
+    theme_minimal(base_size = base_size) +
+    theme(legend.position = if (n_distinct(pull(df, {{ colour }})) > 1) "top" else "none",
+          plot.title.position = "plot")
+}
+
+# Text helpers for inline answers
+web_pending <- "*(website download not added yet)*"
+r_pending   <- "*(R pull not cached yet)*"
+fmt_day     <- function(d) paste0(format(d, "%B "), as.integer(format(d, "%d")), format(d, ", %Y"))
+
+date_range <- function(df) {
+  if (is.null(df)) return(web_pending)
+  if (interval_of(df) == "monthly") return(paste(format(min(df$date), "%B %Y"), "to", format(max(df$date), "%B %Y")))
+  paste(fmt_day(min(df$date)), "to", fmt_day(max(df$date)))
+}
+
+interval_of <- function(df, pending = web_pending) {
+  if (is.null(df)) return(pending)
+  step <- as.numeric(median(diff(sort(unique(df$date)))))
+  if (step < 1) "hourly" else if (step == 1) "daily" else if (step == 7) "weekly"
+  else if (step >= 28) "monthly" else paste(step, "days")
+}
+
+peak_of <- function(df, pending = web_pending) {
+  if (is.null(df)) return(pending)
+  top <- df |> filter(hits == max(hits, na.rm = TRUE)) |> slice(1)
+  paste0("**", top$keyword, "** in the week of ", fmt_day(top$date))
+}
+
+# Line up website and R values for the same dates and terms
+line_up <- function(web_df, r_df) {
+  if (is.null(web_df) || is.null(r_df)) return(NULL)
+  out <- inner_join(web_df |> select(date, term, website = hits),
+                    r_df   |> select(date, term, gtrendsR = hits),
+                    by = c("date", "term")) |>
+    mutate(diff = gtrendsR - website)
+  if (nrow(out) == 0) NULL else out
+}
+
+cmp_table <- function(cmp) {
+  cmp |>
+    group_by(term) |>
+    summarise(rows = n(), identical = sum(diff == 0),
+              mean_diff = round(mean(diff), 2), max_abs_diff = max(abs(diff)),
+              .groups = "drop") |>
+    knitr::kable()
+}
+
+cmp_plot <- function(cmp, title) {
+  cmp |>
+    pivot_longer(c(website, gtrendsR), names_to = "method", values_to = "hits") |>
+    ggplot(aes(date, hits, colour = method)) +
+    geom_line(linewidth = 0.5) +
+    facet_wrap(~ term, ncol = 1) +
+    scale_colour_brewer(palette = "Dark2") +
+    labs(title = title, x = NULL, y = "Search interest (0-100)", colour = NULL) +
+    theme_minimal(base_size = 12) +
+    theme(legend.position = "top", plot.title.position = "plot")
+}
+
+cmp_sentence <- function(cmp, unit = "week", pending = web_pending) {
+  if (is.null(cmp)) return(pending)
+  if (all(cmp$diff == 0)) return(paste0("The two series are identical ", unit, " for ", unit, "."))
+  avg <- round(mean(cmp$diff), 2)
+  direction <- if (avg == 0) "with no consistent direction" else
+    paste0("and the gtrendsR values are ", if (avg > 0) "higher" else "lower",
+           " by ", abs(avg), " points on average")
+  paste0("The numbers are not identical: ", sum(cmp$diff != 0), " of ", nrow(cmp), " ",
+         unit, "-term pairs differ, by up to ", max(abs(cmp$diff)), " points, ", direction, ".")
+}
+```
+
+## Datasheet
+
+Every choice behind the data, so anyone (including me, later) can rebuild these files. The website rows were recorded by hand at the moment of download. The R rows are read from the cached `gtrendsR` objects, which record their own parameters and pull time.
+
+**Website pulls (trends.google.com)**
+
+| File in `data/a2/` | Search terms | Geography | Time window | Category | Search type |
+|-----------|-----------|-----------|-----------|-----------|-----------|
+| `web_trump_2020_2026.csv` | Trump (searched alone) | United States | Jan 1, 2020 to Dec 14, 2026 | All categories | Web Search |
+| `web_kamala_harris_2020_2026.csv` | Kamala Harris (searched alone) | United States | Jan 1, 2020 to Dec 14, 2026 | All categories | Web Search |
+| `web_election_2020_2026.csv` | Election (searched alone) | United States | Jan 1, 2020 to Dec 14, 2026 | All categories | Web Search |
+| `web_phrase_trump_harris_election.csv` | "Trump Harris Election" (all three words in one box) | United States | Jan 1, 2020 to Dec 14, 2026 | All categories | Web Search |
+| `web_phrase_trump_election.csv` | "Trump Election" (both words in one box) | United States | Jan 1, 2020 to Dec 14, 2026 | All categories | Web Search |
+| `web_my_term.csv` | Kalshi | United States | Jan 1, 2020 to Dec 14, 2026 | All categories | Web Search |
+| `web_trump_harris_election.csv` | Trump, Kamala Harris, Election (compared in one search) | United States | Past 5 years | All categories | Web Search |
+| `web_trump_election.csv` | Trump, Election (compared in one search) | United States | Past 5 years | All categories | Web Search |
+
+**R pulls (gtrendsR)**
+
+```{r}
+#| label: r-datasheet
+#| echo: false
+
+r_pulls <- c(s1_us_5y      = "3a. Same query as the website",
+             s2_trump_all  = "3b. Full history",
+             s3_trump_gb   = "3b. Another country",
+             s4_trump_3geo = "3b. Three countries",
+             s5_world      = "3b. Worldwide",
+             s6_tct        = "3c. All data frames",
+             terms_harris  = "Note on terms",
+             own_term_2020 = "1d. My own term, 2020-2026",
+             s7_run1       = "4c. Repeat call, run 1",
+             s7_run2       = "4c. Repeat call, run 2",
+             alone_trump         = "4a. Trump alone, 2020-2026",
+             alone_kamala_harris = "4a. Kamala Harris alone, 2020-2026",
+             alone_election      = "4a. Election alone, 2020-2026")
+
+lapply(names(r_pulls), function(n) {
+  path <- file.path(data_dir, paste0(n, ".rds"))
+  if (!file.exists(path)) return(tibble(Pull = r_pulls[[n]], `Pulled at` = "not pulled yet"))
+  res <- readRDS(path)
+  iot <- res$interest_over_time
+  tibble(Pull        = r_pulls[[n]],
+         Terms       = paste(unique(iot$keyword), collapse = ", "),
+         Geography   = paste(unique(iot$geo), collapse = ", "),
+         Window      = paste(unique(iot$time), collapse = ", "),
+         Property    = paste(unique(iot$gprop), collapse = ", "),
+         Category    = paste(unique(iot$category), collapse = ", "),
+         `Pulled at` = format(attr(res, "pulled_at"), "%b %d, %Y %H:%M %Z"))
+}) |>
+  bind_rows() |>
+  relocate(`Pulled at`, .after = last_col()) |>
+  mutate(across(everything(), ~ replace_na(.x, ""))) |>
+  knitr::kable()
+```
+
+```{r}
+#| label: web-status
+#| echo: false
+#| results: asis
+
+missing_web <- web_files[!file.exists(file.path(data_dir, web_files))]
+if (length(missing_web) > 0) {
+  cat("::: {.callout-warning}\n## Website downloads still needed\n\n",
+      "Save these from trends.google.com into `data/a2/` and re-render. ",
+      "The answers that depend on them fill in automatically.\n\n",
+      paste0("- `", missing_web, "`", collapse = "\n"), "\n:::\n", sep = "")
+}
+```
+
+## A. Google Trends data
+
+### 1. Collecting it from the website
+
+I searched **Trump**, **Kamala Harris** and **Election** on trends.google.com with the settings in the datasheet, downloaded the CSV, and repeated the search with a term of my own that is currently in the news, **`r my_term`**. I also searched each of the three terms on its own over January 2020 to December 2026, which turned out to be the clearest way to see how Trends scales its numbers.
+
+```{r}
+#| label: web-data
+
+web     <- read_trends_csv(web_files[["five_year"]])
+web_7y  <- bind_rows(lapply(web_files[c("trump_7y", "harris_7y", "election_7y")], read_trends_csv))
+if (nrow(web_7y) == 0) web_7y <- NULL
+web_two <- read_trends_csv(web_files[["two_terms"]])
+web_own <- read_trends_csv(web_files[["own_term"]])
+
+if (!is.null(web)) plot_trends(web, "Website: Trump, Kamala Harris, Election (US, past 5 years)")
+```
+
+```{r}
+#| label: own-term
+
+# Same window as the website download, so the two lines can share one chart
+own_r <- pull_trends("own_term_2020", my_term, onlyInterest = TRUE,
+                     geo = "US", time = "2020-01-01 2026-12-14")
+own <- bind_rows(web_own, tidy_iot(own_r))
+if (nrow(own) > 0) {
+  plot_trends(own, paste0(my_term, " (US, 2020-2026): website and gtrendsR"), colour = source)
+}
+```
+
+### 2. Looking at what I got
+
+```{r}
+#| label: single-term-facts
+#| include: false
+
+lag_note <- if (!is.null(web_7y) && max(web_7y$date) < web_7y_pulled - 60) {
+  paste0(", even though I downloaded them on ", fmt_day(web_7y_pulled),
+         ". The monthly series stops at ", format(max(web_7y$date), "%B %Y"),
+         ", so the most recent months of the window are not in the files")
+} else ""
+
+alone_peaks <- if (is.null(web_7y)) web_pending else {
+  web_7y |>
+    group_by(keyword) |>
+    slice_max(hits, n = 1, with_ties = FALSE) |>
+    ungroup() |>
+    mutate(txt = paste0(keyword, " in ", format(date, "%B %Y"))) |>
+    pull(txt) |>
+    paste(collapse = ", ")
+}
+```
+
+**a. Dates.** The five-year comparison file runs from `r date_range(web)`. The three single-term files run from ``` r date_range(web_7y)``r lag_note ```.
+
+**b. Interval.** The five-year file is `r interval_of(web)`. When I widened the window to January 2020 through December 2026, the files came back `r interval_of(web_7y)`. The interval follows the window, not any setting I chose: a few days gives hourly data, up to about nine months gives daily data, up to five years gives weekly data, and anything longer gives monthly data.
+
+**c. Units.** There are no units in the usual sense. Each value is the share of all searches in that place and time that went to the term, rescaled so the single highest point in the whole query is 100. In my file the 100 belongs to `r peak_of(web)`. A 50 means half of that peak share. A 0 means too little volume to report, not zero searches, and very small values appear as `<1` (read here as 0.5).
+
+```{r}
+#| label: alone-plot
+#| fig-height: 3
+
+if (!is.null(web_7y)) {
+  plot_trends(web_7y, "Each term searched alone (website, US, 2020-2026)", base_size = 10) +
+    facet_wrap(~ keyword, ncol = 3) +
+    theme(legend.position = "none")
+}
+```
+
+Searching each term on its own shows why that matters. Every file has its own 100, set by its own peak: `r alone_peaks`. Those 100s are very different amounts of searching, so the three files cannot be compared with each other. Only terms entered together in one search share a scale.
+
+**d. Dropping a term.**
+
+```{r}
+#| label: drop-term
+
+drop_cmp <- if (!is.null(web) && !is.null(web_two)) {
+  inner_join(web |> select(date, keyword, three_terms = hits),
+             web_two |> select(date, keyword, two_terms = hits),
+             by = c("date", "keyword")) |>
+    group_by(keyword) |>
+    summarise(weeks = n(),
+              weeks_changed = sum(three_terms != two_terms),
+              mean_change = round(mean(two_terms - three_terms), 2),
+              .groups = "drop")
+}
+if (!is.null(drop_cmp)) knitr::kable(drop_cmp)
+```
+
+`r if (is.null(drop_cmp)) web_pending else if (all(drop_cmp$weeks_changed == 0)) "Removing Kamala Harris left Trump and Election unchanged, because the peak (the 100) belongs to a term that stayed in the query." else "Removing Kamala Harris changed the other two series. The query is rescaled to its own peak, so taking a term out can move the 100, and every other number moves with it."` Trends numbers are only comparable inside a single query.
+
+### 3. Collecting it from R
+
+**a. The same query from R.** The first call in `gtrendsR01.R` repeats the website query. `pull_trends()` (see the [appendix](#appendix-helper-functions)) wraps `gtrendsR::gtrends()` and caches the first successful pull, since the next call will not return the same numbers.
+
+```{r}
+#| label: s1
+
+TrumpHarrisElection <- pull_trends("s1_us_5y", c("Trump", "Harris", "election"),
+                                   onlyInterest = TRUE,
+                                   geo          = "US",
+                                   gprop        = "web",
+                                   time         = "today+5-y",   # last five years
+                                   category     = 0)
+the_df <- tidy_iot(TrumpHarrisElection)
+if (!is.null(the_df)) plot_trends(the_df, "gtrendsR: Trump, Harris, election (US, past 5 years)")
+```
+
+The R pull covers `r if (is.null(the_df)) r_pending else paste(fmt_day(min(the_df$date)), "to", fmt_day(max(the_df$date)))`, is `r interval_of(the_df, r_pending)`, and its 100 belongs to `r peak_of(the_df, r_pending)`.
+
+**b. The rest of the script.**
+
+```{r}
+#| label: s2-s5
+#| layout-ncol: 2
+#| fig-width: 5
+#| fig-height: 3.4
+
+s2 <- pull_trends("s2_trump_all", "Trump", onlyInterest = TRUE,
+                  geo = "US", time = "all")
+s3 <- pull_trends("s3_trump_gb", "Trump", onlyInterest = TRUE,
+                  geo = "GB", time = "today+5-y")
+s4 <- pull_trends("s4_trump_3geo", "Trump", onlyInterest = TRUE,
+                  geo = c("US", "GB", "TW"), time = "today+5-y")
+s5 <- pull_trends("s5_world", c("Trump", "Harris", "election"),
+                  onlyInterest = TRUE, time = "today+5-y")
+
+r2 <- tidy_iot(s2); r3 <- tidy_iot(s3); r4 <- tidy_iot(s4); r5 <- tidy_iot(s5)
+if (!is.null(r2)) print(plot_trends(r2, "Trump, US, since 2004", base_size = 10))
+if (!is.null(r3)) print(plot_trends(r3, "Trump, United Kingdom, 5 years", base_size = 10))
+if (!is.null(r4)) print(plot_trends(r4, "Trump in US, GB and TW", colour = geo, base_size = 10))
+if (!is.null(r5)) print(plot_trends(r5, "Trump, Harris, election worldwide", base_size = 10))
+
+geo_peaks <- if (!is.null(r4)) r4 |> group_by(geo) |> summarise(peak = max(hits))
+```
+
+The full-history pull comes back `r interval_of(r2, r_pending)`, the same resolution the website uses for long windows. The three-country pull shares one scale, so the peaks are `r if (is.null(geo_peaks)) r_pending else paste0(geo_peaks$geo, " ", geo_peaks$peak, collapse = ", ")`. Each line is a share of its own country's searches, but all three are rescaled against the single highest point among them.
+
+**c. Section 6, `names(tct)`.**
+
+```{r}
+#| label: s6
+
+tct <- pull_trends("s6_tct", "Trump", geo = "US", time = "today 12-m")  # onlyInterest left at FALSE
+if (!is.null(tct)) names(tct)
+```
+
+The website's main CSV gave me only the first of these, `interest_over_time`. The R object also carries interest by country, region, metro area (DMA) and city, plus related topics and related queries. On the website each of those is a separate panel with its own download button.
+
+**A note on terms.**
+
+```{r}
+#| label: harris-terms
+
+# Both versions in ONE query, so they share a scale
+terms <- pull_trends("terms_harris", c("Kamala Harris", "Harris"),
+                     onlyInterest = TRUE, geo = "US", time = "today+5-y")
+rt <- tidy_iot(terms)
+harris_cmp <- if (!is.null(rt)) {
+  rt |> select(date, keyword, hits) |> pivot_wider(names_from = keyword, values_from = hits)
+}
+if (!is.null(rt)) plot_trends(rt, "'Kamala Harris' vs 'Harris' in one query (US, past 5 years)")
+```
+
+`r if (is.null(harris_cmp)) r_pending else paste0("The two series are not the same. They move together (correlation ", round(cor(harris_cmp[["Kamala Harris"]], harris_cmp[["Harris"]], use = "complete.obs"), 2), "), but 'Harris' averages ", round(mean(harris_cmp[["Harris"]], na.rm = TRUE), 1), " against ", round(mean(harris_cmp[["Kamala Harris"]], na.rm = TRUE), 1), " for 'Kamala Harris'.")` 'Harris' also catches Harris County, Harris Teeter, and thousands of other people named Harris, while 'Kamala Harris' misses everyone who typed only her last name. A search term is a measurement instrument, not the concept. The words I choose decide what I am actually measuring, so the term has to be justified and reported like any other variable definition. Google's *topic* option ("Kamala Harris, Former Vice President") narrows the gap, at the cost of not knowing which searches Google grouped into it.
+
+Typing several words into one search box changes the concept too.
+
+```{r}
+#| label: phrase-terms
+#| fig-height: 3
+
+phrases <- bind_rows(read_trends_csv(web_files[["phrase_3"]]),
+                     read_trends_csv(web_files[["phrase_2"]]))
+phrase_facts <- if (nrow(phrases) > 0) {
+  phrases |>
+    group_by(keyword) |>
+    summarise(peak  = format(date[which.max(hits)], "%B %Y"),
+              zeros = sum(hits == 0), months = n(), .groups = "drop")
+}
+if (nrow(phrases) > 0) {
+  plot_trends(phrases, "Several words in one search box (website, US, 2020-2026)", base_size = 10) +
+    facet_wrap(~ keyword, ncol = 2) +
+    theme(legend.position = "none")
+}
+```
+
+`r if (is.null(phrase_facts)) web_pending else paste0("Trends treats them as one search term that only counts searches containing every word. ", paste0("'", phrase_facts$keyword, "' peaks in ", phrase_facts$peak, " and is 0 in ", phrase_facts$zeros, " of ", phrase_facts$months, " months", collapse = "; "), ".")` That is a narrow slice of election-season searching, not the three terms added together, and it is a different measure from entering the terms separately to compare them.
+
+### 4. Comparing the two methods
+
+**a. Lining the two series up.** I lined up two pairs. The first is each term searched alone over January 2020 to December 2026, pulled once from the website and once from R with the same window.
+
+```{r}
+#| label: compare-alone
+
+alone_terms <- c("Trump", "Kamala Harris", "Election")
+r_alone <- bind_rows(lapply(alone_terms, function(k) {
+  tidy_iot(pull_trends(paste0("alone_", tolower(gsub(" ", "_", k))), k,
+                       onlyInterest = TRUE, geo = "US", time = "2020-01-01 2026-12-14"))
+}))
+cmp_alone <- if (!is.null(web_7y) && nrow(r_alone) > 0) {
+  line_up(web_7y |> mutate(term = keyword), r_alone |> mutate(term = keyword))
+}
+if (!is.null(cmp_alone)) cmp_table(cmp_alone)
+```
+
+```{r}
+#| label: compare-alone-plot
+
+if (!is.null(cmp_alone)) cmp_plot(cmp_alone, "Each term alone, 2020-2026: website vs gtrendsR")
+```
+
+`r cmp_sentence(cmp_alone, "month", pending = r_pending)` The term, place and window are the same, so any gap here comes from Google's sample and the time between pulls, not from my choices.
+
+The second pair is the three-term, five-year query from A.1 against the first call in the script.
+
+```{r}
+#| label: compare
+
+cmp <- if (!is.null(web) && !is.null(the_df)) {
+  line_up(web |> mutate(term = tolower(sub("Kamala ", "", keyword))),
+          the_df |> mutate(term = tolower(keyword)))
+}
+if (!is.null(cmp)) cmp_table(cmp)
+```
+
+```{r}
+#| label: compare-plot
+
+if (!is.null(cmp)) cmp_plot(cmp, "Three terms, past 5 years: website vs gtrendsR")
+```
+
+`r cmp_sentence(cmp)` Part of this gap is built in. The website query used "Kamala Harris" and the script uses "Harris", and because the three terms share one scale, changing one term can rescale the other two.
+
+**b. Differences between the two methods.**
+
+- **Reproducibility.** Neither method regenerates my file exactly, because Google draws a new sample and the window moves with the date. R gets closer: the code is the recipe, and the cached file is the exact data I used.
+- **Provenance.** R records the query for me. Every `gtrendsR` row carries `geo`, `time`, `gprop` and `category`, which is how the R half of the datasheet fills itself in. The website CSV records almost nothing, so its half had to be written by hand.
+- **Scale.** A query takes at most five terms and each query is scaled to its own peak, so fifty terms means at least ten queries that only compare through a shared anchor term. In R that is a loop. By hand it is an afternoon of clicking and renaming files, with a mistake somewhere.
+- **Fragility.** The website breaks visibly. `gtrendsR` breaks quietly: it scrapes an unofficial endpoint, so a Google change or rate limiting (HTTP 429) can make it fail or return empty data. I only know if the code checks, which is why every pull here is wrapped in `tryCatch` and cached.
+
+**c. Section 7: the same call twice.**
+
+```{r}
+#| label: s7
+
+s7_call <- function(name) pull_trends(name, c("Trump", "Harris", "election"),
+                                      onlyInterest = TRUE, geo = "US", time = "today+5-y")
+s7a <- s7_call("s7_run1")
+# Run 2 is pulled on a later render, once run 1 is at least 3 minutes old
+run1_age <- if (is.null(s7a)) 0 else difftime(Sys.time(), attr(s7a, "pulled_at"), units = "mins")
+s7b <- if (file.exists(file.path(data_dir, "s7_run2.rds")) || run1_age >= 3) s7_call("s7_run2")
+
+r7a <- tidy_iot(s7a); r7b <- tidy_iot(s7b)
+s7_cmp <- if (!is.null(r7a) && !is.null(r7b)) {
+  inner_join(r7a |> select(date, keyword, run1 = hits),
+             r7b |> select(date, keyword, run2 = hits), by = c("date", "keyword"))
+}
+if (!is.null(s7_cmp)) {
+  s7_cmp |>
+    group_by(keyword) |>
+    summarise(weeks = n(), changed = sum(run1 != run2),
+              max_abs_diff = max(abs(run1 - run2)), .groups = "drop") |>
+    knitr::kable()
+}
+```
+
+`r if (is.null(s7_cmp)) "*(second run not cached yet; re-render to pull it)*" else if (all(s7_cmp$run1 == s7_cmp$run2)) paste0("Both runs, ", round(as.numeric(difftime(attr(s7b, 'pulled_at'), attr(s7a, 'pulled_at'), units = 'mins'))), " minutes apart, returned the same numbers. Google caches results for a while, so calls minutes apart often match while pulls on different days usually do not.") else paste0("The two runs did not match: ", sum(s7_cmp$run1 != s7_cmp$run2), " of ", nrow(s7_cmp), " values changed, by up to ", max(abs(s7_cmp$run1 - s7_cmp$run2)), " points.")` Because Trends is computed from a sample, every number carries sampling error that Google does not report. A finding from this source should be stated as a pattern (a spike, a trend, a ranking that holds across pulls), never as a precise value, and should come with the pull date and the cached file.
+
+## Reflection
+
+The website is faster for a first look, but R is what makes this data defensible: it writes the query down, returns the extra tables in one call, and can be rerun. Its weakness is that it depends on an unofficial service that can change without warning, so the cached file, not the script, is the real record of what I analyzed.
+
+## Appendix: helper functions {#appendix-helper-functions}
+
+```{r}
+#| label: appendix
+#| ref.label: setup
+#| eval: false
+```

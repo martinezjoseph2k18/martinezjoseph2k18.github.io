@@ -1,0 +1,7 @@
+target,url,allowed,checked_at
+Wikipedia: reserves (URL as given),https://en.wikipedia.org/wiki/List_of_countries_by_foreign-exchange_reserves,TRUE,2026-12-14 20:25 CST
+Wikipedia: reserves (URL it redirects to),https://en.wikipedia.org/wiki/List_of_countries_by_foreign_exchange_reserves,TRUE,2026-12-14 20:25 CST
+Wikipedia: largest banks,https://en.wikipedia.org/wiki/List_of_largest_banks,TRUE,2026-12-14 20:25 CST
+books.toscrape.com catalogue,https://books.toscrape.com/catalogue/page-1.html,TRUE,2026-12-14 20:25 CST
+Kalshi market pages,https://kalshi.com/markets,TRUE,2026-12-14 20:25 CST
+Kalshi site search,https://kalshi.com/search,TRUE,2026-12-14 20:25 CST
