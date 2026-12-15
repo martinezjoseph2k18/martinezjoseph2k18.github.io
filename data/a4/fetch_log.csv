@@ -1,0 +1,8 @@
+file,url,final_url,status,fetched_at
+books_page_1.html,https://books.toscrape.com/catalogue/page-1.html,https://books.toscrape.com/catalogue/page-1.html,200,2026-12-14 20:03:12 CST
+books_page_2.html,https://books.toscrape.com/catalogue/page-2.html,https://books.toscrape.com/catalogue/page-2.html,200,2026-12-14 20:03:14 CST
+books_page_3.html,https://books.toscrape.com/catalogue/page-3.html,https://books.toscrape.com/catalogue/page-3.html,200,2026-12-14 20:03:15 CST
+books_page_4.html,https://books.toscrape.com/catalogue/page-4.html,https://books.toscrape.com/catalogue/page-4.html,200,2026-12-14 20:03:17 CST
+books_page_5.html,https://books.toscrape.com/catalogue/page-5.html,https://books.toscrape.com/catalogue/page-5.html,200,2026-12-14 20:03:18 CST
+wiki_fx_reserves.html,https://en.wikipedia.org/wiki/List_of_countries_by_foreign-exchange_reserves,https://en.wikipedia.org/wiki/List_of_countries_by_foreign-exchange_reserves,200,2026-12-14 20:03:21 CST
+wiki_largest_banks.html,https://en.wikipedia.org/wiki/List_of_largest_banks,https://en.wikipedia.org/wiki/List_of_largest_banks,200,2026-12-14 20:03:23 CST

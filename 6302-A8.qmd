@@ -1,0 +1,910 @@
+---
+title: "EPPS 6302 Methods of Data Collection and Production | Fall 2026"
+subtitle: "Assignment 8 - Record Linkage: Linking TRS and TEA Records with Deterministic and Probabilistic Methods | November 17th, 2026"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# One-time install, if needed (phonics, not phonetic, which is not on CRAN):
+# install.packages(c("tidyverse", "stringdist", "phonics", "data.table", "logger"))
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(purrr)
+library(ggplot2)
+library(stringdist)
+library(data.table)
+
+# Everything the simulation writes goes here. data/a8/ is in .gitignore:
+# the records are fictional, but they are not posted (6c).
+data_dir <- "data/a8"
+dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+
+has_phonics <- requireNamespace("phonics", quietly = TRUE)
+has_logger  <- requireNamespace("logger", quietly = TRUE)
+
+# Soundex codes for Rule 3. stringdist's soundex is only a fallback for a
+# machine without phonics; both return the four-character American Soundex.
+soundex <- function(x) if (has_phonics) phonics::soundex(x) else stringdist::phonetic(x)
+
+# Pipeline log lines (hidden on the page by message: false, shown in the console)
+log_step <- function(...) {
+  msg <- paste0(...)
+  if (has_logger) logger::log_info(msg) else message(msg)
+}
+
+# ---- Settings: change these and re-render ---------------------------------
+
+seed    <- 42                       # stays at the top of the generator (0c)
+n_trs   <- 500                      # records in the TRS file
+n_tea   <- 500                      # records in the TEA file
+n_true  <- 100                      # people who are in both files
+relative_share <- 0.15              # one-file people who are relatives of someone else
+rates   <- c(0.10, 0.20, 0.40)      # corruption rates in 2a (0.20 is the workshop's)
+base_rate <- 0.20
+
+workshop_weights <- c(last = 0.40, first = 0.30, dob = 0.30)
+workshop_match   <- 0.95            # score at or above this is a MATCH
+workshop_review  <- c(0.85, 0.95)   # REVIEW band
+thresholds       <- seq(0.70, 0.99, by = 0.01)
+agree_cut        <- 0.90            # a field "agrees" at or above this similarity (2d)
+
+# My cost assumptions (3b, 3c). A reader with different costs changes these.
+min_precision    <- 0.95   # auto-link only where at least 95% of links are right
+review_min_share <- 0.25   # a pair is worth a reviewer's time if 1 in 4 is a match
+
+# ---- Name pools for the fictional people ----------------------------------
+
+first_pool <- c("William", "Robert", "James", "John", "Michael", "David", "Richard",
+                "Joseph", "Thomas", "Christopher", "Daniel", "Matthew", "Anthony",
+                "Joshua", "Andrew", "Jose", "Juan", "Luis", "Carlos", "Jorge",
+                "Mary", "Patricia", "Jennifer", "Linda", "Elizabeth", "Barbara",
+                "Susan", "Jessica", "Sarah", "Karen", "Nancy", "Margaret", "Rebecca",
+                "Katherine", "Maria", "Ana", "Rosa", "Guadalupe", "Veronica",
+                "Alejandra", "Kimberly", "Deborah", "Stephanie", "Samantha",
+                "Victoria", "Pamela", "Cynthia", "Angela", "Brenda", "Teresa")
+
+nicknames <- c(William = "Bill", Robert = "Bob", James = "Jim", John = "Jack",
+               Michael = "Mike", David = "Dave", Richard = "Rick", Joseph = "Joe",
+               Thomas = "Tom", Christopher = "Chris", Daniel = "Dan", Matthew = "Matt",
+               Anthony = "Tony", Joshua = "Josh", Andrew = "Andy", Elizabeth = "Liz",
+               Barbara = "Barb", Susan = "Sue", Jessica = "Jess", Katherine = "Kate",
+               Margaret = "Peggy", Rebecca = "Becky", Patricia = "Pat", Jennifer = "Jen",
+               Deborah = "Deb", Stephanie = "Steph", Samantha = "Sam", Victoria = "Vicky",
+               Pamela = "Pam", Cynthia = "Cindy", Kimberly = "Kim", Guadalupe = "Lupe",
+               Teresa = "Terry", Veronica = "Ronnie", Alejandra = "Ale")
+
+# Surname weights are skewed on purpose, the way Texas surnames are:
+# a few names are very common, most are rare.
+last_pool <- c(Garcia = 40, Martinez = 35, Hernandez = 32, Lopez = 28, Gonzalez = 28,
+               Rodriguez = 26, Smith = 25, Johnson = 22, Williams = 18, Brown = 16,
+               Jones = 15, Perez = 15, Sanchez = 14, Ramirez = 13, Nguyen = 12,
+               Davis = 12, Miller = 11, Wilson = 10, Torres = 10, Flores = 10,
+               Rivera = 9, Moore = 9, Taylor = 9, Anderson = 8, Thomas = 8, Jackson = 8,
+               White = 7, Harris = 7, Martin = 7, Thompson = 7, Clark = 6, Lewis = 6,
+               Robinson = 6, Walker = 6, Young = 5, Allen = 5, King = 5, Wright = 5,
+               Scott = 5, Green = 5, Baker = 4, Adams = 4, Nelson = 4, Hill = 4,
+               Campbell = 4, Mitchell = 4, Roberts = 4, Carter = 4, Phillips = 4,
+               Evans = 4, Turner = 3, Diaz = 3, Parker = 3, Cruz = 3, Edwards = 3,
+               Collins = 3, Reyes = 3, Stewart = 3, Morris = 3, Morales = 3, Murphy = 3,
+               Cook = 3, Rogers = 3, Gutierrez = 3, Ortiz = 3, Morgan = 3, Cooper = 3,
+               Peterson = 3, Bailey = 3, Reed = 3, Kelly = 2, Howard = 2, Ramos = 2,
+               Kim = 2, Cox = 2, Ward = 2, Richardson = 2, Watson = 2, Brooks = 2,
+               Chavez = 2, Wood = 2, James = 2, Bennett = 2, Gray = 2, Mendoza = 2,
+               Ruiz = 2, Hughes = 2, Price = 2, Alvarez = 2, Castillo = 2, Sanders = 2,
+               Patel = 2, Myers = 2, Long = 2, Ross = 2, Foster = 2, Jimenez = 2,
+               Powell = 2, Okafor = 1, Vasquez = 1, Kowalski = 1, Yamamoto = 1,
+               Abernathy = 1, Fitzgerald = 1, Delacruz = 1, Zimmerman = 1, Ochoa = 1,
+               Quintanilla = 1, Villarreal = 1, Ybarra = 1)
+
+# ---- Corruption functions --------------------------------------------------
+
+# One keyboard-style error in a name: substitute, delete, insert or swap two
+# neighbouring letters, at any position (so sometimes the first letter).
+make_typo <- function(x, op, pos, letter) {
+  ch <- strsplit(x, "")[[1]]
+  n  <- length(ch)
+  pos <- min(pos, n)
+  ch <- switch(op,
+    substitute = { ch[pos] <- letter; ch },
+    delete     = if (n > 3) ch[-pos] else { ch[pos] <- letter; ch },
+    insert     = append(ch, letter, after = pos),
+    transpose  = { if (pos == n) pos <- n - 1; ch[c(pos, pos + 1)] <- ch[c(pos + 1, pos)]; ch })
+  out <- paste(ch, collapse = "")
+  substr(out, 1, 1) <- toupper(substr(out, 1, 1))
+  out
+}
+
+# A nickname if the name has a common one, otherwise the first initial
+make_abbreviation <- function(first, use_nickname) {
+  if (use_nickname && first %in% names(nicknames)) unname(nicknames[first]) else substr(first, 1, 1)
+}
+
+# Day and month swapped (when the day can be a month), a year one to three off,
+# or a day one to three off
+make_date_error <- function(d, kind, shift) {
+  day <- as.integer(format(d, "%d")); mon <- as.integer(format(d, "%m"))
+  if (kind == "swap" && day <= 12 && day != mon) {
+    return(as.Date(sprintf("%s-%02d-%02d", format(d, "%Y"), day, mon)))
+  }
+  if (kind == "year") {
+    y <- as.integer(format(d, "%Y")) + shift
+    out <- as.Date(sprintf("%d-%s", y, format(d, "%m-%d")), optional = TRUE)
+    return(if (is.na(out)) d + 365 else out)
+  }
+  d + shift
+}
+
+# ---- The data-generating process --------------------------------------------
+
+# Two administrative files that share n_true people. A share `rate` of those
+# shared people have one corrupted field in the TEA copy. All the random draws
+# happen in the same order for every rate, and the corrupted people are the
+# first round(rate * n_true) of one fixed shuffle, so the 10% set sits inside
+# the 20% set, which sits inside the 40% set.
+simulate_files <- function(rate, n_trs = 500, n_tea = 500, n_true = 100) {
+  set.seed(seed)
+  n_people <- n_trs + n_tea - n_true
+  people <- tibble(
+    person = seq_len(n_people),
+    first  = sample(first_pool, n_people, replace = TRUE),
+    last   = sample(names(last_pool), n_people, replace = TRUE, prob = last_pool),
+    dob    = as.Date("1960-01-01") + sample(0:(365 * 38), n_people, replace = TRUE))
+
+  # Teachers marry teachers and siblings go into the same line of work. A
+  # share of the people who are in only one file are relatives of someone
+  # else: same last name, a different first name, and a birth date within
+  # three years (or the very same date, for twins).
+  rel <- sort(sample((n_true + 1):n_people, round(relative_share * (n_people - n_true))))
+  for (r in rel) {
+    anchor <- sample(seq_len(r - 1), 1)
+    twin   <- runif(1) < 0.15
+    people$last[r]  <- people$last[anchor]
+    people$first[r] <- sample(setdiff(first_pool, people$first[anchor]), 1)
+    people$dob[r]   <- people$dob[anchor] + if (twin) 0 else sample(-1100:1100, 1)
+  }
+
+  # Corruption plan for every shared person, drawn whatever the rate. Each
+  # corrupted record gets one kind of error, and half of them get a second kind
+  # too: records that are wrong in one place tend to be wrong in another.
+  types <- c("typo", "abbreviation", "date")
+  plan <- tibble(
+    person   = sample(seq_len(n_true)),
+    type     = sample(types, n_true, replace = TRUE),
+    second   = sample(types, n_true, replace = TRUE),
+    two      = runif(n_true) < 0.5,
+    op       = sample(c("substitute", "delete", "insert", "transpose"), n_true, replace = TRUE),
+    op2      = sample(c("substitute", "delete", "insert", "transpose"), n_true, replace = TRUE),
+    two_typos = runif(n_true) < 0.3,
+    pos      = sample(1:8, n_true, replace = TRUE),
+    pos2     = sample(1:8, n_true, replace = TRUE),
+    letter   = sample(letters, n_true, replace = TRUE),
+    nickname = runif(n_true) < 0.5,
+    date_how = sample(c("swap", "year", "day"), n_true, replace = TRUE),
+    shift    = sample(c(-3:-1, 1:3), n_true, replace = TRUE))
+  plan$corrupted <- seq_len(n_true) <= round(rate * n_true)
+  plan$kinds <- map2(plan$type, ifelse(plan$two & plan$second != plan$type, plan$second, NA),
+                     \(a, b) na.omit(c(a, b)))
+
+  tea_people <- people[c(seq_len(n_true), (n_trs + 1):n_people), ]
+  for (k in which(plan$corrupted)) {
+    r <- which(tea_people$person == plan$person[k])
+    for (kind in plan$kinds[[k]]) {
+      if (kind == "typo") {
+        x <- make_typo(tea_people$last[r], plan$op[k], plan$pos[k], plan$letter[k])
+        if (plan$two_typos[k]) x <- make_typo(x, plan$op2[k], plan$pos2[k], plan$letter[k])
+        tea_people$last[r] <- x
+      }
+      if (kind == "abbreviation") tea_people$first[r] <- make_abbreviation(tea_people$first[r], plan$nickname[k])
+      if (kind == "date") tea_people$dob[r] <- make_date_error(tea_people$dob[r], plan$date_how[k], plan$shift[k])
+    }
+  }
+  plan$label <- map_chr(plan$kinds, \(x) paste(x, collapse = " + "))
+
+  # Each agency has its own ID system and its own formats: TRS keeps names in
+  # title case with ISO dates; TEA keeps names in capitals, sometimes with a
+  # middle initial, and dates as MM/DD/YYYY.
+  trs_ids <- sprintf("TRS%06d", sample(1e5:999999, n_trs))
+  tea_ids <- sprintf("TEA%06d", sample(1e5:999999, n_tea))
+  mid     <- ifelse(runif(n_tea) < 0.3, paste0(" ", sample(LETTERS, n_tea, replace = TRUE)), "")
+
+  trs <- people[seq_len(n_trs), ] |>
+    mutate(trs_id = trs_ids, first_name = first, last_name = last,
+           birth_date = format(dob, "%Y-%m-%d"))
+  tea <- tea_people |>
+    mutate(tea_id = tea_ids, FIRST_NM = paste0(toupper(first), mid),
+           LAST_NM = toupper(last), DOB = format(dob, "%m/%d/%Y"))
+
+  key <- inner_join(trs |> select(person, trs_id),
+                    tea |> select(person, tea_id), by = "person") |>
+    left_join(plan |> filter(corrupted) |> select(person, corruption = label), by = "person") |>
+    mutate(corruption = coalesce(corruption, "none"))
+
+  # Shuffle the row order so file position says nothing about matches
+  list(trs  = trs[sample(n_trs), c("trs_id", "first_name", "last_name", "birth_date")],
+       tea  = tea[sample(n_tea), c("tea_id", "FIRST_NM", "LAST_NM", "DOB")],
+       key  = key |> select(trs_id, tea_id, corruption),
+       rate = rate)
+}
+
+# Simulate once per rate and keep the files in data/a8/
+get_sim <- function(rate) {
+  path <- file.path(data_dir, sprintf("sim_rate_%.2f.rds", rate))
+  if (file.exists(path)) return(readRDS(path))
+  sim <- simulate_files(rate, n_trs, n_tea, n_true)
+  saveRDS(sim, path)
+  log_step("Simulated rate ", rate, ": ", nrow(sim$trs), " TRS, ", nrow(sim$tea), " TEA records")
+  sim
+}
+
+# ---- Standardization -----------------------------------------------------------
+
+std_first <- function(x) gsub("[^A-Z]", "", toupper(sub("\\s.*$", "", trimws(x))))
+std_last  <- function(x) gsub("[^A-Z]", "", toupper(x))
+
+standardize <- function(sim) {
+  a <- sim$trs |>
+    transmute(trs_id, first = std_first(first_name), last = std_last(last_name),
+              dob = as.Date(birth_date))
+  b <- sim$tea |>
+    transmute(tea_id, first = std_first(FIRST_NM), last = std_last(LAST_NM),
+              dob = as.Date(DOB, format = "%m/%d/%Y"))
+  add_keys <- function(d) d |> mutate(fi = substr(first, 1, 1), sx_last = soundex(last),
+                                      sx_first = soundex(first), dob_chr = format(dob, "%Y%m%d"))
+  list(trs = add_keys(a), tea = add_keys(b))
+}
+
+# ---- Deterministic rules ------------------------------------------------------
+
+rules <- list(`Rule 1` = c("first", "last", "dob"),       # exact name and birth date
+              `Rule 2` = c("last", "fi", "dob"),          # first initial only
+              `Rule 3` = c("sx_last", "fi", "dob"))       # last name sounds the same
+
+# A rule links a pair only when each record has exactly one candidate
+apply_rule <- function(a, b, keys) {
+  inner_join(a |> select(trs_id, all_of(keys)), b |> select(tea_id, all_of(keys)),
+             by = keys, relationship = "many-to-many") |>
+    add_count(trs_id, name = "n_a") |> add_count(tea_id, name = "n_b") |>
+    filter(n_a == 1, n_b == 1) |>
+    select(trs_id, tea_id)
+}
+
+run_deterministic <- function(std) {
+  a <- std$trs; b <- std$tea; out <- list()
+  for (r in names(rules)) {
+    l <- apply_rule(a, b, rules[[r]]) |> mutate(rule = r)
+    a <- a |> filter(!trs_id %in% l$trs_id)
+    b <- b |> filter(!tea_id %in% l$tea_id)
+    out[[r]] <- l
+    log_step(r, ": ", nrow(l), " links")
+  }
+  list(links = bind_rows(out), trs_left = a, tea_left = b)
+}
+
+# ---- Probabilistic step ---------------------------------------------------
+
+# Birth dates compared digit by digit: one wrong digit of eight scores 0.875
+dob_sim <- function(x, y) 1 - stringdist(x, y, method = "hamming") / 8
+
+compare_fields <- function(a, b, ia, ib) {
+  tibble(trs_id    = a$trs_id[ia], tea_id = b$tea_id[ib],
+         sim_first = stringsim(a$first[ia], b$first[ib], method = "jw", p = 0.1),
+         sim_last  = stringsim(a$last[ia],  b$last[ib],  method = "jw", p = 0.1),
+         sim_dob   = dob_sim(a$dob_chr[ia], b$dob_chr[ib]))
+}
+
+# Every pair of unlinked records, or only pairs whose last names share a first letter
+candidate_pairs <- function(a, b, block = FALSE) {
+  idx <- CJ(ia = seq_len(nrow(a)), ib = seq_len(nrow(b)))
+  if (block) {
+    la <- substr(a$last, 1, 1); lb <- substr(b$last, 1, 1)
+    idx <- idx[la[ia] == lb[ib]]
+  }
+  compare_fields(a, b, idx$ia, idx$ib)
+}
+
+add_score <- function(pairs, w) {
+  w <- w / sum(w)
+  pairs |> mutate(score = w[["first"]] * sim_first + w[["last"]] * sim_last + w[["dob"]] * sim_dob)
+}
+
+# One-to-one: take pairs from the highest score down, skipping any record that
+# is already linked. Because it works downward, the links above any threshold
+# are the same whatever happens below it, so one pass serves every threshold.
+assign_one_to_one <- function(pairs, floor = min(thresholds)) {
+  p <- pairs |> filter(score >= floor) |> arrange(desc(score))
+  used_a <- new.env(); used_b <- new.env(); keep <- logical(nrow(p))
+  for (k in seq_len(nrow(p))) {
+    if (is.null(used_a[[p$trs_id[k]]]) && is.null(used_b[[p$tea_id[k]]])) {
+      keep[k] <- TRUE; used_a[[p$trs_id[k]]] <- TRUE; used_b[[p$tea_id[k]]] <- TRUE
+    }
+  }
+  p[keep, ]
+}
+
+# The whole pipeline for one simulated pair of files
+link_files <- function(sim, weights = workshop_weights, block = FALSE, deterministic = TRUE) {
+  std <- standardize(sim)
+  det <- if (deterministic) run_deterministic(std) else
+    list(links = tibble(trs_id = character(), tea_id = character(), rule = character()),
+         trs_left = std$trs, tea_left = std$tea)
+  pairs <- candidate_pairs(det$trs_left, det$tea_left, block) |> add_score(weights)
+  log_step("Probabilistic step: ", nrow(pairs), " candidate pairs (blocking ", block, ")")
+  list(std = std, det = det$links, pairs = pairs, assigned = assign_one_to_one(pairs),
+       n_left = c(trs = nrow(det$trs_left), tea = nrow(det$tea_left)), weights = weights)
+}
+
+links_at <- function(res, t) {
+  bind_rows(res$det, res$assigned |> filter(score >= t) |> mutate(rule = "Probabilistic"))
+}
+
+# ---- Evaluation against the answer key ----------------------------------------
+
+evaluate <- function(links, key) {
+  n  <- nrow(links)
+  tp <- nrow(semi_join(links, key, by = c("trs_id", "tea_id")))
+  fp <- n - tp
+  fn <- nrow(key) - tp
+  tibble(links = n, tp = tp, fp = fp, fn = fn,
+         precision = if (n == 0) NA_real_ else tp / n,
+         recall = tp / nrow(key)) |>
+    mutate(f1 = 2 * precision * recall / (precision + recall))
+}
+
+# The validation set: every pair the pipeline linked or could link at the
+# lowest threshold, plus every true pair it never reached, labelled from the
+# answer key. Deterministic links come first, then probabilistic pairs from
+# the highest score down, then the true pairs that were never reached.
+validation_set <- function(res, key) {
+  v <- bind_rows(res$det |> mutate(score = NA_real_),
+                 res$assigned |> arrange(desc(score)) |> mutate(rule = "Probabilistic") |>
+                   select(trs_id, tea_id, rule, score))
+  missing <- anti_join(key, v, by = c("trs_id", "tea_id")) |>
+    transmute(trs_id, tea_id, rule = "Not reached", score = NA_real_)
+  bind_rows(v, missing) |>
+    mutate(is_match = paste(trs_id, tea_id) %in% paste(key$trs_id, key$tea_id))
+}
+
+# Precision, recall and F1 across thresholds. n_rows = 100 reproduces the
+# workshop's shortcut; n_rows = Inf uses the complete validation set.
+sensitivity_analysis <- function(validation, thresholds, n_rows = Inf) {
+  v <- head(validation, n_rows)
+  map_dfr(thresholds, function(t) {
+    linked <- v$rule %in% names(rules) | (v$rule == "Probabilistic" & !is.na(v$score) & v$score >= t)
+    tp <- sum(linked & v$is_match)
+    tibble(threshold = t, precision = tp / sum(linked), recall = tp / sum(v$is_match))
+  }) |>
+    mutate(f1 = 2 * precision * recall / (precision + recall))
+}
+
+# ---- m and u, and EM ----------------------------------------------------------
+
+agreement <- function(pairs) {
+  pairs |> transmute(trs_id, tea_id, g_first = sim_first >= agree_cut,
+                     g_last = sim_last >= agree_cut, g_dob = sim_dob >= agree_cut)
+}
+
+# m = share of true matches that agree on a field, u = share of non-matches that do
+estimate_mu <- function(pairs, key) {
+  g <- agreement(pairs) |> mutate(is_match = paste(trs_id, tea_id) %in% paste(key$trs_id, key$tea_id))
+  map_dfr(c("first", "last", "dob"), function(f) {
+    x <- g[[paste0("g_", f)]]
+    tibble(field = f, m = mean(x[g$is_match]), u = mean(x[!g$is_match]))
+  }) |>
+    mutate(weight_agree = log(m / u), weight_disagree = log((1 - m) / (1 - u)))
+}
+
+# Fellegi-Sunter by EM, assuming fields agree independently within matches
+# and within non-matches. No answer key is used.
+em_fellegi_sunter <- function(pairs, iter = 500, tol = 1e-8) {
+  G <- as.matrix(agreement(pairs)[, c("g_first", "g_last", "g_dob")]) * 1
+  pat <- as.data.frame(G) |> count(g_first, g_last, g_dob)
+  P <- as.matrix(pat[, 1:3]); n <- pat$n
+  lambda <- 0.001; m <- rep(0.9, 3); u <- rep(0.05, 3)
+  for (i in seq_len(iter)) {
+    lm <- apply(P, 1, function(g) prod(m^g * (1 - m)^(1 - g)))
+    lu <- apply(P, 1, function(g) prod(u^g * (1 - u)^(1 - g)))
+    z  <- lambda * lm / (lambda * lm + (1 - lambda) * lu)
+    new_lambda <- sum(n * z) / sum(n)
+    clamp <- function(x) pmin(pmax(x, 1e-6), 1 - 1e-6)   # keeps log(m/u) finite
+    new_m <- clamp(colSums(P * n * z) / sum(n * z))
+    new_u <- clamp(colSums(P * n * (1 - z)) / sum(n * (1 - z)))
+    done <- max(abs(c(new_m - m, new_u - u, new_lambda - lambda))) < tol
+    lambda <- new_lambda; m <- new_m; u <- new_u
+    if (done) break
+  }
+  list(lambda = lambda, iterations = i,
+       fields = tibble(field = c("first", "last", "dob"), m = m, u = u) |>
+         mutate(weight_agree = log(m / u)))
+}
+
+# ---- Diagnosis helpers ----------------------------------------------------
+
+# Field similarities for any list of pairs, scored or not
+pair_sims <- function(res, pairs) {
+  a <- res$std$trs; b <- res$std$tea
+  compare_fields(a, b, match(pairs$trs_id, a$trs_id), match(pairs$tea_id, b$tea_id)) |>
+    add_score(res$weights)
+}
+
+# The field that cost a missed match the most, or did most to make a wrong one
+responsible_field <- function(d, w, type) {
+  w <- w / sum(w)
+  loss <- cbind(first = w[["first"]] * (1 - d$sim_first), last = w[["last"]] * (1 - d$sim_last),
+                dob = w[["dob"]] * (1 - d$sim_dob))
+  gain <- cbind(first = w[["first"]] * d$sim_first, last = w[["last"]] * d$sim_last,
+                dob = w[["dob"]] * d$sim_dob)
+  m <- if (type == "fn") loss else gain
+  c(first = "First name", last = "Last name", dob = "Birth date")[colnames(m)[max.col(m, ties.method = "first")]]
+}
+
+# ---- Text helpers for inline answers -----------------------------------------
+
+pct  <- function(x, d = 0) paste0(formatC(100 * x, format = "f", digits = d), "%")
+num  <- function(x) format(x, big.mark = ",")
+f2   <- function(x) formatC(x, format = "f", digits = 2)
+metric_table <- function(d) {
+  d |> mutate(across(c(precision, recall, f1), ~ round(.x, 3))) |> knitr::kable()
+}
+```
+
+```{r}
+#| label: run-all
+#| include: false
+
+sims <- setNames(lapply(rates, get_sim), sprintf("%.2f", rates))
+base <- sims[[sprintf("%.2f", base_rate)]]
+key  <- base$key
+
+# The workshop pipeline at the base rate: no blocking, 0.40 / 0.30 / 0.30
+ws <- link_files(base)
+```
+
+## Datasheet
+
+The workshop script (`record_linkage_workshop.R`) wasn't available to me, so I rebuilt the whole exercise from the assignment's description: a data generator, the three deterministic rules, the weighted probabilistic score, the answer key and the sensitivity analysis are all my own code, in the [appendix](#appendix-helper-functions). Where the assignment gives a number (100 true matches, a 20% corruption rate, weights of 0.40 / 0.30 / 0.30, a REVIEW band of 0.85 to 0.95) I used it. Where it doesn't, the choice is listed here so a reader can change it in the settings at the top of the code.
+
+| Setting | Value | Why |
+|----|----|----|
+| Seed | `r seed`, set at the top of `simulate_files()` | Reproducible results (0c) |
+| TRS file | `r n_trs` fictional retirement-system members |  |
+| TEA file | `r n_tea` fictional educator records |  |
+| People in both files | `r n_true` (the answer key) | As in the workshop |
+| Corruption rates | `r paste(pct(rates), collapse = ", ")` of the `r n_true` shared people | 2a. Each corrupted TEA record gets one kind of error, and half of them a second kind |
+| Kinds of corruption | Last-name typo (one or two keystrokes), first-name abbreviation (nickname or initial), birth-date error (day and month swapped, or year or day off by 1 to 3) | The error types named in 4a |
+| Relatives | `r pct(relative_share)` of the people in only one file share a last name with someone else and were born within three years of them (some are twins, born the same day) | Spouses and siblings who both teach are the hardest non-matches |
+| Formatting differences | TRS: title case, ISO dates. TEA: capitals, sometimes a middle initial, MM/DD/YYYY | Real agencies never share a format |
+| Shared ID | None. Each agency issues its own | The reason linkage is needed at all |
+| Name pools | `r length(first_pool)` common first names, `r length(last_pool)` surnames weighted so a few are very common | Common names are where false links come from |
+| Birth dates | Uniform, 1960 to 1998 | Working-age teachers and retirees |
+| Field similarity | Jaro-Winkler for names, share of matching digits for birth dates (one wrong digit = 0.875) |  |
+| Field "agrees" (2d) | Similarity of at least `r agree_cut` |  |
+| Packages | `stringdist` `r packageVersion("stringdist")`, `data.table` `r packageVersion("data.table")`, `phonics` `r if (has_phonics) as.character(packageVersion("phonics")) else "(not installed; stringdist's soundex used)"`, `logger` `r if (has_logger) as.character(packageVersion("logger")) else "(not installed; base messages used)"` | 0b |
+
+`data/a8/` is in `.gitignore`, so the simulated files are cached on my machine but never posted (0d, 6c). Nothing on this page shows a generated name: the tables below show IDs and similarity scores only.
+
+## 0. Set up
+
+```{r}
+#| label: setup-check
+
+std <- standardize(base)
+tibble(File = c("TRS", "TEA", "Answer key"),
+       Records = c(nrow(base$trs), nrow(base$tea), nrow(key)),
+       Columns = c(paste(names(base$trs), collapse = ", "),
+                   paste(names(base$tea), collapse = ", "),
+                   paste(names(key), collapse = ", "))) |>
+  knitr::kable()
+```
+
+The two files describe the same kind of person in different formats, so every comparison runs on standardized fields: names in capitals with anything that isn't a letter removed (and only the first word of the first name, which drops TEA's middle initials), and both date formats parsed to real dates. Rule 3 also uses the Soundex code of the last name, from `phonics::soundex()`.
+
+## 1. Read
+
+**What does the Fellegi-Sunter model estimate that the workshop's weighted score doesn't?** It estimates, from the data, how likely each field is to agree among true matches (*m*) and among non-matches (*u*), and from those the probability that a given pair is a match, along with the share of all pairs that are matches. The weighted score is just a number between 0 and 1 built from weights someone picked, so a score of 0.92 doesn't tell you the chance the pair is the same person, and nothing in it tells you how much a birth-date match should count for compared to a name match.
+
+**Why does the paper treat records with a unique ID differently from records without one?** When both files carry a reliable unique identifier, linking is an exact merge and there's no uncertainty for a model to handle, so the probabilistic machinery is only needed for the records that lack one. Mixing the two would also let easy, certain links shape the estimated match probabilities for the hard cases, which is the opposite of what you want.
+
+## 2. Build
+
+### a. Changing the data-generating process
+
+```{r}
+#| label: rates
+
+rate_runs <- map_dfr(names(sims), function(r) {
+  res <- if (r == sprintf("%.2f", base_rate)) ws else link_files(sims[[r]])
+  links <- links_at(res, workshop_match)
+  counts <- links |> count(rule) |> pivot_wider(names_from = rule, values_from = n)
+  bind_cols(tibble(`Corruption rate` = pct(as.numeric(r))), counts,
+            evaluate(links, sims[[r]]$key) |> select(precision, recall, f1))
+}) |>
+  mutate(across(any_of(c(names(rules), "Probabilistic")), ~ coalesce(.x, 0L)))
+
+rate_runs |> mutate(across(c(precision, recall, f1), ~ round(.x, 3))) |> knitr::kable()
+
+rec_drop  <- rate_runs$recall[1] - rate_runs$recall[3]
+prec_drop <- rate_runs$precision[1] - rate_runs$precision[3]
+```
+
+These use the workshop's settings throughout: the three rules, then the weighted score on every remaining pair, linked at `r workshop_match` or above.
+
+Recall is the metric that moves, falling `r round(100 * rec_drop)` points from `r pct(rate_runs$recall[1])` to `r pct(rate_runs$recall[3])` as the corruption rate goes from 10% to 40%, while precision `r if (abs(prec_drop) < 0.02) "barely changes" else paste0("changes by ", round(100 * abs(prec_drop)), " points")`. That makes sense once you look at what corruption does. It damages true matches, not non-matches: a typo or a swapped birth date pushes a real pair out of Rule 1 and down the score scale, so it either gets caught by a looser rule or misses the 0.95 cutoff. The non-matches don't change at all, so there are no new false links to drag precision down, and the false links that do exist come from unrelated people with similar names, who are there at every rate. More corruption means the linkage misses more people, not that it links the wrong ones.
+
+### b. Fixing the answer key
+
+```{r}
+#| label: answer-key
+
+val      <- validation_set(ws, key)
+curve_ws <- bind_rows(
+  sensitivity_analysis(val, thresholds, n_rows = 100) |> mutate(key = "First 100 rows (workshop)"),
+  sensitivity_analysis(val, thresholds)               |> mutate(key = "Complete validation set"))
+
+moved <- curve_ws |>
+  pivot_longer(c(precision, recall, f1), names_to = "metric") |>
+  pivot_wider(names_from = key, values_from = value) |>
+  mutate(diff = `First 100 rows (workshop)` - `Complete validation set`)
+
+moved |>
+  group_by(metric) |>
+  summarise(`Mean gap` = round(mean(diff, na.rm = TRUE), 3),
+            `Largest gap` = round(max(abs(diff), na.rm = TRUE), 3), .groups = "drop") |>
+  knitr::kable()
+```
+
+```{r}
+#| label: answer-key-plot
+#| fig-height: 3.4
+
+curve_ws |>
+  pivot_longer(c(precision, recall, f1), names_to = "metric") |>
+  mutate(metric = factor(metric, c("precision", "recall", "f1"), c("Precision", "Recall", "F1"))) |>
+  ggplot(aes(threshold, value, colour = key)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~ metric) +
+  scale_colour_manual(values = c("#1b9e77", "#d95f02")) +
+  labs(title = "The same linkage, scored on part of the key and on all of it",
+       x = "Threshold", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top", plot.title.position = "plot")
+
+gap_at <- function(m, t) moved |> filter(metric == m, abs(threshold - t) < 1e-9)
+gap_mean <- function(m) mean(moved$diff[moved$metric == m], na.rm = TRUE)
+```
+
+The validation set has `r num(nrow(val))` rows. Its first 100 are the `r nrow(ws$det)` deterministic links and the highest-scoring probabilistic pairs, which are nearly all correct, so the shortcut rates the linkage almost perfect at every threshold. The curve moves most for precision: at a threshold of 0.70 the shortcut puts precision at `r pct(gap_at("precision", 0.70)[["First 100 rows (workshop)"]])`, while the complete set puts it at `r pct(gap_at("precision", 0.70)[["Complete validation set"]])`, and across all thresholds the shortcut overstates precision by `r round(100 * gap_mean("precision"))` points on average and F1 by `r round(100 * gap_mean("f1"))`. Recall moves less (`r round(100 * gap_mean("recall"), 1)` points on average), because the true matches the shortcut leaves out are few. The shortcut would be misleading in a real evaluation because the first rows are the easy cases, so it grades the linkage only where it's already working and never sees the low-scoring pairs where the wrong links are.
+
+### c. Adding blocking
+
+```{r}
+#| label: blocking
+
+ws_block <- link_files(base, block = TRUE)
+
+# True pairs still unlinked after the rules, and whether blocking keeps them apart
+left_key <- key |> filter(!trs_id %in% ws$det$trs_id, !tea_id %in% ws$det$tea_id)
+left_key <- left_key |>
+  mutate(first_trs = substr(std$trs$last[match(trs_id, std$trs$trs_id)], 1, 1),
+         first_tea = substr(std$tea$last[match(tea_id, std$tea$tea_id)], 1, 1),
+         reachable = first_trs == first_tea)
+
+blk <- bind_rows(evaluate(links_at(ws, workshop_match), key) |> mutate(Blocking = "None"),
+                 evaluate(links_at(ws_block, workshop_match), key) |> mutate(Blocking = "First letter of last name")) |>
+  mutate(`Candidate pairs` = num(c(nrow(ws$pairs), nrow(ws_block$pairs))),
+         `True matches left to find` = nrow(left_key),
+         `Unreachable after blocking` = c(0, sum(!left_key$reachable))) |>
+  select(Blocking, `Candidate pairs`, `True matches left to find`, `Unreachable after blocking`,
+         precision, recall, f1)
+blk |> mutate(across(c(precision, recall, f1), ~ round(.x, 3))) |> knitr::kable()
+
+lost_types <- left_key |> filter(!reachable) |> count(corruption)
+```
+
+After the three rules, `r ws$n_left[["trs"]]` TRS and `r ws$n_left[["tea"]]` TEA records are still unlinked, so the probabilistic step compares `r num(nrow(ws$pairs))` pairs. Blocking on the first letter of the last name cuts that to `r num(nrow(ws_block$pairs))`, `r pct(nrow(ws_block$pairs) / nrow(ws$pairs))` of the original. Recall goes from `r pct(blk$recall[1])` to `r pct(blk$recall[2])`. `r n_lost <- sum(!left_key$reachable); if (n_lost == 0) "No true match is made unreachable: none of the corrupted last names had its first letter changed." else if (n_lost == 1) "One true match is now unreachable, because a typo changed the first letter of the last name. It can never be linked, however well the rest of the record agrees." else paste0(n_lost, " true matches are now unreachable, because typos changed the first letter of their last names. They can never be linked, however well the rest of the record agrees.")` I can defend that count: a typo has to land on the first letter, which happens to roughly one in seven last-name typos, and the payoff is a probabilistic step that does `r pct(nrow(ws_block$pairs) / nrow(ws$pairs))` of the work. On files with millions of records that trade is what makes linkage possible at all.
+
+### d. Changing the weights
+
+```{r}
+#| label: weights
+
+# m and u from every TRS-TEA pair, labelled by the answer key
+all_pairs <- candidate_pairs(std$trs, std$tea) |> add_score(workshop_weights)
+mu <- estimate_mu(all_pairs, key)
+mu_weights <- setNames(mu$weight_agree / sum(mu$weight_agree), mu$field)
+
+mu |>
+  mutate(`Linear weight` = round(mu_weights[field], 3),
+         field = c(first = "First name", last = "Last name", dob = "Birth date")[field],
+         across(c(m, u), ~ signif(.x, 3)),
+         across(starts_with("weight"), ~ round(.x, 2))) |>
+  rename(Field = field, `log(m/u)` = weight_agree, `log((1-m)/(1-u))` = weight_disagree) |>
+  knitr::kable()
+
+mine_open <- link_files(base, weights = mu_weights)
+best_t <- function(res) {
+  c <- sensitivity_analysis(validation_set(res, key), thresholds)
+  c$threshold[which.max(c$f1)]
+}
+wt_cmp <- bind_rows(
+  evaluate(links_at(ws, workshop_match), key) |> mutate(Weights = "Workshop 0.40 / 0.30 / 0.30", Threshold = workshop_match),
+  evaluate(links_at(mine_open, workshop_match), key) |> mutate(Weights = "log(m/u)", Threshold = workshop_match),
+  evaluate(links_at(ws, best_t(ws)), key) |> mutate(Weights = "Workshop 0.40 / 0.30 / 0.30", Threshold = best_t(ws)),
+  evaluate(links_at(mine_open, best_t(mine_open)), key) |> mutate(Weights = "log(m/u)", Threshold = best_t(mine_open))) |>
+  select(Weights, Threshold, links, tp, fp, precision, recall, f1)
+metric_table(wt_cmp)
+```
+
+I estimated *m* and *u* for each field from all `r num(nrow(all_pairs))` TRS-TEA pairs, using the answer key to say which are matches, and set each weight to log(*m*/*u*), rescaled to sum to 1 so the score stays on the 0 to 1 scale. The data disagree with the workshop's intuition. Birth date gets the largest weight (`r f2(mu_weights[["dob"]])`), because two different people almost never share a birth date to within one digit (*u* = `r format(signif(mu$u[mu$field == "dob"], 2), scientific = FALSE)`), while two different people share a last name fairly often, because a few surnames are very common (*u* = `r signif(mu$u[mu$field == "last"], 2)`). Last name, which the workshop weighted most, ends up with about the same weight as first name (`r sprintf("%.3f", mu_weights[["last"]])` against `r sprintf("%.3f", mu_weights[["first"]])`). The table compares the two sets of weights at the workshop's 0.95 and at each one's best-F1 threshold, since a score of 0.95 doesn't mean the same thing under different weights.
+
+## 3. Calibrate
+
+From here on, the linkage I'd actually use is the three rules, then blocking on the first letter of the last name, then the probabilistic score with the log(*m*/*u*) weights, at the base corruption rate of `r pct(base_rate)`.
+
+```{r}
+#| label: mine
+
+mine     <- link_files(base, weights = mu_weights, block = TRUE)
+val_mine <- validation_set(mine, key)
+curve    <- sensitivity_analysis(val_mine, thresholds)
+
+# My rule: the lowest threshold that keeps precision at min_precision,
+# which gives the most recall I can have at that precision
+ok <- curve |> filter(precision >= min_precision)
+chosen_t <- if (nrow(ok) > 0) min(ok$threshold) else curve$threshold[which.max(curve$f1)]
+at_chosen <- curve |> filter(abs(threshold - chosen_t) < 1e-9)
+```
+
+### a. The threshold curve
+
+```{r}
+#| label: curve
+#| fig-height: 4
+
+curve |>
+  pivot_longer(c(precision, recall, f1), names_to = "metric") |>
+  mutate(metric = factor(metric, c("precision", "recall", "f1"), c("Precision", "Recall", "F1"))) |>
+  ggplot(aes(threshold, value, colour = metric)) +
+  geom_vline(xintercept = chosen_t, linetype = "dashed", colour = "grey40") +
+  annotate("label", x = chosen_t, y = 0.1, label = paste("My threshold:", f2(chosen_t)),
+           size = 3.4, label.size = 0, fill = "white") +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c(Precision = "#1b9e77", Recall = "#d95f02", F1 = "#7570b3")) +
+  scale_y_continuous(limits = c(0, 1), labels = scales::percent) +
+  labs(title = "Precision, recall and F1 against the full answer key",
+       subtitle = "Rules, then blocking, then log(m/u) weights; 20% corruption",
+       x = "Probabilistic threshold", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "top", plot.title.position = "plot")
+```
+
+### b. Choosing and justifying the threshold
+
+I chose **`r f2(chosen_t)`**, and the metric I prioritize is **precision**. The question behind this linkage is a pension one: which members of the Teacher Retirement System still show up as active educators in TEA's records. A false link attaches one person's service history and contributions to someone else's retirement account, which can change what they're paid and exposes their records to the wrong person. That's the error I'm least willing to make. A missed link costs less: the member is left out of the overlap count and their record gets checked the normal way. So my rule is to take the lowest threshold that keeps at least `r pct(min_precision)` of links correct, which gives as much recall as I can have at that precision. At `r f2(chosen_t)` precision is `r pct(at_chosen$precision, 1)` and recall is `r pct(at_chosen$recall, 1)`.
+
+The assumptions are the two numbers at the top of the code: a `r pct(min_precision)` precision floor and a reviewer who's worth paying when at least `r pct(review_min_share)` of the pairs they see are real matches. Someone counting people for a benefit outreach program, where a missed person is the costly error, should lower the floor and accept a lower threshold.
+
+### c. The review band
+
+```{r}
+#| label: review
+
+# Same logic as the threshold: widen the band downward while at least
+# review_min_share of the pairs in it are true matches
+band_share <- function(res, lo, hi) {
+  b <- res$assigned |> filter(score >= lo, score < hi)
+  tibble(lo = lo, hi = hi, pairs = nrow(b),
+         true = sum(paste(b$trs_id, b$tea_id) %in% paste(key$trs_id, key$tea_id)))
+}
+lows <- rev(thresholds[thresholds < chosen_t])
+cand <- map_dfr(lows, \(lo) band_share(mine, lo, chosen_t)) |> mutate(share = true / pairs)
+review_lo <- cand |> filter(pairs > 0, share >= review_min_share) |> pull(lo) |> min(default = chosen_t)
+
+bands <- bind_rows(
+  band_share(ws, workshop_review[1], workshop_review[2]) |> mutate(Band = "Workshop band, workshop weights"),
+  band_share(mine, review_lo, chosen_t) |> mutate(Band = "My band, my weights")) |>
+  mutate(Share = pct(true / pmax(pairs, 1)), `Score range` = paste(f2(lo), "to", f2(hi))) |>
+  select(Band, `Score range`, Pairs = pairs, `True matches` = true, Share)
+knitr::kable(bands)
+```
+
+I chose the band the same way as the threshold, from the reviewer's side: it starts just below my threshold and widens downward as long as at least `r pct(review_min_share)` of the pairs in it are true matches. That gives a band from `r f2(review_lo)` to `r f2(chosen_t)` with `r bands$Pairs[2]` pairs, `r bands[["True matches"]][2]` of them true matches (`r bands$Share[2]`). A reviewer shouldn't accept those pairs as a block. `r if (bands[["True matches"]][2] / max(1, bands$Pairs[2]) < 0.5) "Most of them are wrong, so accepting the band would bring precision down well below my floor. " else "Even at that share, accepting them all would add the wrong ones too. "`The point of the band is that a person looks at each one with more information than my three fields (a middle name, an address, a certification number) and accepts only the ones that hold up.
+
+## 4. Analyze
+
+### a. Diagnosing errors
+
+```{r}
+#| label: errors
+
+links_mine <- links_at(mine, chosen_t)
+fp <- anti_join(links_mine, key, by = c("trs_id", "tea_id"))
+fn <- anti_join(key, links_mine, by = c("trs_id", "tea_id"))
+
+blocked_ids <- paste(left_key$trs_id, left_key$tea_id)[!left_key$reachable]
+fn_d <- pair_sims(mine, fn) |>
+  left_join(key |> select(trs_id, tea_id, corruption), by = c("trs_id", "tea_id")) |>
+  mutate(Error = "False negative",
+         Responsible = responsible_field(pick(everything()), mu_weights, "fn"),
+         # The key says which fields were corrupted; when two were, the cause is
+         # the one in the field that cost the pair the most
+         kind = case_when(Responsible == "Last name" & grepl("typo", corruption) ~ "typo",
+                          Responsible == "First name" & grepl("abbreviation", corruption) ~ "abbreviation",
+                          Responsible == "Birth date" & grepl("date", corruption) ~ "date",
+                          TRUE ~ sub(" .*$", "", corruption)),
+         Cause = case_when(paste(trs_id, tea_id) %in% blocked_ids ~ "Typo in first letter (blocked)",
+                           kind == "typo" ~ "Typo",
+                           kind == "abbreviation" ~ "Abbreviation",
+                           kind == "date" ~ "Date corruption",
+                           TRUE ~ "Partner taken by a wrong link"))
+fp_d <- pair_sims(mine, fp) |>
+  mutate(Error = "False positive",
+         Responsible = responsible_field(pick(everything()), mu_weights, "fp"),
+         Cause = if_else(sim_last == 1 & sim_dob == 1, "Relatives (twins: same last name and birth date)",
+                         "Unrelated people with similar names"))
+
+show_errors <- function(d) {
+  d |> arrange(desc(score)) |> head(10) |>
+    transmute(Error, `TRS ID` = trs_id, `TEA ID` = tea_id,
+              `First name` = round(sim_first, 3), `Last name` = round(sim_last, 3),
+              `Birth date` = round(sim_dob, 3), Score = round(score, 3),
+              `Most responsible field` = Responsible, Cause)
+}
+bind_rows(show_errors(fn_d), show_errors(fp_d)) |> knitr::kable()
+```
+
+```{r}
+#| label: error-causes
+
+causes <- bind_rows(fn_d, fp_d) |> count(Error, Cause, name = "Errors") |> arrange(Error, desc(Errors))
+knitr::kable(causes)
+fp_same_last <- sum(fp_d$sim_last == 1)
+```
+
+At `r f2(chosen_t)` there are `r nrow(fn)` false negatives and `r nrow(fp)` false positives`r if (nrow(fn) < 10 && nrow(fp) < 10) ", fewer than ten of each, so the table lists every error" else if (nrow(fn) < 10 || nrow(fp) < 10) ", so the table lists every error in the smaller group and the ten highest-scoring in the other" else ", and the table lists the ten highest-scoring of each"`. The table shows only IDs and similarities, no names. Because this is a simulation, I can name the cause of every missed match exactly: the answer key records which field was corrupted. Birth-date errors are the biggest problem under my weights, which is the flip side of giving birth date the most weight: a swapped day and month scores 0.5 on the date and costs the pair `r f2(mu_weights[["dob"]] * 0.5)` points, more than a whole wrong first name. `r fp_same_last` of the `r nrow(fp)` false positives share a last name exactly. Some are relatives, twins in the simulation, who agree on everything but the first name; the rest are unrelated people with a common name and nearly the same birth date, which is what a skewed surname distribution produces.
+
+### b. Downstream effects
+
+```{r}
+#| label: downstream
+
+ev_mine <- evaluate(links_mine, key)
+tibble(Quantity = c("True number of people in both files", "Linked pairs the file would report",
+                    "False positives (count too high by)", "False negatives (count too low by)",
+                    "Net error"),
+       Value = c(nrow(key), ev_mine$links, paste0("+", ev_mine$fp), paste0("-", ev_mine$fn),
+                 sprintf("%+d", ev_mine$links - nrow(key)))) |>
+  knitr::kable()
+```
+
+A researcher who counts the linked pairs would report `r ev_mine$links` people in both files when the truth is `r nrow(key)`. The two errors push in opposite directions: the `r ev_mine$fp` false links inflate the count and the `r ev_mine$fn` missed links deflate it, and since I tuned for precision, the misses win and the count is biased **`r if (ev_mine$links < nrow(key)) "downward" else if (ev_mine$links > nrow(key)) "upward" else "neither way on net, but only because the two errors happen to cancel"`**, by `r abs(ev_mine$links - nrow(key))` `r if (abs(ev_mine$links - nrow(key)) == 1) "person" else "people"` (`r pct(abs(ev_mine$links - nrow(key)) / nrow(key))`). That direction comes from my threshold choice, not from the data: a recall-first threshold would flip it. And the net number hides that the errors aren't random, which matters more for anything beyond a simple count (see the report).
+
+### c. Deterministic-only linkage
+
+```{r}
+#| label: det-only
+
+det_only  <- evaluate(mine$det, key)
+prob_adds <- links_at(mine, chosen_t) |> filter(rule == "Probabilistic")
+adds_tp <- sum(paste(prob_adds$trs_id, prob_adds$tea_id) %in% paste(key$trs_id, key$tea_id))
+adds_fp <- nrow(prob_adds) - adds_tp
+bind_rows(det_only |> mutate(Linkage = "Deterministic rules only"),
+          ev_mine |> mutate(Linkage = "Rules + probabilistic step")) |>
+  select(Linkage, links, tp, fp, precision, recall, f1) |>
+  metric_table()
+```
+
+The rules alone link `r det_only$links` pairs with precision of `r pct(det_only$precision, 1)` and recall of `r pct(det_only$recall, 1)`. The probabilistic step adds `r nrow(prob_adds)` links: `r adds_tp` true matches the rules couldn't find, at the cost of `r adds_fp` false ones. That's `r if (adds_fp == 0) "pure gain" else paste0("about ", round(adds_tp / max(adds_fp, 1)), " right links for every wrong one")`, and the false ones are where all of the linkage's precision loss comes from.
+
+### d. EM estimates of m and u (optional)
+
+```{r}
+#| label: em
+
+em <- em_fellegi_sunter(all_pairs)
+em_weights <- setNames(em$fields$weight_agree / sum(em$fields$weight_agree), em$fields$field)
+em$fields |>
+  left_join(mu |> select(field, m_key = m, u_key = u), by = "field") |>
+  mutate(`EM weight` = round(em_weights[field], 3), `Key weight (2d)` = round(mu_weights[field], 3),
+         field = c(first = "First name", last = "Last name", dob = "Birth date")[field],
+         across(c(m, u, m_key, u_key), ~ signif(.x, 3))) |>
+  select(Field = field, `m (EM)` = m, `u (EM)` = u, `m (key)` = m_key, `u (key)` = u_key,
+         `EM weight`, `Key weight (2d)`) |>
+  knitr::kable()
+```
+
+I wrote the EM algorithm by hand rather than installing the archived `RecordLinkage` package. It uses no answer key, only the agreement patterns of the `r num(nrow(all_pairs))` TRS-TEA pairs, and `r if (em$iterations < 500) paste("converged in", em$iterations, "iterations") else "settled within 500 iterations"` with an estimated match share of `r pct(em$lambda, 2)`. `r if (abs(em_weights[["dob"]] - mu_weights[["dob"]]) < 0.1) "It lands close to the weights I got from the key, which is the reassuring result: the ranking of the fields didn't depend on knowing the answers." else "Its weights differ from the ones I got from the key. EM only sees the leftover records after the rules took the easy matches, so its matches are mostly corrupted ones, and the conditional independence assumption is strained when one corrupted field per person is the rule."` That's the practical lesson: in a real project this is the only version of 2d available, because there is no key.
+
+## 5. Report
+
+```{r}
+#| label: report-numbers
+#| include: false
+
+prob_only <- link_files(base, weights = mu_weights, block = TRUE, deterministic = FALSE)
+report_tbl <- bind_rows(
+  det_only |> mutate(Step = "Deterministic rules only"),
+  evaluate(links_at(prob_only, chosen_t), key) |> mutate(Step = "Probabilistic step only"),
+  ev_mine |> mutate(Step = "Combined (rules, then probabilistic)")) |>
+  select(Step, Links = links, `Correct links` = tp, precision, recall, f1)
+
+# Who gets linked wrongly: common vs. rare surnames
+common <- std$trs |> count(last, sort = TRUE) |> slice_head(n = 10) |> pull(last)
+grp <- key |>
+  mutate(last = std$trs$last[match(trs_id, std$trs$trs_id)],
+         group = if_else(last %in% common, "Ten most common surnames", "All other surnames"),
+         linked = paste(trs_id, tea_id) %in% paste(links_mine$trs_id, links_mine$tea_id)) |>
+  group_by(group) |> summarise(people = n(), recall = mean(linked), .groups = "drop")
+fp_grp <- fp |>
+  mutate(last = std$trs$last[match(trs_id, std$trs$trs_id)]) |>
+  summarise(common = sum(last %in% common), other = sum(!last %in% common))
+common_share <- mean(std$trs$last %in% common)
+```
+
+**The question.** Teacher pensions in Texas run through the Teacher Retirement System, while certification and employment are tracked by the Texas Education Agency. A pension analyst wants to know how many TRS members also appear in TEA's records, because that's the starting point for questions like how many retirees have gone back to work in schools. The two agencies don't share an ID, so the only way to answer is to decide, record by record, which TRS member and which TEA educator are the same person. In this exercise both files are simulated, so I know the right answer (`r nrow(key)` shared people) and can grade the linkage.
+
+**The method.** I linked in two steps. First, three exact rules: same name and birth date; then same last name, first initial and birth date; then same-sounding last name, first initial and birth date. Then, for whoever was left, a similarity score on first name, last name and birth date, comparing only pairs whose last names start with the same letter, with each field weighted by how much its agreement actually separates matches from non-matches in the data. Pairs scoring at least **`r f2(chosen_t)`** are linked. I prioritized **precision**, because linking the wrong two people in pension data puts one person's money and history in another's file.
+
+```{r}
+#| label: report-table
+#| echo: false
+
+metric_table(report_tbl)
+```
+
+The rules are almost never wrong but miss everyone whose record has any error in it. The score finds most of those, and adds a handful of false links, all people who share a surname. `r if (isTRUE(all.equal(report_tbl$recall[2], report_tbl$recall[3])) && isTRUE(all.equal(report_tbl$precision[2], report_tbl$precision[3]))) "Run on its own, the score ends up with the same links as the combined linkage, since an exact match scores 1. The rules still earn their place: they are quick, anyone can check them, and they take the easy records out before the slow step." else "Run on its own, the score does a little differently from the combined linkage, because the rules take records out of the pool before the score can pair them with someone else."` Combined, the linkage keeps `r pct(ev_mine$precision)` of its links correct and finds `r pct(ev_mine$recall)` of the people in both files.
+
+```{r}
+#| label: report-figure
+#| echo: false
+#| fig-height: 3.6
+
+curve |>
+  pivot_longer(c(precision, recall, f1), names_to = "metric") |>
+  mutate(metric = factor(metric, c("precision", "recall", "f1"), c("Precision", "Recall", "F1"))) |>
+  ggplot(aes(threshold, value, colour = metric)) +
+  geom_vline(xintercept = chosen_t, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c(Precision = "#1b9e77", Recall = "#d95f02", F1 = "#7570b3")) +
+  scale_y_continuous(limits = c(0, 1), labels = scales::percent) +
+  labs(title = "Raising the threshold trades found people for correct links",
+       subtitle = paste0("Dashed line: the threshold I chose (", f2(chosen_t), ")"),
+       x = "Threshold", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "top", plot.title.position = "plot")
+```
+
+**What the linked file can't tell you.** A linked file is a claim that two records are one person, and every count built on it inherits the errors in that claim. At my threshold the count of shared people is off by `r abs(ev_mine$links - nrow(key))`, and in a known direction (`r if (ev_mine$links < nrow(key)) "too low" else "too high"`), but the errors aren't spread evenly. People with one of the ten most common surnames make up `r pct(common_share)` of the TRS file but `r fp_grp$common` of the `r nrow(fp)` false links (`r pct(fp_grp$common / max(1, nrow(fp)))`). `r rc <- grp$recall[grp$group == "Ten most common surnames"]; ro <- grp$recall[grp$group == "All other surnames"]; if (abs(rc - ro) < 0.02) paste0("Missed links fall about evenly (the linkage finds ", pct(rc), " of the common-surname people and ", pct(ro), " of everyone else), so in this run the group difference is in wrong links, not missed ones.") else paste0("The linkage also finds ", pct(rc), " of the common-surname people against ", pct(ro), " of everyone else.")` With `r nrow(fp)` false links in all, that's a small-sample pattern, but it's the pattern the mechanism predicts: a common name gives a wrong partner more chances to look right. In Texas the most common surnames are largely Hispanic ones (Garcia, Martinez, Hernandez), so any comparison across groups built on this file would carry a bias that comes from the linkage, not from the people. Records that are corrupted more often, for example because of hyphenated or compound names, name changes at marriage, or dates entered by hand, would be linked less reliably in the same way.
+
+**If the answer key were wrong.** Every number on this page is measured against the simulation's answer key, which is perfect by construction. Real projects don't have one, and a hand-built key would have its own errors. If the key missed true pairs, my precision is understated and my recall overstated; if it contained wrong pairs, the reverse. The results hold without a key only if the EM estimates from 4d are close to the truth, which needs the fields to make their errors independently, and if the kinds of errors in real TRS and TEA files look like the ones I simulated. The simulation also leaves out most of what makes real linkage hard: name changes, duplicate records within a file, people who are in one file twice, and missing fields.
+
+## Data note
+
+- **Source.** Simulated, not real. Two files of `r n_trs` TRS and `r n_tea` TEA records sharing `r n_true` people, generated by `simulate_files()` with seed `r seed`. Corruption rates used: `r paste(pct(rates), collapse = ", ")`; the analysis in sections 3 to 5 uses `r pct(base_rate)`.
+- **Method.** Standardized names and dates; three deterministic rules (exact name and date; last name, first initial and date; Soundex last name, first initial and date), each linking only one-to-one; blocking on the first letter of the last name; Jaro-Winkler and digit-match similarities weighted by log(*m*/*u*) (first name `r f2(mu_weights[["first"]])`, last name `r f2(mu_weights[["last"]])`, birth date `r f2(mu_weights[["dob"]])`); one-to-one assignment from the highest score down; link threshold `r f2(chosen_t)`, review band `r f2(review_lo)` to `r f2(chosen_t)`.
+- **Selection.** The simulation has one record per person per file, one or two corrupted fields per corrupted person, relatives who share surnames, no missing values, no name changes and no shared ID. The answer key covers only the `r n_true` designed overlaps and is assumed perfect.
+- **Known gaps.** The weights in 2d were estimated with the answer key, which a real project wouldn't have (4d is the realistic version). Real error rates and error types are unknown. The workshop script wasn't available, so the rules, scoring and validation set follow the assignment's description and may differ from it in detail. Generated records are not posted.
+
+## Reflection
+
+The thing that stuck with me is how much of this is a policy choice dressed up as a technical one. The threshold, the review band, even which metric matters, all came from deciding what kind of mistake I'd rather make, and in a pension context I'd much rather miss someone than put their money in someone else's file. The blocking rule was the other surprise: cutting the work by `r pct(1 - nrow(ws_block$pairs) / nrow(ws$pairs))` for a handful of lost matches feels like an obvious trade on 500 records, but those lost matches are real people, and they're the ones with a typo in the wrong place. I'd want to know that before I trusted any count that came out of it.
+
+**AI use.** I used Claude to help write the simulation and linkage code on this page, since the workshop script wasn't available, and to draft parts of the write-up. I checked the functions against the `stringdist`, `phonics` and `data.table` documentation and the numbers against the output.
+
+## Appendix: helper functions {#appendix-helper-functions}
+
+```{r}
+#| label: appendix
+#| ref.label: setup
+#| eval: false
+```

@@ -2,3 +2,20 @@
 **/*.quarto_ipynb
 .Rproj.user
 .positai
+.Renviron
+
+# Assignment 5: downloaded hearing documents are not posted
+data/a5/pdfs/
+data/a5/htm/
+
+# Assignment 8: simulated TRS and TEA records are not posted
+data/a8/
+
+# Assignment 7: raw YouTube API data (comments, search results) is not posted
+# and must be deleted within 30 days (YouTube Developer Policies III.E.4)
+data/a7/youtube/
+
+# Assignment 6: texts are not posted, only the log and manifest
+data/a6/cpd/
+data/a6/tweets/
+data/a6/youtube/

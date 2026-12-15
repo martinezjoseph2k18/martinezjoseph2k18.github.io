@@ -1,0 +1,101 @@
+rank,bank,country,assets_busd,as_of
+1,Industrial and Commercial Bank of China,China,7645.8,2026-04-01
+2,Agricultural Bank of China,China,6974.820000000001,2026-04-01
+3,China Construction Bank,China,6524.05,2026-04-01
+4,Bank of China,China,5484.110000000001,2026-04-01
+5,JPMorgan Chase,United States,4424.9,2026-04-01
+6,HSBC,United Kingdom,3444.82,2026-04-01
+7,Bank of America,United States,3411.74,2026-04-01
+8,BNP Paribas,France,3279.3,2026-04-01
+9,Crédit Agricole,France,3148.9100000000003,2026-04-01
+10,Postal Savings Bank of China,China,2671,2026-04-01
+11,Mitsubishi UFJ Financial Group,Japan,2666.71,2026-04-01
+12,Citigroup,United States,2622.2,2026-04-01
+13,Banco Santander,Spain,2251.9700000000003,2026-04-01
+14,Bank of Communications,China,2222.98,2026-04-01
+15,Wells Fargo,United States,2148.63,2026-04-01
+16,Barclays,United Kingdom,2078.2799999999997,2026-04-01
+17,SMBC Group,Japan,2020.1299999999999,2026-04-01
+18,Société Générale,France,1986.83,2026-04-01
+19,Mizuho Financial Group,Japan,1897.91,2026-04-01
+20,China Merchants Bank,China,1868.71,2026-04-01
+21,BPCE Group,France,1813.02,2026-04-01
+22,Goldman Sachs,United States,1809.32,2026-04-01
+23,Royal Bank of Canada,Canada,1726.91,2026-04-01
+24,Deutsche Bank,Germany,1684.94,2026-04-01
+25,UBS,Switzerland,1617.43,2026-04-01
+26,Industrial Bank,China,1586.1599999999999,2026-04-01
+27,Toronto-Dominion Bank,Canada,1547.6899999999998,2026-04-01
+28,Japan Post Bank,Japan,1451.31,2026-04-01
+29,China CITIC Bank,China,1448.45,2026-04-01
+30,Crédit Mutuel,France,1441.94,2026-04-01
+31,Shanghai Pudong Development Bank,China,1441.4,2026-04-01
+32,Morgan Stanley,United States,1420.27,2026-04-01
+33,Lloyds Banking Group,United Kingdom,1270.62,2026-04-01
+34,ING Group,Netherlands,1238,2026-04-01
+35,Intesa Sanpaolo,Italy,1127.02,2026-04-01
+36,China Minsheng Bank,China,1119.83,2026-04-01
+37,Scotiabank,Canada,1088.1499999999999,2026-04-01
+38,Bank of Montreal,Canada,1069.57,2026-04-01
+39,China Everbright Bank,China,1024.44,2026-04-01
+40,UniCredit,Italy,1021.7700000000001,2026-04-01
+41,Banco Bilbao Vizcaya Argentaria,Spain,1005.7700000000001,2026-04-01
+42,NatWest Group,United Kingdom,961.71,2026-04-01
+43,Commonwealth Bank,Australia,955,2026-04-01
+44,Standard Chartered,United Kingdom,919.9599999999999,2026-04-01
+45,State Bank of India,India,877.07,2026-04-01
+46,Sberbank,Russia,870.03,2026-04-01
+47,ANZ Group,Australia,857.93,2026-04-01
+48,La Banque postale,France,851.81,2026-04-01
+49,Ping An Bank,China,847.22,2026-04-01
+50,CIBC,Canada,834.98,2026-04-01
+51,CaixaBank,Spain,779.66,2026-04-01
+52,DZ Bank,Germany,776.59,2026-04-01
+53,Nordea,Finland,768.2900000000001,2026-04-01
+54,Rabobank,Netherlands,750.13,2026-04-01
+55,Westpac,Australia,744.3299999999999,2026-04-01
+56,National Australia Bank,Australia,733.56,2026-04-01
+57,DBS Group,Singapore,697.7700000000001,2026-04-01
+58,Commerzbank,Germany,692.8399999999999,2026-04-01
+59,U.S. Bancorp,United States,692.3499999999999,2026-04-01
+60,Bank of Jiangsu,China,692.14,2026-04-01
+61,Bank of Beijing,China,687.19,2026-04-01
+62,Huaxia Bank,China,677.3399999999999,2026-04-01
+63,Capital One,United States,669.01,2026-04-01
+64,PNC Financial Services,United States,600.13,2026-04-01
+65,Danske Bank,Denmark,590.16,2026-04-01
+66,Itaú Unibanco,Brazil,562.14,2026-04-01
+67,KB Financial Group,South Korea,562.76,2026-04-01
+68,Truist Financial Corp,United States,547.54,2026-04-01
+69,Shinhan Financial Group,South Korea,544.51,2026-04-01
+70,Norinchukin Bank,Japan,541.55,2026-04-01
+71,Oversea-Chinese Banking Corporation,Singapore,525.3199999999999,2026-04-01
+72,Sumitomo Mitsui Trust Holdings,Japan,522,2026-04-01
+73,Bank of Ningbo,China,519.7900000000001,2026-04-01
+74,Erste Group,Austria,518.5,2026-04-01
+75,China Guangfa Bank,China,515.24,2026-04-01
+76,HDFC Bank,India,514.8199999999999,2026-04-01
+77,ABN AMRO,Netherlands,510.65000000000003,2026-04-01
+78,Nationwide Building Society,United Kingdom,507.39,2026-04-01
+79,China Zheshang Bank,China,497.7,2026-04-01
+80,Resona Holdings,Japan,494.8,2026-04-01
+81,Charles Schwab Corporation,United States,491,2026-04-01
+82,Bank of Shanghai,China,473.06,2026-04-01
+83,BNY,United States,472.3,2026-04-01
+84,KBC Group,Belgium,471.89,2026-04-01
+85,Hana Financial Group,South Korea,467.32,2026-04-01
+86,VTB Bank,Russia,466.33,2026-04-01
+87,National Bank of Canada,Canada,444.67,2026-04-01
+88,Banco do Brasil,Brazil,445.1,2026-04-01
+89,United Overseas Bank,Singapore,444.76,2026-04-01
+90,Bank of Nanjing,China,432.12,2026-04-01
+91,Banco Bradesco,Brazil,418.8,2026-04-01
+92,NongHyup Bank,South Korea,417.56,2026-04-01
+93,Woori Financial Group,South Korea,416.56,2026-04-01
+94,Landesbank Baden-Württemberg,Germany,407.77,2026-04-01
+95,Raiffeisen Group,Switzerland,407.32,2026-04-01
+96,Caixa Econômica Federal,Brazil,403.7,2026-04-01
+97,SEB Group,Sweden,398.24,2026-04-01
+98,Nomura Holdings,Japan,395.02,2026-04-01
+99,First Abu Dhabi Bank,United Arab Emirates,382.19,2026-04-01
+100,QNB Group,Qatar,381.61,2026-04-01

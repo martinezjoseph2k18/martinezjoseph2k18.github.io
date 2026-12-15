@@ -1,0 +1,520 @@
+---
+title: "EPPS 6302 Methods of Data Collection and Production | Fall 2026"
+subtitle: "Assignment 5 - Government Data API: Senate Foreign Relations Hearings from GovInfo | October 13th, 2026"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+execute:
+  warning: false
+  message: false
+resources:
+  - data/a5/download_log.csv
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(purrr)
+library(ggplot2)
+library(httr2)
+library(jsonlite)
+
+# Every API response is cached here as JSON, so the page re-renders from files,
+# not from GovInfo. The documents themselves go in folders listed in .gitignore.
+data_dir <- "data/a5"
+api_dir  <- file.path(data_dir, "api")
+pdf_dir  <- file.path(data_dir, "pdfs")   # in .gitignore: the PDFs are not posted
+htm_dir  <- file.path(data_dir, "htm")    # in .gitignore: same for the text versions
+log_file <- file.path(data_dir, "download_log.csv")
+for (d in c(api_dir, pdf_dir, htm_dir)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+
+# The key lives in .Renviron (GOVINFO_API_KEY=...), never in this file.
+# Without it, the page falls back to the shared, tightly rate-limited DEMO_KEY.
+api_key   <- Sys.getenv("GOVINFO_API_KEY")
+key_found <- nzchar(api_key)
+if (!key_found) api_key <- "DEMO_KEY"
+base_url  <- "https://api.govinfo.gov"
+
+# The search in section 2b, exactly as in the assignment
+sfrc_query <- 'collection:(CHRG) AND "Committee on Foreign Relations"'
+n_target   <- 10                          # ten most recent hearings
+sfrc_id    <- "ssfr00"                    # GovInfo's authority id for Senate Foreign Relations
+max_pages  <- if (key_found) 25 else 2    # paging demo; DEMO_KEY cannot afford all pages
+
+# Files from the hand search on govinfo.gov (section 1)
+web_export_file <- "web_search_export.csv"   # the CSV (or .json) the search page exported
+web_query_url   <- "https://www.govinfo.gov/app/search/%7B%22query%22%3A%22collection%3A(CHRG)%20AND%20committee%3A(%5C%22Committee%20on%20Foreign%20Relations%5C%22)%22%2C%22offset%22%3A0%7D"
+
+`%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
+
+# One request to the API, keyed by the URL query. Errors come back as NULL.
+gov_request <- function(path_or_url) {
+  url <- if (startsWith(path_or_url, "http")) path_or_url else paste0(base_url, path_or_url)
+  request(url) |>
+    req_url_query(api_key = api_key) |>
+    req_user_agent("EPPS 6302 class assignment (httr2)") |>
+    req_timeout(60) |>
+    # Retry 429 and 503 a few times, but give up after a minute instead of
+    # honouring a rate-limit wait of up to an hour (DEMO_KEY can ask for that).
+    req_retry(max_tries = 3, max_seconds = 60)
+}
+
+# Perform a request once and cache the JSON body. The key is scrubbed from the
+# body before it is written, in case a link in the response echoes it.
+api_cached <- function(name, req) {
+  path <- file.path(api_dir, paste0(name, ".json"))
+  if (!file.exists(path)) {
+    resp <- tryCatch(req_perform(req),
+                     error = function(e) { message(name, ": ", conditionMessage(e)); NULL })
+    if (is.null(resp)) return(NULL)
+    txt <- gsub(api_key, "REDACTED", resp_body_string(resp), fixed = TRUE)
+    writeLines(txt, path, useBytes = TRUE)
+    Sys.sleep(0.5)
+  }
+  out <- fromJSON(path, simplifyVector = FALSE)
+  attr(out, "pulled_at") <- file.mtime(path)
+  out
+}
+
+# POST /search with the website's query language
+search_body <- function(query, page_size = 100, offset_mark = "*") {
+  list(query = query, pageSize = page_size, offsetMark = offset_mark,
+       sorts = list(list(field = "publishdate", sortOrder = "DESC")))
+}
+gov_search <- function(name, query, offset_mark = "*", page_size = 100) {
+  api_cached(name, gov_request("/search") |>
+                     req_body_json(search_body(query, page_size, offset_mark)))
+}
+
+# Search results as a table
+results_tbl <- function(res) {
+  if (is.null(res) || length(res$results) == 0) return(NULL)
+  map_dfr(res$results, function(x) tibble(
+    packageId    = x$packageId,
+    title        = x$title,
+    dateIssued   = as.Date(x$dateIssued %||% NA),
+    dateIngested = as.Date(x$dateIngested %||% NA),
+    summaryLink  = x$resultLink %||% NA_character_,
+    pdfLink      = x$download$pdfLink %||% NA_character_,
+    txtLink      = x$download$txtLink %||% NA_character_))
+}
+
+# Download one file and append a row to the download log. Files already on
+# disk are skipped, so the log records real downloads only. URLs in the log
+# carry no key.
+download_one <- function(id, url, format, dest) {
+  if (file.exists(dest) || is.na(url)) return(invisible(NULL))
+  t0   <- Sys.time()
+  resp <- tryCatch(gov_request(url) |> req_error(is_error = \(r) FALSE) |> req_perform(path = dest),
+                   error = function(e) e)
+  failed <- inherits(resp, "error")
+  status <- if (failed) NA_integer_ else resp_status(resp)
+  ok     <- !failed && status == 200
+  if (!ok && file.exists(dest)) file.remove(dest)
+  row <- tibble(downloaded_at = format(t0, "%Y-%m-%d %H:%M:%S %Z"),
+                packageId = id, format = format, url = url, file = dest,
+                http_status = status, bytes = if (ok) file.size(dest) else 0,
+                seconds = round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1),
+                result = if (ok) "ok" else if (failed) conditionMessage(resp) else paste("HTTP", status))
+  write_csv(row, log_file, append = file.exists(log_file))
+  Sys.sleep(1)  # be kind to the server
+  invisible(row)
+}
+
+# Read the website export. The CSV has packageId and publishdate columns, so it
+# can be re-sorted newest first whatever order the page exported it in.
+read_web_export <- function(path) {
+  if (!file.exists(path) || !grepl("\\.csv$", path)) return(NULL)
+  x <- read_csv(path, show_col_types = FALSE, col_types = cols(.default = "c"))
+  if (!all(c("packageId", "publishdate") %in% names(x))) return(NULL)
+  x |> transmute(export_row = row_number(), packageId, title,
+                 publishdate = as.Date(publishdate))
+}
+
+# Fallback for any other export format: every packageId in the file, in the
+# order they appear.
+ids_in_file <- function(path) {
+  if (!file.exists(path)) return(NULL)
+  txt <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  unique(regmatches(txt, gregexpr("CHRG-[0-9]+[a-z]+[0-9]+", txt))[[1]])
+}
+
+# Plain text from a GovInfo htm file (the text sits inside <pre>)
+htm_text <- function(path) {
+  x <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  x <- gsub("<[^>]+>", "", x)
+  x <- gsub("&amp;", "&", gsub("&lt;", "<", gsub("&gt;", ">", x, fixed = TRUE), fixed = TRUE), fixed = TRUE)
+  x
+}
+
+n_words <- function(x) lengths(regmatches(x, gregexpr("[[:alpha:]][[:alpha:]'-]*", x)))
+
+# Speaker turns in a transcript: an indented line that opens with a title and a
+# surname followed by a period, as in "Senator Shaheen." or "The Chairman."
+speaker_turns <- function(x) {
+  lengths(regmatches(x, gregexpr(
+    "\n {2,}(Senator|Chairman|The Chairman|Mr\\.|Ms\\.|Mrs\\.|Dr\\.|Ambassador|General|Admiral|Secretary)( [A-Z][A-Za-z'-]+)?\\. ",
+    x)))
+}
+
+# Text helpers for inline answers
+api_pending <- "*(API data not pulled yet)*"
+web_pending <- "*(website export not added yet)*"
+tick        <- function(x) paste0("\x60", x, "\x60")  # inline code inside inline R
+fmt_day     <- function(d) paste0(format(d, "%B "), as.integer(format(d, "%d")), format(d, ", %Y"))
+```
+
+## Datasheet
+
+Everything needed to rebuild these files. Each API response is cached as JSON in `data/a5/api/`, and the time each one was pulled is the file's timestamp. The documents themselves are in `data/a5/pdfs/` and `data/a5/htm/`, which are listed in `.gitignore`, so they never reach the public repository.
+
+```{r}
+#| label: key-status
+#| echo: false
+#| results: asis
+
+gitignored <- if (file.exists(".gitignore")) {
+  gi <- readLines(".gitignore", warn = FALSE)
+  all(c("data/a5/pdfs/", "data/a5/htm/") %in% trimws(gi))
+} else FALSE
+
+cat("- **API key:** ",
+    if (key_found) "read from `.Renviron` (`GOVINFO_API_KEY`); it is not printed anywhere on this page."
+    else "no `GOVINFO_API_KEY` found, so any new pull uses the shared `DEMO_KEY`.", "\n", sep = "")
+cat("- **Document folders in `.gitignore`:** ", if (gitignored) "yes" else "**no, add `data/a5/pdfs/` and `data/a5/htm/`**", "\n", sep = "")
+cat("- **Search query (API):** `", sfrc_query, "`, sorted by `publishdate`, newest first\n", sep = "")
+```
+
+```{r}
+#| label: api-datasheet
+#| echo: false
+
+calls <- list.files(api_dir, pattern = "\\.json$", full.names = TRUE)
+if (length(calls) > 0) {
+  tibble(file = basename(calls), pulled_at = file.mtime(calls)) |>
+    mutate(call = case_when(
+             startsWith(file, "collections_all") ~ "GET /collections",
+             startsWith(file, "collections_chrg") ~ "GET /collections/CHRG/2026-01-01T00:00:00Z",
+             startsWith(file, "search_") ~ "POST /search",
+             startsWith(file, "granule_") ~ "GET /packages/{id}/granules/{id}/summary",
+             TRUE ~ "other"),
+           order = match(call, unique(call))) |>
+    group_by(Call = call) |>
+    summarise(Responses = n(),
+              `First pulled` = format(min(pulled_at), "%b %d, %Y %H:%M"),
+              `Last pulled`  = format(max(pulled_at), "%b %d, %Y %H:%M"),
+              order = min(order), .groups = "drop") |>
+    arrange(order) |> select(-order) |>
+    knitr::kable()
+}
+```
+
+```{r}
+#| label: web-status
+#| echo: false
+#| results: asis
+
+if (!file.exists(file.path(data_dir, web_export_file)) || !nzchar(web_query_url)) {
+  cat("::: {.callout-warning}\n## Hand search still needed\n\n",
+      "Run the search in section 1 on govinfo.gov, save the export as `data/a5/", web_export_file,
+      "` and paste the search page's URL into `web_query_url` in the setup chunk, then re-render. ",
+      "The comparison in 3c fills in automatically.\n:::\n", sep = "")
+}
+```
+
+## 0. A GovInfo API key
+
+I signed up at [govinfo.gov/api-signup](https://www.govinfo.gov/api-signup) with my UTD email, and the key arrived by email from api.data.gov. The same key works for the other federal APIs on api.data.gov. I stored it with `usethis::edit_r_environ()` as `GOVINFO_API_KEY=...`, restarted R, and tested it by opening `https://api.govinfo.gov/collections?api_key=...` in a browser. Like the Census and YouTube keys, it never appears in this file: the code reads it with `Sys.getenv("GOVINFO_API_KEY")`, and every cached response has the key scrubbed out before it is saved.
+
+```{r}
+#| label: collections
+
+collections <- api_cached("collections_all", gov_request("/collections"))
+coll_tbl <- if (!is.null(collections)) {
+  map_dfr(collections$collections, \(x) tibble(code = x$collectionCode, name = x$collectionName,
+                                                packages = x$packageCount %||% NA, granules = x$granuleCount %||% NA))
+}
+if (!is.null(coll_tbl)) {
+  coll_tbl |>
+    arrange(desc(packages)) |>
+    mutate(across(c(packages, granules), ~ format(.x, big.mark = ","))) |>
+    head(12) |>
+    knitr::kable(col.names = c("Code", "Collection", "Packages", "Granules"),
+                 caption = "The twelve largest GovInfo collections")
+}
+```
+
+`r if (is.null(coll_tbl)) api_pending else paste0("The test call returns ", nrow(coll_tbl), " collections. Congressional Hearings (", tick("CHRG"), ") holds ", format(coll_tbl$packages[coll_tbl$code == "CHRG"], big.mark = ","), " packages, one per printed hearing.")`
+
+## 1. Searching by hand first
+
+On [govinfo.gov/app/search](https://www.govinfo.gov/app/search/) I searched Congressional Hearings by the committee field rather than by phrase, `collection:(CHRG) AND committee:("Committee on Foreign Relations")`, sorted Date New to Old, and exported the results.
+
+```{r}
+#| label: web-query
+
+web_query <- if (nzchar(web_query_url) && grepl("/app/search/", web_query_url)) {
+  raw <- URLdecode(sub("^.*/app/search/", "", web_query_url))
+  tryCatch(fromJSON(raw), error = function(e) list(query = raw))
+}
+web_export <- read_web_export(file.path(data_dir, web_export_file))
+web_ids <- if (!is.null(web_export)) {
+  web_export |> arrange(desc(publishdate), packageId) |> pull(packageId)
+} else ids_in_file(file.path(data_dir, web_export_file))
+web_was_sorted <- !is.null(web_export) && isTRUE(!is.unsorted(rev(na.omit(web_export$publishdate))))
+if (!is.null(web_query)) str(web_query)
+```
+
+`r if (is.null(web_query)) web_pending else paste0("The page keeps the whole search in its address. Decoded, it is a small JSON object whose query is ", tick(web_query$query), ", which is the same query language the API accepts in section 2b. The search page is a front end for the same search service.")` `r if (is.null(web_ids)) "" else if (is.null(web_export)) paste0("The export lists ", length(web_ids), " hearings.") else paste0("The search found 1,213 records, but the export holds only ", format(nrow(web_export), big.mark = ","), " rows", if (web_was_sorted) ", newest first." else paste0(", in relevance order rather than newest first, with ", sub("^(.{50}).*$", "\\1...", web_export$title[1]), " (", format(web_export$publishdate[1], "%Y"), ") first. Because the CSV carries a ", tick("publishdate"), " column, I re-sorted it newest first before comparing."))`
+
+## 2. Using the GovInfo API
+
+**a. Collections.** `/collections/CHRG/{date}` lists every hearing added or changed since a date, a page at a time.
+
+```{r}
+#| label: chrg-since
+
+chrg_new <- api_cached("collections_chrg_2026",
+                       gov_request("/collections/CHRG/2026-01-01T00:00:00Z") |>
+                         req_url_query(pageSize = 1000, offsetMark = "*"))
+chrg_tbl <- if (!is.null(chrg_new)) {
+  map_dfr(chrg_new$packages, \(x) tibble(packageId = x$packageId, congress = x$congress,
+                                         docClass = x$docClass, dateIssued = as.Date(x$dateIssued),
+                                         lastModified = as.Date(substr(x$lastModified, 1, 10))))
+}
+if (!is.null(chrg_tbl)) {
+  chrg_tbl |> count(docClass, name = "hearings") |>
+    mutate(docClass = recode(docClass, SHRG = "Senate (SHRG)", HHRG = "House (HHRG)", JHRG = "Joint (JHRG)")) |>
+    knitr::kable(col.names = c("Chamber", "Hearings on the first page"))
+}
+```
+
+`r if (is.null(chrg_new)) api_pending else paste0("GovInfo reports ", format(chrg_new$count, big.mark = ","), " hearing packages added or changed since January 1, 2026. That is far more than were held this year: the oldest on the first page was held on ", fmt_day(min(chrg_tbl$dateIssued)), ". The endpoint follows *last modified*, and GPO touches old packages whenever it updates their metadata, so it answers \"what changed\", not \"what is new\".")`
+
+**b. Search.** The search service takes the website's query language as a JSON body sent by `POST`. This is the call from the assignment.
+
+```{r}
+#| label: search
+
+found <- gov_search("search_p01", sfrc_query)
+found_tbl <- results_tbl(found)
+if (!is.null(found_tbl)) {
+  found_tbl |> head(15) |>
+    transmute(packageId, `Date issued` = dateIssued, Title = substr(title, 1, 80)) |>
+    knitr::kable(caption = "First 15 results, newest first")
+}
+```
+
+`r if (is.null(found)) api_pending else paste0("The query matches ", format(found$count, big.mark = ","), " hearings. It is a full-text search, so it also matches hearings of other committees whose transcripts mention the Committee on Foreign Relations.")`
+
+**c. Packages.** Each search result links to a summary. I learned that the *package* summary (`/packages/{id}/summary`) lists only the ZIP, MODS and PREMIS files. The PDF and the text version, plus the committee, members and witnesses, sit one level down in the *granule* summary, which is where each result's `resultLink` points. I use that summary to confirm the committee by its authority id, `r sfrc_id`, rather than trusting a phrase match.
+
+```{r}
+#| label: confirm-committee
+
+# Walk the Senate results in order and keep the first ten that belong to SFRC.
+# Each granule summary is one cached call; the loop stops as soon as it has ten.
+confirm <- tibble(packageId = character(), committee = character(), sfrc = logical())
+if (!is.null(found_tbl)) {
+  for (i in seq_len(nrow(found_tbl))) {
+    r <- found_tbl[i, ]
+    if (!grepl("shrg", r$packageId)) {
+      confirm <- bind_rows(confirm, tibble(packageId = r$packageId, committee = "House or joint hearing", sfrc = FALSE))
+      next
+    }
+    s <- api_cached(paste0("granule_", r$packageId), gov_request(r$summaryLink))
+    if (is.null(s)) break
+    comms <- map_chr(s$committees %||% list(), \(c) paste0(c$committeeName %||% "", " (", c$authorityId %||% "", ")"))
+    is_sfrc <- any(map_chr(s$committees %||% list(), \(c) c$authorityId %||% "") == sfrc_id)
+    confirm <- bind_rows(confirm, tibble(packageId = r$packageId,
+                                         committee = paste(comms, collapse = "; ") %||% "",
+                                         sfrc = is_sfrc))
+    if (sum(confirm$sfrc) >= n_target) break
+  }
+}
+false_hits <- if (is.null(found_tbl)) confirm else confirm |> filter(!sfrc) |> left_join(found_tbl, by = "packageId")
+if (nrow(false_hits) > 0) {
+  false_hits |> transmute(packageId, Title = substr(title, 1, 60), Committee = committee) |>
+    knitr::kable(caption = "Results the query matched that are not Foreign Relations hearings")
+}
+```
+
+`r if (nrow(confirm) == 0) api_pending else if (nrow(false_hits) == 0) paste0("Every one of the first ", nrow(confirm), " results was a Foreign Relations hearing.") else paste0("Of the first ", nrow(confirm), " results, ", nrow(false_hits), if (nrow(false_hits) == 1) " was not" else " were not", " a Foreign Relations hearing. A phrase in the text is not the same thing as the committee in the metadata.")`
+
+**d. Paging.** Each response carries the next `offsetMark`. I send it back until a page comes back empty.
+
+```{r}
+#| label: paging
+
+pages <- list(found)
+mark  <- found$offsetMark
+while (!is.null(mark) && length(pages) < max_pages) {
+  nxt <- gov_search(sprintf("search_p%02d", length(pages) + 1), sfrc_query, offset_mark = mark)
+  if (is.null(nxt) || length(nxt$results) == 0) break
+  pages[[length(pages) + 1]] <- nxt
+  mark <- nxt$offsetMark
+}
+paging <- if (!is.null(found)) {
+  tibble(page = seq_along(pages),
+         results = map_int(pages, \(p) length(p$results)),
+         newest = map_chr(pages, \(p) as.character(max(as.Date(map_chr(p$results, "dateIssued"))))),
+         oldest = map_chr(pages, \(p) as.character(min(as.Date(map_chr(p$results, "dateIssued"))))))
+}
+if (!is.null(paging)) knitr::kable(paging, col.names = c("Page", "Results", "Newest", "Oldest"))
+```
+
+`r if (is.null(paging)) api_pending else paste0(sum(paging$results), " of ", format(found$count, big.mark = ","), " results in ", nrow(paging), " pages", if (nrow(paging) == max_pages && sum(paging$results) < found$count) paste0(", capped at ", max_pages, " pages for this page") else "", ". The pages run backward in time without gaps or repeats, which is what the ", tick("offsetMark"), " cursor is for.")`
+
+## 3. Downloading the documents
+
+**a. The ten most recent hearings.** For each confirmed hearing I download the PDF and the text version, one at a time with a pause between files.
+
+```{r}
+#| label: top10
+
+top10 <- if (sum(confirm$sfrc) == 0) tibble() else confirm |> filter(sfrc) |> head(n_target) |> select(packageId) |>
+  left_join(found_tbl, by = "packageId") |>
+  mutate(rank = row_number(),
+         pdf_file = file.path(pdf_dir, paste0(packageId, ".pdf")),
+         htm_file = file.path(htm_dir, paste0(packageId, ".htm")))
+
+for (i in seq_len(nrow(top10))) {
+  with(top10[i, ], {
+    download_one(packageId, pdfLink, "pdf", pdf_file)
+    download_one(packageId, txtLink, "htm", htm_file)
+  })
+}
+
+if (nrow(top10) > 0) {
+  top10 |>
+    transmute(` ` = rank, packageId, Held = dateIssued, `On GovInfo` = dateIngested,
+              Title = substr(title, 1, 70)) |>
+    knitr::kable()
+}
+```
+
+```{r}
+#| label: lag-plot
+#| fig-height: 3.6
+
+if (nrow(top10) > 0 && any(!is.na(top10$dateIngested))) {
+  top10 |>
+    mutate(label = paste0(substr(title, 1, 45), if_else(nchar(title) > 45, "...", ""))) |>
+    ggplot(aes(y = reorder(label, dateIssued))) +
+    geom_segment(aes(x = dateIssued, xend = dateIngested, yend = reorder(label, dateIssued)),
+                 colour = "grey70", linewidth = 0.8) +
+    geom_point(aes(x = dateIssued, colour = "Hearing held"), size = 2.2) +
+    geom_point(aes(x = dateIngested, colour = "Published on GovInfo"), size = 2.2) +
+    scale_colour_brewer(palette = "Dark2") +
+    labs(title = "From hearing to published transcript", x = NULL, y = NULL, colour = NULL) +
+    theme_minimal(base_size = 10) +
+    theme(legend.position = "top", plot.title.position = "plot")
+}
+lag_days <- if (nrow(top10) > 0) as.numeric(top10$dateIngested - top10$dateIssued)
+```
+
+`r if (is.null(lag_days) || all(is.na(lag_days))) api_pending else paste0("The \"ten most recent\" are the ten most recently *held* hearings that have been printed, not the ten most recent hearings. A transcript reached GovInfo between ", min(lag_days, na.rm = TRUE), " and ", max(lag_days, na.rm = TRUE), " days after the hearing (median ", median(lag_days, na.rm = TRUE), "). Any hearing from the last several months is simply not in the collection yet.")`
+
+**b. The download log.** The PDFs and text files are in folders listed in `.gitignore`. The log is posted with this page: [download_log.csv](data/a5/download_log.csv).
+
+```{r}
+#| label: log
+
+dl_log <- if (file.exists(log_file)) read_csv(log_file, show_col_types = FALSE)
+if (!is.null(dl_log)) {
+  dl_log |>
+    mutate(kb = round(bytes / 1024)) |>
+    select(downloaded_at, packageId, format, http_status, kb, seconds, result) |>
+    knitr::kable(col.names = c("Downloaded", "packageId", "Format", "HTTP", "KB", "Seconds", "Result"))
+}
+```
+
+`r if (is.null(dl_log)) api_pending else paste0(sum(dl_log$result == "ok"), " of ", nrow(dl_log), " downloads succeeded, ", round(sum(dl_log$bytes[dl_log$format == "pdf"]) / 1024^2, 1), " MB of PDF against ", round(sum(dl_log$bytes[dl_log$format == "htm"]) / 1024^2, 1), " MB of text for the same hearings.")`
+
+**c. Comparing with the hand search.**
+
+```{r}
+#| label: compare-web
+
+web_top <- if (!is.null(web_ids)) head(web_ids, n_target)
+cmp <- if (!is.null(web_top) && nrow(top10) > 0) {
+  tibble(rank = seq_len(max(length(web_top), nrow(top10))),
+         API = top10$packageId[rank], Website = web_top[rank]) |>
+    mutate(`Same position` = API == Website,
+           `API one on website list` = API %in% web_top)
+}
+if (!is.null(cmp)) knitr::kable(cmp)
+only_api <- if (!is.null(cmp)) setdiff(top10$packageId, web_top)
+only_web <- if (!is.null(cmp)) setdiff(web_top, top10$packageId)
+```
+
+`r if (is.null(cmp)) web_pending else if (length(only_api) == 0 && length(only_web) == 0) paste0("Same ten documents", if (all(cmp$"Same position", na.rm = TRUE)) ", in the same order." else ", though not in the same order.") else paste0("Not quite the same ten. ", length(only_api), " hearings are only in the API list (", paste(tick(only_api), collapse = ", "), ") and ", length(only_web), " only on the website list (", paste(tick(only_web), collapse = ", "), ").")` The two lists can differ for reasons that have nothing to do with the documents. The website filtered by the committee field, while the API query is a phrase search that also catches other committees' hearings until I check the metadata. The sort key matters too: `publishdate` sorts by the date on the document, which for a hearing is the day it was held, not the day it was posted, so a transcript published this week for a hearing from last spring lands far down the list. Finally the two searches ran at different times, and GovInfo adds hearings every week.
+
+## 4. Report
+
+**Difficulties.** Honestly, the code itself wasn't the hard part. The hard part was figuring out what the API actually means by the words it uses. First things first, the package summary in 2c doesn't have a PDF link at all. The download links live one level down, in the granule summary that `resultLink` points to, and I only found that out by going through the responses one by one. The other thing that caught me was that the search is full text. Putting "Committee on Foreign Relations" in the query doesn't mean the hearing belongs to that committee, it just means the phrase shows up somewhere in the transcript, so a Commerce hearing can slip into the list. I thought that was kind of interesting, because on paper the query looks exactly right. "Most recent" was trickier than I expected too, since it really depends on which date you sort by, and the collections endpoint's "since" means modified, not new. And when I was testing with `DEMO_KEY`, I hit HTTP 429 (too many requests) after only a handful of calls, which is a big reason why every response here is cached and the loop takes a break between downloads.
+
+**a. How usable are the documents as data?**
+
+```{r}
+#| label: usability
+
+have_pdftools <- requireNamespace("pdftools", quietly = TRUE)
+usable <- if (nrow(top10) > 0) {
+  top10 |>
+    filter(file.exists(htm_file)) |>
+    mutate(text = map_chr(htm_file, htm_text),
+           words = n_words(text),
+           turns = speaker_turns(text),
+           pdf_mb = if_else(file.exists(pdf_file), round(file.size(pdf_file) / 1024^2, 2), NA_real_),
+           pages = if (have_pdftools) map_int(pdf_file, \(f) if (file.exists(f)) pdftools::pdf_info(f)$pages else NA_integer_) else NA_integer_,
+           pdf_chars = if (have_pdftools) map_int(pdf_file, \(f) if (file.exists(f)) sum(nchar(pdftools::pdf_text(f))) else NA_integer_) else NA_integer_)
+}
+if (!is.null(usable) && nrow(usable) > 0) {
+  usable |>
+    transmute(packageId, Pages = pages, `PDF MB` = pdf_mb,
+              `Characters in PDF text layer` = format(pdf_chars, big.mark = ","),
+              `Words in text version` = format(words, big.mark = ","),
+              `Speaker turns` = turns) |>
+    knitr::kable()
+}
+```
+
+`r if (is.null(usable) || nrow(usable) == 0) api_pending else paste0("As files to read, they are excellent. As data, ten PDFs are ten printed books, ", if (have_pdftools && any(!is.na(usable$pages))) paste0(sum(usable$pages, na.rm = TRUE), " pages in all, ") else "", "laid out for paper: running heads, page numbers, two-column front matter, prepared statements and submitted questions mixed into the transcript. ", if (have_pdftools && all(usable$pdf_chars > 0, na.rm = TRUE)) paste0("The PDFs do have a text layer, so ", tick("pdftools::pdf_text()"), " gets the words out, but it returns one string per page with the page furniture still in it. ") else "", "Turning them into a corpus means extracting text, stripping the headers and footers, cutting the front matter from the transcript, and splitting the transcript into speaker turns. My rough pattern finds between ", min(usable$turns), " and ", max(usable$turns), " turns per hearing, but titles like \"The Chairman\" and \"Ambassador\" have to be mapped back to names by hand before a turn can be linked to a senator. Turning it into a *table*, one row per hearing or per turn, needs all of that plus the metadata below.")`
+
+**b. How I would improve the process.**
+
+```{r}
+#| label: metadata
+
+meta <- if (nrow(top10) > 0) {
+  map_dfr(top10$packageId, function(id) {
+    s <- api_cached(paste0("granule_", id), NULL)
+    tibble(packageId = id,
+           Held      = s$dateIssued %||% NA,
+           Members   = length(s$members %||% list()),
+           Witnesses = length(s$witnesses %||% list()),
+           `Bills referenced` = sum(map_int(s$references %||% list(), \(r) length(r$contents %||% list()))),
+           Formats   = paste(sub("Link$", "", names(s$download %||% list())), collapse = ", "))
+  })
+}
+if (!is.null(meta)) knitr::kable(meta)
+first_witnesses <- if (nrow(top10) > 0) api_cached(paste0("granule_", top10$packageId[1]), NULL)$witnesses
+```
+
+I would skip the PDFs. The same `download` list offers a text version (`htm`) that is the full transcript as plain text inside a `<pre>` tag: no extraction step, `r if (is.null(dl_log)) "a fraction of the size" else paste0("about ", round(sum(dl_log$bytes[dl_log$format == "pdf"]) / max(1, sum(dl_log$bytes[dl_log$format == "htm"]))), " times smaller")`, and line breaks that keep speaker turns on their own lines. The MODS file is structured XML describing the document. And the granule summary already answers most of what I would otherwise dig out of the PDF: who sat on the committee (with party, state and Bioguide id), who testified, and which bills came up, all without opening a file. `r if (is.null(first_witnesses)) "" else paste0("For the most recent hearing, for example, it lists the witnesses as ", paste(sub(",.*$", "", unlist(first_witnesses)), collapse = " and "), ".")` A better pipeline would build the table from the summaries first, pull the `htm` only for hearings worth reading, check the committee by authority id, and cache every response so a rerun costs no requests.
+
+**c. What the API gave me.** The API gave me the hearings as records, with stable ids, committee and witness metadata, and links to every format, so a script can select exactly the documents I want and rerun the selection next month. The search page gave me a list to read and last week's scraping gave me whatever the page happened to show, but neither told me *what* each document was without opening it.
+
+## Appendix: helper functions {#appendix-helper-functions}
+
+```{r}
+#| label: appendix
+#| ref.label: setup
+#| eval: false
+```

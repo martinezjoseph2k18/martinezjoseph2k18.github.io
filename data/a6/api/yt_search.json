@@ -1,0 +1,145 @@
+{
+  "kind": "youtube#searchListResponse",
+  "etag": "NCMf9IitfUPz0vi8nwxQ3Br-tFk",
+  "nextPageToken": "CAMQAA",
+  "regionCode": "US",
+  "pageInfo": {
+    "totalResults": 23538,
+    "resultsPerPage": 3
+  },
+  "items": [
+    {
+      "kind": "youtube#searchResult",
+      "etag": "AaXNN8DUj3VgOPxRhkCDNRA_vbo",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "vt6VHWp33F0"
+      },
+      "snippet": {
+        "publishedAt": "2025-10-30T04:22:55Z",
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "title": "Trump, Xi leave Busan after meeting for close to 2 hours",
+        "description": "US President Donald Trump and Chinese President Xi Jinping have left Busan, South Korea after a meeting on Thursday (Oct 30) ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/vt6VHWp33F0/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/vt6VHWp33F0/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/vt6VHWp33F0/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/vt6VHWp33F0/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/vt6VHWp33F0/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "channelTitle": "CNA",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-10-30T04:22:55Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "ZdT6e5FrQqTocC2QXgkfSBilzRg",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "57kmItJz2Xw"
+      },
+      "snippet": {
+        "publishedAt": "2025-10-30T07:28:23Z",
+        "channelId": "UCef1-8eOpJgud7szVPlZQAQ",
+        "title": "Full Coverage LIVE: Trump-Xi Meeting Begins In Busan, South Korea — Global Diplomacy In Focus | N18G",
+        "description": "Watch LIVE coverage of the Trump-Xi meeting as U.S. President Donald Trump meets Chinese President Xi Jinping in Busan, ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/57kmItJz2Xw/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/57kmItJz2Xw/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/57kmItJz2Xw/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/57kmItJz2Xw/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/57kmItJz2Xw/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "channelTitle": "CNN-News18",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-10-30T07:28:23Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "NcMzwhMN0m8Lkj3nvDBQohguz-Y",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "Tx9Pbc8om80"
+      },
+      "snippet": {
+        "publishedAt": "2025-10-30T02:18:30Z",
+        "channelId": "UC83jt4dlz1Gjl58fzQrrKZg",
+        "title": "US President Trump and Chinese President Xi Jinping meet in Busan, South Korea amid trade tensions",
+        "description": "The US and Chinese leaders are holding face-to-face talks for the first time since Donald Trump returned to the White House.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/Tx9Pbc8om80/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/Tx9Pbc8om80/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/Tx9Pbc8om80/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          },
+          "standard": {
+            "url": "https://i.ytimg.com/vi/Tx9Pbc8om80/sddefault.jpg",
+            "width": 640,
+            "height": 480
+          },
+          "maxres": {
+            "url": "https://i.ytimg.com/vi/Tx9Pbc8om80/maxresdefault.jpg",
+            "width": 1280,
+            "height": 720
+          }
+        },
+        "channelTitle": "CNA",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-10-30T02:18:30Z"
+      }
+    }
+  ]
+}
+
